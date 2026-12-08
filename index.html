@@ -290,7 +290,7 @@
         <h2 id="hello">هلا والله</h2>
         <p>اختر لعبة الجمعة</p>
       </div>
-      <button id="logoutBtn" class="logout">خروج</button>
+      <a id="accountBtn" class="logout" href="account.html" style="text-decoration:none">👤 حسابي</a>
     </div>
 
     <div class="section-title">الألعاب</div>
@@ -451,7 +451,6 @@
     } catch (e) { msg(errText(e)); }
   };
 
-  $("logoutBtn").onclick = () => signOut(auth);
 
   function showApp(user) {
     const name = user.displayName ? user.displayName.split(" ")[0] : "";

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حسابي · ديوان</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5b3a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--stone:#e9dcc3;--stone-dark:#d6c3a0;--sand:#f4ecdc;--brown:#5b3a22;--brown-dark:#3b2414;--red:#a3211f;--black:#1b1411;--muted:#7a6248}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal',sans-serif;color:var(--brown-dark);min-height:100vh;display:flex;flex-direction:column;
+    background:radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%),var(--stone)}
+  .sadu{height:34px;width:100%;background-repeat:repeat-x;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%231b1411'/%3E%3Crect y='0' width='40' height='3' fill='%23a3211f'/%3E%3Crect y='31' width='40' height='3' fill='%23a3211f'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23a3211f'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23e9dcc3'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23e9dcc3'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%231b1411'/%3E%3Crect y='5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3C/svg%3E")}
+  main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:22px 18px 40px}
+  .back{display:inline-block;color:var(--brown);font-weight:800;text-decoration:none;margin-bottom:16px}
+  .hidden{display:none!important}
+  .profile{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .avatar{width:68px;height:68px;border-radius:18px;background:var(--brown);color:var(--sand);display:flex;align-items:center;justify-content:center;
+    font-family:'Reem Kufi',sans-serif;font-size:32px;font-weight:700;box-shadow:inset 0 0 0 3px var(--brown-dark), inset 0 0 0 5px rgba(233,220,195,.35)}
+  .profile h1{font-family:'Reem Kufi',sans-serif;font-size:26px;color:var(--brown);line-height:1.2}
+  .profile .em{color:var(--muted);font-size:14px;direction:ltr;text-align:right}
+  .card{background:var(--sand);border:2px solid var(--brown);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 6px 18px rgba(59,36,20,.12)}
+  .card h2{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;margin-bottom:12px;color:var(--brown)}
+  .card h2::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--red)}
+  .plan{border-radius:12px;padding:14px;font-size:15px;line-height:1.7}
+  .plan b{font-size:18px}
+  .plan.free{background:#fffaf0;border:1.5px dashed var(--stone-dark)}
+  .plan.sub{background:var(--brown);color:var(--sand)}
+  .plan.owner{background:linear-gradient(135deg,#5b3a22,#a3211f);color:var(--sand)}
+  input{width:100%;padding:13px 14px;border-radius:11px;border:1.5px solid var(--stone-dark);background:#fffaf0;font-family:inherit;font-size:16px;color:var(--brown-dark)}
+  input:focus{outline:none;border-color:var(--red)}
+  input.code{direction:ltr;text-align:center;letter-spacing:3px;font-weight:800;text-transform:uppercase}
+  .btn{width:100%;margin-top:10px;padding:13px;border:none;border-radius:12px;background:var(--brown);color:var(--sand);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+  .btn.red{background:var(--red)}
+  .btn.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown)}
+  .btn:disabled{opacity:.6}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.6;display:none}
+  .msg.err{display:block;background:#f6dcd8;color:#7c1614}
+  .msg.ok{display:block;background:#e1ead2;color:#3c5220}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .loading{text-align:center;padding:60px 0;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<div class="sadu"></div>
+<main>
+  <a class="back" href="./">→ ارجع لديوان</a>
+  <div id="loading" class="loading">⏳ جاري التحميل…</div>
+
+  <div id="page" class="hidden">
+    <div class="profile">
+      <div class="avatar" id="avatar">؟</div>
+      <div>
+        <h1 id="pname">—</h1>
+        <div class="em" id="pemail"></div>
+      </div>
+    </div>
+
+    <!-- الاشتراك -->
+    <section class="card">
+      <h2>اشتراكك</h2>
+      <div id="plan" class="plan free"></div>
+    </section>
+
+    <!-- كود التفعيل -->
+    <section class="card" id="codeCard">
+      <h2>كود التفعيل</h2>
+      <input id="code" class="code" placeholder="DWN-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="13">
+      <button id="redeemBtn" class="btn red" type="button">فعّل الاشتراك ⭐</button>
+      <div id="codeMsg" class="msg"></div>
+      <p class="hint">إذا اشتركت، يوصلك كود التفعيل. اكتبه هنا ويتفعّل اشتراكك على طول.</p>
+    </section>
+
+    <!-- الاسم -->
+    <section class="card">
+      <h2>اسمك</h2>
+      <input id="name" maxlength="20" placeholder="اسمك اللي يطلع في ديوان">
+      <button id="saveName" class="btn" type="button">حفظ الاسم</button>
+      <div id="nameMsg" class="msg"></div>
+    </section>
+
+    <!-- كلمة المرور -->
+    <section class="card">
+      <h2>كلمة المرور</h2>
+      <p class="hint" style="margin:0 0 4px">نرسل لك رابط على إيميلك تغيّر منه كلمة المرور.</p>
+      <button id="resetPw" class="btn ghost" type="button">أرسل لي رابط تغيير كلمة المرور</button>
+      <div id="pwMsg" class="msg"></div>
+    </section>
+
+    <button id="logout" class="btn ghost" type="button" style="margin-top:4px">🚪 تسجيل خروج</button>
+  </div>
+</main>
+<div class="sadu"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged, updateProfile, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getDatabase, ref, get, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
+    authDomain: "wllf-krm.firebaseapp.com",
+    databaseURL: "https://wllf-krm-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "wllf-krm",
+    storageBucket: "wllf-krm.firebasestorage.app",
+    messagingSenderId: "739493483068",
+    appId: "1:739493483068:web:3e2d762044cd4b74bf6939"
+  });
+  const auth = getAuth(app), db = getDatabase(app);
+  auth.languageCode = "ar";
+  const OWNER = "slfz15599@gmail.com";
+  const DAY = 86400000;
+  const $ = id => document.getElementById(id);
+  const say = (id, text, type = "err") => { $(id).className = "msg " + type; $(id).textContent = text; };
+  const fmt = t => new Date(t).toLocaleDateString("ar-SA-u-ca-gregory", { year:"numeric", month:"long", day:"numeric" });
+  let USER = null;
+
+  function showName(u){
+    const n = (u.displayName || "").trim();
+    $("pname").textContent = n || "بدون اسم";
+    $("avatar").textContent = n ? n[0] : "؟";
+    $("name").value = n;
+    $("pemail").textContent = u.email || "";
+  }
+
+  async function showPlan(){
+    const box = $("plan");
+    if ((USER.email || "").toLowerCase() === OWNER){
+      box.className = "plan owner";
+      box.innerHTML = "<b>👑 صاحب ديوان</b><br>كل الأسئلة مفتوحة لك دايم.";
+      $("codeCard").classList.add("hidden");
+      return;
+    }
+    let s = null;
+    try { s = (await get(ref(db, "subs/" + USER.uid))).val(); } catch(e) {}
+    const until = s && s.start && s.days ? s.start + s.days * DAY : 0;
+    if (until > Date.now()){
+      const left = Math.ceil((until - Date.now()) / DAY);
+      box.className = "plan sub";
+      box.innerHTML = `<b>⭐ مشترك</b><br>كل الأسئلة مفتوحة لك.<br>ينتهي اشتراكك: ${fmt(until)} (باقي ${left} يوم)`;
+    } else {
+      box.className = "plan free";
+      box.innerHTML = until
+        ? `<b>🎁 مجاني</b><br>انتهى اشتراكك في ${fmt(until)}. جدّده بكود تفعيل جديد ويرجع لك البنك الكامل.`
+        : "<b>🎁 مجاني</b><br>عندك الأسئلة المجانية الثابتة. اشترك وتفتح لك كل الأسئلة.";
+    }
+  }
+
+  onAuthStateChanged(auth, async u => {
+    if (!u) return location.replace("./");
+    USER = u;
+    showName(u);
+    await showPlan();
+    $("loading").classList.add("hidden");
+    $("page").classList.remove("hidden");
+  });
+
+  // تنسيق الكود تلقائياً: DWN-XXXX-XXXX
+  $("code").addEventListener("input", e => {
+    let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (v.startsWith("DWN")) v = v.slice(3);
+    v = v.slice(0, 8);
+    e.target.value = "DWN-" + v.slice(0, 4) + (v.length > 4 ? "-" + v.slice(4) : "");
+    if (!v) e.target.value = "";
+  });
+
+  $("redeemBtn").onclick = async () => {
+    const code = $("code").value.trim().toUpperCase();
+    if (!/^DWN-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return say("codeMsg", "اكتب الكود كامل بنفس الشكل: DWN-XXXX-XXXX");
+    $("redeemBtn").disabled = true;
+    try {
+      const c = (await get(ref(db, "codes/" + code))).val();
+      if (!c) return say("codeMsg", "الكود غلط، تأكد منه وجرّب مرة ثانية.");
+      if (c.usedBy) return say("codeMsg", c.usedBy === USER.uid ? "هذا الكود مفعّل على حسابك من قبل." : "هذا الكود مستخدم من قبل.");
+      await update(ref(db), {
+        [`codes/${code}/usedBy`]: USER.uid,
+        [`codes/${code}/usedEmail`]: USER.email || "",
+        [`codes/${code}/usedAt`]: serverTimestamp(),
+        [`subs/${USER.uid}`]: { code, days: c.days, start: serverTimestamp(), email: USER.email || "" }
+      });
+      say("codeMsg", `🎉 تفعّل اشتراكك لمدة ${c.days} يوم! كل الأسئلة صارت مفتوحة لك.`, "ok");
+      $("code").value = "";
+      await showPlan();
+    } catch(e) {
+      say("codeMsg", "ما قدرت أفعّل الكود، تأكد من النت وجرّب مرة ثانية.");
+    } finally {
+      $("redeemBtn").disabled = false;
+    }
+  };
+
+  $("saveName").onclick = async () => {
+    const n = $("name").value.trim();
+    if (!n) return say("nameMsg", "اكتب اسمك.");
+    $("saveName").disabled = true;
+    try { await updateProfile(USER, { displayName: n }); showName(USER); say("nameMsg", "انحفظ اسمك ✓", "ok"); }
+    catch(e) { say("nameMsg", "ما قدرت أحفظ الاسم، جرّب مرة ثانية."); }
+    finally { $("saveName").disabled = false; }
+  };
+
+  $("resetPw").onclick = async () => {
+    try { await sendPasswordResetEmail(auth, USER.email); say("pwMsg", "أرسلنا الرابط على إيميلك ✓ (شيك على البريد غير المرغوب إذا ما لقيته)", "ok"); }
+    catch(e) { say("pwMsg", "ما قدرت أرسل الرابط، جرّب بعد شوي."); }
+  };
+
+  $("logout").onclick = async () => { await signOut(auth); location.replace("./"); };
+</script>
+</body>
+</html>
