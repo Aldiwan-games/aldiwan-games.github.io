@@ -212,6 +212,8 @@
   .install-link{display:block;text-align:center;margin-top:22px;padding:14px;border:2px dashed var(--brown);border-radius:14px;
     color:var(--brown);font-weight:800;text-decoration:none;background:rgba(244,236,220,.6)}
   @media (display-mode: standalone){.install-link{display:none}}
+  .how{margin-top:-8px;justify-self:center;border:none;background:none;color:var(--brown);font-family:inherit;font-weight:800;font-size:14px;
+    padding:6px 12px;border-radius:999px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--red)}
 </style>
 </head>
 <body>
@@ -305,6 +307,7 @@
           <span class="play">العب</span>
         </div>
       </a>
+      <button class="how" type="button" onclick="DiwanHelp.open('wllf')">❓ كيف تلعب ولّف؟</button>
 
       <a class="game" href="letters/" data-room="letters" data-name="سباق الحروف">
         <div class="sadu-thin"></div>
@@ -317,6 +320,7 @@
           <span class="play">العب</span>
         </div>
       </a>
+      <button class="how" type="button" onclick="DiwanHelp.open('letters')">❓ كيف تلعب سباق الحروف؟</button>
 
       <div class="game soon">
         <div class="sadu-thin"></div>
@@ -355,6 +359,7 @@
   });
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
+<script src="diwan-help.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {

@@ -1,0 +1,111 @@
+/* ديوان: شرح الألعاب (كيف تلعب) — يُستخدم في ديوان وداخل الألعاب */
+(function(){
+  const G = {
+    wllf: {
+      name: 'ولّف ✨', bg: '#1B1035', a: '#F5B83D', b: '#FFF3DC',
+      idea: 'مسابقة سريعة الكل ضد الكل: نفس السؤال يطلع للجميع، واللي يجاوب صح أسرع ياخذ نقاط أكثر.',
+      need: 'من ٢ لاعبين وفوق، كل لاعب بجواله. المنظم يلعب معهم.',
+      start: [
+        'المنظم يفتح ولّف من ديوان، يكتب اسمه، ويسوي غرفة.',
+        'يطلع كود الغرفة والباركود. اللاعبين يصورون الباركود أو يكتبون الكود، ويكتبون أسماءهم.',
+        'المنظم يختار التصنيفات، وعدد الأسئلة (١٠ أو ٢٠)، ووقت كل سؤال.',
+        'كل لاعب يضغط «جاهز»، وبعدها المنظم يضغط «ابدأ».'
+      ],
+      rules: [
+        'اكتب الجواب بكلمة أو رقم قبل ما يخلص الوقت.',
+        'الجواب الصح الأسرع ياخذ نقاط أكثر.',
+        'بعد كل سؤال يطلع ترتيب الكل مع تعليق على كل مركز 😂',
+        'الكل يضغط «جاهز» عشان ينتقلون للسؤال اللي بعده.',
+        'في الآخر تطلع لوحة النتائج والفائز 🏆'
+      ],
+      free: 'النسخة المجانية: ٢٠ سؤال ثابتة.',
+      paid: 'الاشتراك: يفتح لك بنك الأسئلة كامل (أكثر من ٩٠٠ سؤال) بكل التصنيفات، وما تتكرر عليك.'
+    },
+    letters: {
+      name: 'سباق الحروف 🔤', bg: '#0f766e', a: '#e9b949', b: '#f6f3ec',
+      idea: 'مسابقة فرق على الحروف: كل فريق يختار حرف، ويختار سؤال سهل أو صعب، وجوابه يبدأ بهالحرف.',
+      need: 'من ٢ إلى ٤ فرق. المنظم يقرأ الأسئلة من جواله، والأحلى تكون فيه شاشة كبيرة للعرض.',
+      start: [
+        'المنظم يفتح سباق الحروف من ديوان، ويضغط «فتح التسجيل للفرق».',
+        'يرسل رابط الفرق أو يخليهم يصورون الباركود.',
+        'كل فريق يكتب اسمه وأعضاءه، ويضغط «جاهز».',
+        'إذا عندكم شاشة كبيرة، افتحوا عليها «رابط شاشة العرض».',
+        'المنظم يبدأ اللعبة.'
+      ],
+      rules: [
+        'كل فريق يختار حرف، وبعدها يختار: سهل (١٠٠ نقطة) أو صعب (٣٠٠ نقطة).',
+        'المنظم يقرأ السؤال، وعندكم ١٥ ثانية للجواب.',
+        'الجواب الغلط يقفل الحرف ويضيع نقاطه، والفرق الثانية تقدر تسرق السؤال بالجرس 🔔',
+        'فيه حرف ذهبي مخفي: سؤاله مستحيل وعليه ٥٠٠ نقطة ⭐',
+        'تقدرون تشترون «مضاعفة النقاط» أو «تغيير السؤال» من نقاطكم.',
+        'لكل فريق عدد محدد من الاختيارات، واللي يجمع نقاط أكثر يفوز 🏆'
+      ],
+      free: 'النسخة المجانية: لوحتين ثابتة (سؤالين لكل حرف).',
+      paid: 'الاشتراك: يفتح لك بنك الأسئلة كامل (أكثر من ٢٠٠٠ سؤال)، وما تتكرر عليك.'
+    }
+  };
+
+  const css = `
+  .dh-back{position:fixed;inset:0;background:rgba(20,12,8,.55);z-index:100000;opacity:0;transition:opacity .25s}
+  .dh-back.on{opacity:1}
+  .dh-sheet{position:fixed;left:0;right:0;bottom:0;z-index:100001;max-height:88vh;overflow:auto;direction:rtl;
+    background:#f4ecdc;color:#3b2414;border-radius:22px 22px 0 0;font-family:'Tajawal',system-ui,sans-serif;
+    transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+  .dh-sheet.on{transform:none}
+  .dh-band{height:22px;border-radius:22px 22px 0 0;background-repeat:repeat-x;background-size:auto 22px}
+  .dh-in{padding:16px 20px 28px;max-width:560px;margin:0 auto}
+  .dh-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .dh-top h2{font-size:24px;font-weight:800;margin:0}
+  .dh-x{border:none;background:#e9dcc3;color:#5b3a22;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer}
+  .dh-idea{font-size:16px;line-height:1.8;margin:4px 0 12px}
+  .dh-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin:16px 0 8px;color:#5b3a22}
+  .dh-h::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:#a3211f}
+  .dh-p{font-size:15px;line-height:1.8;margin:0}
+  .dh-ol{margin:0;padding:0;list-style:none;counter-reset:d}
+  .dh-ol li{counter-increment:d;display:flex;gap:10px;font-size:15px;line-height:1.8;padding:4px 0}
+  .dh-ol li::before{content:counter(d);flex-shrink:0;width:24px;height:24px;border-radius:7px;color:#fff;font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center;margin-top:3px;background:var(--dh-c,#a3211f)}
+  .dh-ul{margin:0;padding:0 18px 0 0}
+  .dh-ul li{font-size:15px;line-height:1.8;padding:2px 0}
+  .dh-plan{margin-top:16px;border-radius:14px;overflow:hidden;border:1.5px solid #d6c3a0}
+  .dh-plan div{padding:10px 14px;font-size:14px;line-height:1.7}
+  .dh-plan .f{background:#fffaf0}
+  .dh-plan .s{background:#5b3a22;color:#f4ecdc}`;
+
+  function band(g){
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='34'><rect width='40' height='34' fill='${g.bg}'/><rect width='40' height='3' fill='${g.a}'/><rect y='31' width='40' height='3' fill='${g.a}'/><polygon points='0,27 10,7 20,27' fill='${g.a}'/><polygon points='20,27 30,7 40,27' fill='${g.b}'/><polygon points='10,21 13,17 16,21 13,25' fill='${g.b}'/><polygon points='24,21 27,17 30,21 27,25' fill='${g.bg}'/></svg>`;
+    return "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
+  }
+
+  let back, sheet;
+  function close(){
+    if (!sheet) return;
+    sheet.classList.remove('on'); back.classList.remove('on');
+    const s = sheet, b = back; sheet = back = null;
+    setTimeout(() => { s.remove(); b.remove(); }, 330);
+  }
+  function open(id){
+    const g = G[id]; if (!g) return;
+    if (!document.getElementById('dh-css')){
+      const st = document.createElement('style'); st.id = 'dh-css'; st.textContent = css; document.head.appendChild(st);
+    }
+    close();
+    back = document.createElement('div'); back.className = 'dh-back'; back.onclick = close;
+    sheet = document.createElement('div'); sheet.className = 'dh-sheet'; sheet.style.setProperty('--dh-c', g.bg);
+    sheet.innerHTML = `<div class="dh-band"></div>
+      <div class="dh-in">
+        <div class="dh-top"><h2>كيف تلعب ${g.name}</h2><button class="dh-x" type="button" aria-label="إغلاق">✕</button></div>
+        <p class="dh-idea">${g.idea}</p>
+        <div class="dh-h">وش تحتاجون</div><p class="dh-p">${g.need}</p>
+        <div class="dh-h">كيف تبدأ</div><ol class="dh-ol">${g.start.map(x => `<li><span>${x}</span></li>`).join('')}</ol>
+        <div class="dh-h">القوانين</div><ul class="dh-ul">${g.rules.map(x => `<li>${x}</li>`).join('')}</ul>
+        <div class="dh-plan"><div class="f">🎁 ${g.free}</div><div class="s">⭐ ${g.paid}</div></div>
+      </div>`;
+    sheet.querySelector('.dh-band').style.backgroundImage = band(g);
+    sheet.querySelector('.dh-x').onclick = close;
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    requestAnimationFrame(() => { back.classList.add('on'); sheet.classList.add('on'); });
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  window.DiwanHelp = { open, close };
+})();
