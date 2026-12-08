@@ -214,7 +214,23 @@
   @media (display-mode: standalone){.install-link{display:none}}
   .how{margin-top:-8px;justify-self:center;border:none;background:none;color:var(--brown);font-family:inherit;font-weight:800;font-size:14px;
     padding:6px 12px;border-radius:999px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--red)}
+  .gbadge{font-family:'Tajawal',sans-serif;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+  .gbadge:empty{display:none}
+  .gbadge.on{background:var(--brown);color:var(--sand)}
+  .gbadge.off{background:var(--stone);color:var(--muted)}
 </style>
+<script>
+  // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
+  window.DIWAN_V = "2026-12-08b";
+  (function(){
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
+      if (!j || !j.v || j.v === window.DIWAN_V) return;
+      const u = new URL(location.href);
+      if (u.searchParams.get("v") === j.v) return;
+      u.searchParams.set("v", j.v); location.replace(u.toString());
+    }).catch(() => {});
+  })();
+</script>
 </head>
 <body>
 
@@ -290,7 +306,7 @@
         <h2 id="hello">هلا والله</h2>
         <p>اختر لعبة الجمعة</p>
       </div>
-      <a id="accountBtn" class="logout" href="account.html" style="text-decoration:none">👤 حسابي</a>
+      <a id="accountBtn" class="logout" href="account.html" id="accLink" style="text-decoration:none">👤 حسابي</a>
     </div>
 
     <div class="section-title">الألعاب</div>
@@ -301,7 +317,7 @@
         <div class="game-body">
           <div class="game-icon"><svg viewBox="0 0 24 24"><polygon points="13.5,2 5,13.5 11,13.5 10,22 19,10 13,10" fill="#F5B83D" stroke="#FFF3DC" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
           <div>
-            <h3>ولّف</h3>
+            <h3>ولّف <span class="gbadge" data-badge="wllf"></span></h3>
             <p>الكل ضد الكل، الأسرع يكسب</p>
           </div>
           <span class="play">العب</span>
@@ -314,7 +330,7 @@
         <div class="game-body">
           <div class="game-icon"><span class="letters">أ<b>ب</b></span></div>
           <div>
-            <h3>سباق الحروف</h3>
+            <h3>سباق الحروف <span class="gbadge" data-badge="letters"></span></h3>
             <p>اختر حرفك، سهل ولا صعب؟</p>
           </div>
           <span class="play">العب</span>
@@ -354,7 +370,7 @@
       t.dataset.room = a.dataset.room;
       t.querySelector('.badge').textContent = a.dataset.name;
       requestAnimationFrame(() => t.classList.add('on'));
-      setTimeout(() => { location.href = a.getAttribute('href'); }, 1100);
+      setTimeout(() => { location.href = a.getAttribute('href') + '?v=' + encodeURIComponent(window.DIWAN_V || ''); }, 1100);
     });
   });
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
@@ -362,6 +378,7 @@
 <script src="diwan-help.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref as dbRef, get as dbGet } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
   import {
     getAuth, onAuthStateChanged, signInWithEmailAndPassword,
     createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail
@@ -457,6 +474,19 @@
     $("hello").textContent = name ? `هلا والله يا ${name} 👋` : "هلا والله 👋";
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
+    showBadges(user);
+  }
+
+  // علامة كل لعبة: مفتوحة ♾️ أو مجانية 🎁
+  async function showBadges(user){
+    const owner = (user.email || "").toLowerCase() === "slfz15599@gmail.com";
+    let subs = {};
+    if (!owner) { try { subs = (await dbGet(dbRef(getDatabase(app), "subs/" + user.uid))).val() || {}; } catch(e) {} }
+    document.querySelectorAll("[data-badge]").forEach(b => {
+      const on = owner || !!subs[b.dataset.badge];
+      b.className = "gbadge " + (on ? "on" : "off");
+      b.textContent = on ? "♾️ مفتوحة" : "🎁 مجانية";
+    });
   }
 
   onAuthStateChanged(auth, user => {

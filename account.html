@@ -45,8 +45,31 @@
   .msg.err{display:block;background:#f6dcd8;color:#7c1614}
   .msg.ok{display:block;background:#e1ead2;color:#3c5220}
   .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .grow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#fffaf0;border:1.5px solid var(--stone-dark);margin-bottom:10px}
+  .grow:last-child{margin-bottom:0}
+  .gic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0}
+  .grow .t{flex:1}
+  .grow .t b{display:block;font-size:16px}
+  .grow .t span{font-size:13px;color:var(--muted)}
+  .tag{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .tag.on{background:var(--brown);color:var(--sand)}
+  .tag.off{background:var(--stone);color:var(--muted)}
+  .owner-box{border-radius:12px;padding:14px;background:linear-gradient(135deg,#5b3a22,#a3211f);color:var(--sand);line-height:1.7;margin-bottom:12px}
+  .admin-link{display:block;text-align:center;margin-top:12px;padding:13px;border-radius:12px;background:var(--black);color:var(--sand);font-weight:800;text-decoration:none}
   .loading{text-align:center;padding:60px 0;color:var(--muted);font-weight:700}
 </style>
+<script>
+  // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
+  window.DIWAN_V = "2026-12-08b";
+  (function(){
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
+      if (!j || !j.v || j.v === window.DIWAN_V) return;
+      const u = new URL(location.href);
+      if (u.searchParams.get("v") === j.v) return;
+      u.searchParams.set("v", j.v); location.replace(u.toString());
+    }).catch(() => {});
+  })();
+</script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -65,8 +88,8 @@
 
     <!-- الاشتراك -->
     <section class="card">
-      <h2>اشتراكك</h2>
-      <div id="plan" class="plan free"></div>
+      <h2>ألعابك</h2>
+      <div id="plan"></div>
     </section>
 
     <!-- كود التفعيل -->
@@ -75,7 +98,7 @@
       <input id="code" class="code" placeholder="DWN-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="13">
       <button id="redeemBtn" class="btn red" type="button">فعّل الاشتراك ⭐</button>
       <div id="codeMsg" class="msg"></div>
-      <p class="hint">إذا اشتركت، يوصلك كود التفعيل. اكتبه هنا ويتفعّل اشتراكك على طول.</p>
+      <p class="hint">إذا اشتركت في لعبة، يوصلك كود التفعيل. اكتبه هنا وتنفتح لك اللعبة مدى الحياة ♾️</p>
     </section>
 
     <!-- الاسم -->
@@ -116,7 +139,10 @@
   const auth = getAuth(app), db = getDatabase(app);
   auth.languageCode = "ar";
   const OWNER = "slfz15599@gmail.com";
-  const DAY = 86400000;
+  const GAMES = {
+    wllf:    { name: "ولّف", sub: "الكل ضد الكل", bg: "#1B1035", fg: "#F5B83D", ic: "⚡" },
+    letters: { name: "سباق الحروف", sub: "سهل ولا صعب؟", bg: "#0f766e", fg: "#e9b949", ic: "أب" }
+  };
   const $ = id => document.getElementById(id);
   const say = (id, text, type = "err") => { $(id).className = "msg " + type; $(id).textContent = text; };
   const fmt = t => new Date(t).toLocaleDateString("ar-SA-u-ca-gregory", { year:"numeric", month:"long", day:"numeric" });
@@ -130,27 +156,22 @@
     $("pemail").textContent = u.email || "";
   }
 
+  const isOwner = () => (USER.email || "").toLowerCase() === OWNER;
   async function showPlan(){
     const box = $("plan");
-    if ((USER.email || "").toLowerCase() === OWNER){
-      box.className = "plan owner";
-      box.innerHTML = "<b>👑 صاحب ديوان</b><br>كل الأسئلة مفتوحة لك دايم.";
-      $("codeCard").classList.add("hidden");
-      return;
+    let subs = {};
+    if (!isOwner()) { try { subs = (await get(ref(db, "subs/" + USER.uid))).val() || {}; } catch(e) {} }
+    let html = isOwner() ? '<div class="owner-box"><b>👑 صاحب ديوان</b><br>كل الألعاب مفتوحة لك دايم.</div>' : "";
+    for (const [id, g] of Object.entries(GAMES)){
+      const on = isOwner() || !!subs[id];
+      const when = subs[id] && subs[id].at ? " · من " + fmt(subs[id].at) : "";
+      html += `<div class="grow"><div class="gic" style="background:${g.bg};color:${g.fg}">${g.ic}</div>
+        <div class="t"><b>${g.name}</b><span>${on ? "كل الأسئلة مفتوحة" + when : "الأسئلة المجانية الثابتة"}</span></div>
+        <span class="tag ${on ? "on" : "off"}">${on ? "♾️ مدى الحياة" : "🎁 مجاني"}</span></div>`;
     }
-    let s = null;
-    try { s = (await get(ref(db, "subs/" + USER.uid))).val(); } catch(e) {}
-    const until = s && s.start && s.days ? s.start + s.days * DAY : 0;
-    if (until > Date.now()){
-      const left = Math.ceil((until - Date.now()) / DAY);
-      box.className = "plan sub";
-      box.innerHTML = `<b>⭐ مشترك</b><br>كل الأسئلة مفتوحة لك.<br>ينتهي اشتراكك: ${fmt(until)} (باقي ${left} يوم)`;
-    } else {
-      box.className = "plan free";
-      box.innerHTML = until
-        ? `<b>🎁 مجاني</b><br>انتهى اشتراكك في ${fmt(until)}. جدّده بكود تفعيل جديد ويرجع لك البنك الكامل.`
-        : "<b>🎁 مجاني</b><br>عندك الأسئلة المجانية الثابتة. اشترك وتفتح لك كل الأسئلة.";
-    }
+    if (isOwner()) html += '<a class="admin-link" href="admin.html">🛠️ صفحة الإدارة</a>';
+    box.innerHTML = html;
+    $("codeCard").classList.toggle("hidden", isOwner());
   }
 
   onAuthStateChanged(auth, async u => {
@@ -177,15 +198,17 @@
     $("redeemBtn").disabled = true;
     try {
       const c = (await get(ref(db, "codes/" + code))).val();
-      if (!c) return say("codeMsg", "الكود غلط، تأكد منه وجرّب مرة ثانية.");
+      if (!c || !GAMES[c.game]) return say("codeMsg", "الكود غلط، تأكد منه وجرّب مرة ثانية.");
       if (c.usedBy) return say("codeMsg", c.usedBy === USER.uid ? "هذا الكود مفعّل على حسابك من قبل." : "هذا الكود مستخدم من قبل.");
+      const mine = (await get(ref(db, `subs/${USER.uid}/${c.game}`))).val();
+      if (mine) return say("codeMsg", `أنت مشترك في ${GAMES[c.game].name} من قبل ♾️ — احتفظ بالكود لأحد ثاني.`);
       await update(ref(db), {
         [`codes/${code}/usedBy`]: USER.uid,
         [`codes/${code}/usedEmail`]: USER.email || "",
         [`codes/${code}/usedAt`]: serverTimestamp(),
-        [`subs/${USER.uid}`]: { code, days: c.days, start: serverTimestamp(), email: USER.email || "" }
+        [`subs/${USER.uid}/${c.game}`]: { code, at: serverTimestamp(), email: USER.email || "" }
       });
-      say("codeMsg", `🎉 تفعّل اشتراكك لمدة ${c.days} يوم! كل الأسئلة صارت مفتوحة لك.`, "ok");
+      say("codeMsg", `🎉 مبروك! انفتحت لك ${GAMES[c.game].name} مدى الحياة ♾️`, "ok");
       $("code").value = "";
       await showPlan();
     } catch(e) {
