@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ديوان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone:#e9dcc3;
+    --stone-dark:#d6c3a0;
+    --sand:#f4ecdc;
+    --brown:#5b3a22;
+    --brown-dark:#3b2414;
+    --red:#a3211f;
+    --black:#1b1411;
+    --muted:#7a6248;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Tajawal',sans-serif;
+    color:var(--brown-dark);
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(91,58,34,.10), transparent 45%),
+      var(--stone);
+  }
+
+  /* ===== نقوش السدو ===== */
+  .sadu{
+    height:34px;width:100%;
+    background-color:var(--black);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%231b1411'/%3E%3Crect y='0' width='40' height='3' fill='%23a3211f'/%3E%3Crect y='31' width='40' height='3' fill='%23a3211f'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23a3211f'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23e9dcc3'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23e9dcc3'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%231b1411'/%3E%3Crect y='5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;
+  }
+  .sadu-thin{
+    height:16px;width:100%;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23a3211f'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%231b1411'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23e9dcc3'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;
+  }
+
+  header{text-align:center;padding:34px 20px 10px}
+  .logo{
+    font-family:'Reem Kufi',sans-serif;
+    font-size:68px;font-weight:700;color:var(--brown);
+    line-height:1.1;
+    text-shadow:0 2px 0 rgba(255,255,255,.5);
+  }
+  .tagline{font-size:17px;color:var(--muted);margin-top:6px;font-weight:500}
+  .diamonds{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
+  .diamonds span{width:10px;height:10px;transform:rotate(45deg);background:var(--red)}
+  .diamonds span:nth-child(2){background:var(--black)}
+
+  main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:20px 18px 40px}
+
+  /* ===== بطاقة الدخول ===== */
+  .card{
+    background:var(--sand);
+    border:2px solid var(--brown);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(59,36,20,.18);
+  }
+  .card-body{padding:24px 22px 26px}
+  .tabs{display:flex;background:var(--stone-dark);border-radius:12px;padding:4px;margin-bottom:20px}
+  .tab{
+    flex:1;border:none;background:transparent;padding:11px;border-radius:9px;
+    font-family:inherit;font-size:16px;font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .tab.active{background:var(--brown);color:var(--sand)}
+  label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+  input{
+    width:100%;padding:13px 14px;border-radius:11px;
+    border:1.5px solid var(--stone-dark);background:#fffaf0;
+    font-family:inherit;font-size:16px;color:var(--brown-dark);
+  }
+  input:focus{outline:none;border-color:var(--red)}
+  .btn{
+    width:100%;margin-top:22px;padding:14px;border:none;border-radius:12px;
+    background:var(--brown);color:var(--sand);
+    font-family:inherit;font-size:18px;font-weight:800;cursor:pointer;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.6}
+  .link{
+    display:block;text-align:center;margin-top:14px;background:none;border:none;
+    font-family:inherit;font-size:14px;color:var(--red);font-weight:700;cursor:pointer;width:100%;
+  }
+  .msg{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:14px;font-weight:500;display:none}
+  .msg.err{display:block;background:#f6dcd8;color:#7c1614}
+  .msg.ok{display:block;background:#e1ead2;color:#3c5220}
+  .hidden{display:none!important}
+
+  /* ===== واجهة الألعاب ===== */
+  .welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .welcome h2{font-size:20px;font-weight:800}
+  .welcome p{font-size:14px;color:var(--muted)}
+  .logout{
+    border:1.5px solid var(--brown);background:transparent;color:var(--brown);
+    padding:8px 14px;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;
+  }
+  .section-title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;margin:6px 0 14px}
+  .section-title::before{content:"";width:10px;height:10px;background:var(--red);transform:rotate(45deg)}
+  .games{display:grid;gap:16px}
+  .game{
+    display:block;text-decoration:none;color:inherit;
+    background:var(--sand);border:2px solid var(--brown);border-radius:16px;overflow:hidden;
+    box-shadow:0 6px 18px rgba(59,36,20,.14);
+    transition:transform .15s;
+  }
+  .game:active{transform:scale(.98)}
+  .game-body{display:flex;gap:14px;align-items:center;padding:18px}
+  .game-icon{
+    width:62px;height:62px;flex-shrink:0;border-radius:14px;
+    background:var(--brown);display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+    box-shadow:inset 0 0 0 3px var(--brown-dark), inset 0 0 0 5px rgba(233,220,195,.35);
+  }
+  .game-icon svg{width:38px;height:38px}
+  .game-icon .letters{
+    font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:25px;color:var(--stone);
+    line-height:1;letter-spacing:1px;
+  }
+  .game-icon .letters b{color:#e0544f;font-weight:700}
+  .game h3{font-family:'Reem Kufi',sans-serif;font-size:24px;color:var(--brown)}
+  .game p{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .play{
+    margin-inline-start:auto;flex-shrink:0;background:var(--red);color:#fff;
+    padding:9px 16px;border-radius:10px;font-weight:800;font-size:15px;
+  }
+  .game.soon{opacity:.6;pointer-events:none}
+  .game.soon .play{background:var(--muted)}
+
+  footer{text-align:center}
+  footer p{padding:12px;font-size:13px;color:var(--muted)}
+  /* ===== الصفحة الترحيبية ===== */
+  #welcome{
+    position:fixed;inset:0;z-index:50;
+    display:flex;flex-direction:column;justify-content:space-between;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255,255,255,.45), transparent 55%),
+      var(--stone);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  #welcome.leave{opacity:0;transform:scale(1.04);pointer-events:none}
+  #welcome .sadu{transform:scaleX(0);transform-origin:center;animation:weave 1s .1s ease-out forwards}
+  @keyframes weave{to{transform:scaleX(1)}}
+  .w-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+  .w-logo{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:44px;color:var(--brown);opacity:.85}
+  .w-hello{
+    font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:46px;line-height:1.3;
+    color:var(--brown-dark);margin-top:22px;
+  }
+  .w-sub{font-size:26px;font-weight:800;color:var(--red);margin-top:8px}
+  .w-emojis{display:flex;gap:18px;font-size:44px;margin-top:26px}
+  .w-emojis span{display:inline-block}
+  .salute{animation:salute 1.6s 1.4s ease-in-out infinite;transform-origin:70% 80%}
+  @keyframes salute{
+    0%,55%,100%{transform:rotate(0) scale(1)}
+    15%{transform:rotate(-14deg) scale(1.15)}
+    30%{transform:rotate(4deg) scale(1.1)}
+  }
+  .wave{animation:wave 2s 1.8s ease-in-out infinite;transform-origin:70% 90%}
+  @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-10deg)}}
+  .steam{animation:steam 2.4s 2s ease-in-out infinite}
+  @keyframes steam{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .fade{opacity:0;transform:translateY(14px);animation:fadeUp .8s ease-out forwards}
+  @keyframes fadeUp{to{opacity:1;transform:none}}
+  .d1{animation-delay:.3s}.d2{animation-delay:.8s}.d3{animation-delay:1.2s}.d4{animation-delay:1.7s}.d5{animation-delay:2.2s}
+  .w-btn{
+    margin-top:40px;border:none;cursor:pointer;
+    background:var(--brown);color:var(--sand);
+    padding:16px 34px 12px;border-radius:16px;
+    box-shadow:0 8px 22px rgba(59,36,20,.28), inset 0 0 0 2px var(--brown-dark), inset 0 0 0 4px rgba(233,220,195,.3);
+    font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;
+  }
+  .w-btn:active{transform:scale(.97)}
+  .w-btn .say{font-family:'Reem Kufi',sans-serif;font-size:26px;font-weight:700}
+  .w-btn .go{font-size:15px;font-weight:800;color:#f1b4b0;letter-spacing:.5px}
+  .w-dia{display:flex;gap:8px;margin-top:20px}
+  .w-dia span{width:9px;height:9px;transform:rotate(45deg);background:var(--red)}
+  .w-dia span:nth-child(2){background:var(--black)}
+  /* ===== ألوان غرف الألعاب ===== */
+  .game[data-room="wllf"] .sadu-thin{background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2716%27%3E%3Crect%20width%3D%2732%27%20height%3D%2716%27%20fill%3D%27%237B5BC4%27/%3E%3Cpolygon%20points%3D%2716%2C1%2031%2C8%2016%2C15%201%2C8%27%20fill%3D%27%231B1035%27/%3E%3Cpolygon%20points%3D%2716%2C5%2023%2C8%2016%2C11%209%2C8%27%20fill%3D%27%23F5B83D%27/%3E%3C/svg%3E')}
+  .game[data-room="wllf"] .game-icon{background:#1B1035}
+  .game[data-room="letters"] .sadu-thin{background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2716%27%3E%3Crect%20width%3D%2732%27%20height%3D%2716%27%20fill%3D%27%23e9b949%27/%3E%3Cpolygon%20points%3D%2716%2C1%2031%2C8%2016%2C15%201%2C8%27%20fill%3D%27%230b4f4a%27/%3E%3Cpolygon%20points%3D%2716%2C5%2023%2C8%2016%2C11%209%2C8%27%20fill%3D%27%23f6f3ec%27/%3E%3C/svg%3E')}
+  .game[data-room="letters"] .game-icon{background:#0f766e}
+  .game[data-room="letters"] .game-icon .letters b{color:#e9b949}
+  #roomTrans{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    background-repeat:repeat;background-size:40px 34px;clip-path:inset(50% 0 50% 0);
+    transition:clip-path .6s cubic-bezier(.7,0,.3,1);pointer-events:none}
+  #roomTrans.on{clip-path:inset(0 0 0 0)}
+  #roomTrans .badge{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:40px;padding:14px 38px;border-radius:20px;border:3px solid;
+    opacity:0;transform:scale(.8);transition:all .4s .35s ease-out}
+  #roomTrans.on .badge{opacity:1;transform:none}
+  #roomTrans[data-room="wllf"]{background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2740%27%20height%3D%2734%27%3E%3Crect%20width%3D%2740%27%20height%3D%2734%27%20fill%3D%27%231B1035%27/%3E%3Crect%20width%3D%2740%27%20height%3D%273%27%20fill%3D%27%23F5B83D%27/%3E%3Crect%20y%3D%2731%27%20width%3D%2740%27%20height%3D%273%27%20fill%3D%27%23F5B83D%27/%3E%3Cpolygon%20points%3D%270%2C27%2010%2C7%2020%2C27%27%20fill%3D%27%23F5B83D%27/%3E%3Cpolygon%20points%3D%2720%2C27%2030%2C7%2040%2C27%27%20fill%3D%27%23FFF3DC%27/%3E%3Cpolygon%20points%3D%2710%2C21%2013%2C17%2016%2C21%2013%2C25%27%20fill%3D%27%23FFF3DC%27/%3E%3Cpolygon%20points%3D%2724%2C21%2027%2C17%2030%2C21%2027%2C25%27%20fill%3D%27%231B1035%27/%3E%3Crect%20y%3D%275%27%20width%3D%2740%27%20height%3D%271.5%27%20fill%3D%27%237B5BC4%27/%3E%3Crect%20y%3D%2727.5%27%20width%3D%2740%27%20height%3D%271.5%27%20fill%3D%27%237B5BC4%27/%3E%3C/svg%3E')}
+  #roomTrans[data-room="wllf"] .badge{background:#1B1035;color:#F5B83D;border-color:#F5B83D}
+  #roomTrans[data-room="letters"]{background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2740%27%20height%3D%2734%27%3E%3Crect%20width%3D%2740%27%20height%3D%2734%27%20fill%3D%27%230f766e%27/%3E%3Crect%20width%3D%2740%27%20height%3D%273%27%20fill%3D%27%23f6f3ec%27/%3E%3Crect%20y%3D%2731%27%20width%3D%2740%27%20height%3D%273%27%20fill%3D%27%23f6f3ec%27/%3E%3Cpolygon%20points%3D%270%2C27%2010%2C7%2020%2C27%27%20fill%3D%27%23f6f3ec%27/%3E%3Cpolygon%20points%3D%2720%2C27%2030%2C7%2040%2C27%27%20fill%3D%27%23e9b949%27/%3E%3Cpolygon%20points%3D%2710%2C21%2013%2C17%2016%2C21%2013%2C25%27%20fill%3D%27%23e9b949%27/%3E%3Cpolygon%20points%3D%2724%2C21%2027%2C17%2030%2C21%2027%2C25%27%20fill%3D%27%230f766e%27/%3E%3Crect%20y%3D%275%27%20width%3D%2740%27%20height%3D%271.5%27%20fill%3D%27%230b4f4a%27/%3E%3Crect%20y%3D%2727.5%27%20width%3D%2740%27%20height%3D%271.5%27%20fill%3D%27%230b4f4a%27/%3E%3C/svg%3E')}
+  #roomTrans[data-room="letters"] .badge{background:#0f766e;color:#f6f3ec;border-color:#e9b949}
+</style>
+</head>
+<body>
+
+<!-- ===== الصفحة الترحيبية ===== -->
+<div id="welcome">
+  <div class="sadu"></div>
+  <div class="w-body">
+    <div class="w-logo fade d1">ديوان</div>
+    <div class="w-hello fade d2">يا هلا هم هلا</div>
+    <div class="w-sub fade d3">حيّاك الله</div>
+    <div class="w-emojis fade d4">
+      <span class="wave">👋</span><span class="salute">🫡</span><span class="steam">☕</span>
+    </div>
+    <div class="w-dia fade d4"><span></span><span></span><span></span></div>
+    <button id="enterBtn" class="w-btn fade d5" type="button">
+      <span class="say">المهلّي ما يولّي</span>
+      <span class="go">ابدأ ←</span>
+    </button>
+  </div>
+  <div class="sadu"></div>
+</div>
+<script>
+  document.getElementById("enterBtn").onclick = () => {
+    const w = document.getElementById("welcome");
+    w.classList.add("leave");
+    setTimeout(() => w.remove(), 500);
+  };
+</script>
+
+<div class="sadu"></div>
+
+<header>
+  <div class="logo">ديوان</div>
+  <div class="tagline">دايم معك</div>
+  <div class="diamonds"><span></span><span></span><span></span></div>
+</header>
+
+<main>
+
+  <!-- ===== شاشة الدخول ===== -->
+  <section id="authView" class="card">
+    <div class="sadu-thin"></div>
+    <div class="card-body">
+      <div class="tabs">
+        <button class="tab active" data-mode="login">تسجيل دخول</button>
+        <button class="tab" data-mode="signup">حساب جديد</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div id="nameField" class="hidden">
+          <label for="name">اسمك</label>
+          <input id="name" type="text" placeholder="مثال: سليمان" autocomplete="name">
+        </div>
+
+        <label for="email">الإيميل</label>
+        <input id="email" type="email" placeholder="name@example.com" autocomplete="email" dir="ltr">
+
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" placeholder="٦ أحرف أو أكثر" autocomplete="current-password" dir="ltr">
+
+        <button id="submitBtn" class="btn" type="submit">دخول</button>
+      </form>
+
+      <button id="forgotBtn" class="link" type="button">نسيت كلمة المرور؟</button>
+      <div id="msg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- ===== واجهة ديوان بعد الدخول ===== -->
+  <section id="appView" class="hidden">
+    <div class="welcome">
+      <div>
+        <h2 id="hello">هلا والله</h2>
+        <p>اختر لعبة الجمعة</p>
+      </div>
+      <button id="logoutBtn" class="logout">خروج</button>
+    </div>
+
+    <div class="section-title">الألعاب</div>
+    <div class="games">
+
+      <a class="game" href="wllf/" data-room="wllf" data-name="ولّف ✨">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon"><svg viewBox="0 0 24 24"><polygon points="13.5,2 5,13.5 11,13.5 10,22 19,10 13,10" fill="#F5B83D" stroke="#FFF3DC" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+          <div>
+            <h3>ولّف</h3>
+            <p>الكل ضد الكل، الأسرع يكسب</p>
+          </div>
+          <span class="play">العب</span>
+        </div>
+      </a>
+
+      <a class="game" href="letters/" data-room="letters" data-name="سباق الحروف">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon"><span class="letters">أ<b>ب</b></span></div>
+          <div>
+            <h3>سباق الحروف</h3>
+            <p>اختر حرفك، سهل ولا صعب؟</p>
+          </div>
+          <span class="play">العب</span>
+        </div>
+      </a>
+
+      <div class="game soon">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon"><svg viewBox="0 0 24 24"><polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="#e9dcc3" stroke-width="1.8"/><polygon points="12,7 17,12 12,17 7,12" fill="#a3211f"/><polygon points="12,10 14,12 12,14 10,12" fill="#e9dcc3"/></svg></div>
+          <div>
+            <h3>ألعاب جديدة</h3>
+            <p>قريبًا في ديوان</p>
+          </div>
+          <span class="play">قريبًا</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>ديوان © ٢٠٢٦</p>
+  <div class="sadu"></div>
+</footer>
+
+<div id="roomTrans"><div class="badge"></div></div>
+<script>
+  document.querySelectorAll('a.game[data-room]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.getElementById('roomTrans');
+      t.dataset.room = a.dataset.room;
+      t.querySelector('.badge').textContent = a.dataset.name;
+      requestAnimationFrame(() => t.classList.add('on'));
+      setTimeout(() => { location.href = a.getAttribute('href'); }, 1100);
+    });
+  });
+  addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+    createUserWithEmailAndPassword, updateProfile, signOut, sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  // ===== إعدادات Firebase (نفس مشروع ولّف) =====
+  const firebaseConfig = {
+    apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
+    authDomain: "wllf-krm.firebaseapp.com",
+    databaseURL: "https://wllf-krm-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "wllf-krm",
+    storageBucket: "wllf-krm.firebasestorage.app",
+    messagingSenderId: "739493483068",
+    appId: "1:739493483068:web:3e2d762044cd4b74bf6939"
+  };
+  // ======================================================
+
+  const $ = id => document.getElementById(id);
+  const msg = (text, type = "err") => { $("msg").className = "msg " + type; $("msg").textContent = text; };
+  const clearMsg = () => { $("msg").className = "msg"; };
+
+  if (firebaseConfig.apiKey === "PASTE_HERE") {
+    msg("الصفحة تحتاج إعدادات Firebase عشان يشتغل تسجيل الدخول.");
+    $("submitBtn").disabled = true;
+    throw new Error("Firebase config missing");
+  }
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  auth.languageCode = "ar";
+
+  let mode = "login";
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.onclick = () => {
+      mode = tab.dataset.mode;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+      $("nameField").classList.toggle("hidden", mode !== "signup");
+      $("forgotBtn").classList.toggle("hidden", mode === "signup");
+      $("submitBtn").textContent = mode === "signup" ? "إنشاء حساب" : "دخول";
+      $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+      clearMsg();
+    };
+  });
+
+  const errors = {
+    "auth/invalid-email": "الإيميل مكتوب غلط.",
+    "auth/missing-password": "اكتب كلمة المرور.",
+    "auth/weak-password": "كلمة المرور لازم تكون ٦ أحرف أو أكثر.",
+    "auth/email-already-in-use": "هذا الإيميل مسجل من قبل، جرّب تسجيل الدخول.",
+    "auth/invalid-credential": "الإيميل أو كلمة المرور غلط.",
+    "auth/user-not-found": "ما فيه حساب بهذا الإيميل.",
+    "auth/wrong-password": "كلمة المرور غلط.",
+    "auth/too-many-requests": "محاولات كثيرة، انتظر شوي وجرّب مرة ثانية.",
+    "auth/network-request-failed": "تأكد من اتصالك بالإنترنت."
+  };
+  const errText = e => errors[e.code] || "صار خطأ، جرّب مرة ثانية.";
+
+  $("authForm").onsubmit = async ev => {
+    ev.preventDefault();
+    clearMsg();
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    const name = $("name").value.trim();
+    if (mode === "signup" && !name) return msg("اكتب اسمك.");
+    $("submitBtn").disabled = true;
+    try {
+      if (mode === "signup") {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
+        showApp(cred.user);
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+    } catch (e) {
+      msg(errText(e));
+    } finally {
+      $("submitBtn").disabled = false;
+    }
+  };
+
+  $("forgotBtn").onclick = async () => {
+    const email = $("email").value.trim();
+    if (!email) return msg("اكتب إيميلك فوق، بعدين اضغط نسيت كلمة المرور.");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      msg("أرسلنا لك رابط تغيير كلمة المرور على إيميلك.", "ok");
+    } catch (e) { msg(errText(e)); }
+  };
+
+  $("logoutBtn").onclick = () => signOut(auth);
+
+  function showApp(user) {
+    const name = user.displayName ? user.displayName.split(" ")[0] : "";
+    $("hello").textContent = name ? `هلا والله يا ${name} 👋` : "هلا والله 👋";
+    $("authView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+  }
+
+  onAuthStateChanged(auth, user => {
+    if (user) showApp(user);
+    else {
+      $("appView").classList.add("hidden");
+      $("authView").classList.remove("hidden");
+    }
+  });
+</script>
+</body>
+</html>
