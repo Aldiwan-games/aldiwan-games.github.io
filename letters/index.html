@@ -742,13 +742,16 @@ if(TVMODE){$('g').innerHTML='<div class="box">⏳ جاري الاتصال…</di
 </script><div class="diwanSadu bottom"></div>
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:10px;left:10px;z-index:99999;display:none;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
+<button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('letters')" style="position:fixed;top:10px;left:86px;z-index:99999;display:none;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
+<script src="../diwan-help.js"></script>
 <script>
 (function(){
   var b=document.getElementById('diwanBack');
   function isPlayer(){
     return /[?&]r=/.test(location.search)||/^#(team|tv)/.test(location.hash);
   }
-  function upd(){ b.style.display = isPlayer() ? 'none' : 'flex'; }
+  var hb=document.getElementById('diwanHelpBtn');
+  function upd(){ var d = isPlayer() ? 'none' : 'flex'; b.style.display = d; hb.style.display = d; }
   upd(); addEventListener('hashchange',upd);
   b.onclick=function(e){
     if(!confirm('تبي ترجع لديوان؟ اللعبة الحالية بتنقفل.')) e.preventDefault();
