@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ديوان</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5b3a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ديوان">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -201,6 +209,9 @@
   #roomTrans[data-room="wllf"] .badge{background:#1B1035;color:#F5B83D;border-color:#F5B83D}
   #roomTrans[data-room="letters"]{background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2740%27%20height%3D%2734%27%3E%3Crect%20width%3D%2740%27%20height%3D%2734%27%20fill%3D%27%230f766e%27/%3E%3Crect%20width%3D%2740%27%20height%3D%273%27%20fill%3D%27%23f6f3ec%27/%3E%3Crect%20y%3D%2731%27%20width%3D%2740%27%20height%3D%273%27%20fill%3D%27%23f6f3ec%27/%3E%3Cpolygon%20points%3D%270%2C27%2010%2C7%2020%2C27%27%20fill%3D%27%23f6f3ec%27/%3E%3Cpolygon%20points%3D%2720%2C27%2030%2C7%2040%2C27%27%20fill%3D%27%23e9b949%27/%3E%3Cpolygon%20points%3D%2710%2C21%2013%2C17%2016%2C21%2013%2C25%27%20fill%3D%27%23e9b949%27/%3E%3Cpolygon%20points%3D%2724%2C21%2027%2C17%2030%2C21%2027%2C25%27%20fill%3D%27%230f766e%27/%3E%3Crect%20y%3D%275%27%20width%3D%2740%27%20height%3D%271.5%27%20fill%3D%27%230b4f4a%27/%3E%3Crect%20y%3D%2727.5%27%20width%3D%2740%27%20height%3D%271.5%27%20fill%3D%27%230b4f4a%27/%3E%3C/svg%3E')}
   #roomTrans[data-room="letters"] .badge{background:#0f766e;color:#f6f3ec;border-color:#e9b949}
+  .install-link{display:block;text-align:center;margin-top:22px;padding:14px;border:2px dashed var(--brown);border-radius:14px;
+    color:var(--brown);font-weight:800;text-decoration:none;background:rgba(244,236,220,.6)}
+  @media (display-mode: standalone){.install-link{display:none}}
 </style>
 </head>
 <body>
@@ -320,6 +331,7 @@
       </div>
 
     </div>
+    <a id="installLink" class="install-link" href="install.html">📲 أضف ديوان لشاشة جوالك</a>
   </section>
 
 </main>

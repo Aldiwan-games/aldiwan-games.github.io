@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أضف ديوان لشاشتك</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#5b3a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--stone:#e9dcc3;--stone-dark:#d6c3a0;--sand:#f4ecdc;--brown:#5b3a22;--brown-dark:#3b2414;--red:#a3211f;--black:#1b1411;--muted:#7a6248}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal',sans-serif;color:var(--brown-dark);min-height:100vh;display:flex;flex-direction:column;
+    background:radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%),var(--stone)}
+  .sadu{height:34px;width:100%;background-repeat:repeat-x;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%231b1411'/%3E%3Crect y='0' width='40' height='3' fill='%23a3211f'/%3E%3Crect y='31' width='40' height='3' fill='%23a3211f'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23a3211f'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23e9dcc3'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23e9dcc3'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%231b1411'/%3E%3Crect y='5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3C/svg%3E")}
+  main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:22px 18px 40px}
+  .back{display:inline-block;color:var(--brown);font-weight:800;text-decoration:none;margin-bottom:14px}
+  .head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .head img{width:64px;height:64px;border-radius:15px;box-shadow:0 6px 16px rgba(59,36,20,.25)}
+  h1{font-family:'Reem Kufi',sans-serif;font-size:28px;color:var(--brown);line-height:1.3}
+  .sub{color:var(--muted);font-size:15px}
+  .tabs{display:flex;background:var(--stone-dark);border-radius:12px;padding:4px;margin:6px 0 16px}
+  .tab{flex:1;border:none;background:transparent;padding:11px;border-radius:9px;font-family:inherit;font-size:16px;font-weight:800;color:var(--muted);cursor:pointer}
+  .tab.active{background:var(--brown);color:var(--sand)}
+  .card{background:var(--sand);border:2px solid var(--brown);border-radius:16px;padding:18px;box-shadow:0 6px 18px rgba(59,36,20,.14)}
+  ol{list-style:none;counter-reset:s}
+  li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--stone-dark);font-size:16px;line-height:1.7}
+  li:last-child{border-bottom:none}
+  li::before{content:counter(s);flex-shrink:0;width:30px;height:30px;border-radius:9px;background:var(--red);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;margin-top:2px}
+  .ic{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 6px;border-radius:7px;
+    background:#fff;border:1.5px solid var(--stone-dark);vertical-align:middle;font-weight:800;margin:0 2px}
+  .ic svg{width:16px;height:16px}
+  .note{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f6dcd8;color:#7c1614;font-size:14px;line-height:1.7}
+  .ok{margin-top:14px;padding:12px 14px;border-radius:12px;background:#e1ead2;color:#3c5220;font-size:14px;line-height:1.7}
+  .btn{display:block;width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;background:var(--brown);color:var(--sand);
+    font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  .hidden{display:none!important}
+  b{color:var(--brown)}
+</style>
+</head>
+<body>
+<div class="sadu"></div>
+<main>
+  <a class="back" href="./">→ ارجع لديوان</a>
+
+  <div class="head">
+    <img src="icon-192.png" alt="">
+    <div>
+      <h1>أضف ديوان لشاشتك</h1>
+      <div class="sub">ويصير عندك مثل التطبيق، تفتحه بضغطة وحدة 📲</div>
+    </div>
+  </div>
+
+  <div id="already" class="ok hidden">✅ ديوان مضاف لشاشتك، وأنت فاتحه الحين مثل التطبيق.</div>
+
+  <div class="tabs">
+    <button class="tab" data-os="ios">آيفون</button>
+    <button class="tab" data-os="android">أندرويد</button>
+  </div>
+
+  <!-- آيفون -->
+  <section id="ios" class="card">
+    <ol>
+      <li><span>افتح ديوان من متصفح <b>سفاري</b> 🧭</span></li>
+      <li><span>اضغط زر <span class="ic">•••</span> اللي تحت، أو زر المشاركة
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5b3a22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>
+        إذا كان ظاهر.</span></li>
+      <li><span>اختر <b>مشاركة</b>، وبعدها انزل في القائمة واضغط <b>«إضافة إلى الشاشة الرئيسية»</b>
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5b3a22" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span></span></li>
+      <li><span>اترك خيار <b>«فتح كتطبيق ويب»</b> مفعّل إذا طلع لك، واضغط <b>إضافة</b>.</span></li>
+      <li><span>خلاص! بتلقى أيقونة <b>ديوان</b> في شاشتك الرئيسية 🎉</span></li>
+    </ol>
+    <div class="note">⚠️ إذا فتحت ديوان من داخل واتساب أو سناب أو إنستقرام، افتحه أول في سفاري، لأن هالتطبيقات ما فيها خيار الإضافة للشاشة.</div>
+  </section>
+
+  <!-- أندرويد -->
+  <section id="android" class="card hidden">
+    <button id="installNow" class="btn hidden" type="button">📲 ثبّت ديوان الحين</button>
+    <ol>
+      <li><span>افتح ديوان من متصفح <b>كروم</b>.</span></li>
+      <li><span>اضغط زر <span class="ic">⋮</span> فوق في الزاوية.</span></li>
+      <li><span>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></li>
+      <li><span>اضغط <b>تثبيت</b> أو <b>إضافة</b>.</span></li>
+      <li><span>خلاص! بتلقى أيقونة <b>ديوان</b> في شاشتك الرئيسية 🎉</span></li>
+    </ol>
+    <div class="note">⚠️ إذا فتحت ديوان من داخل واتساب أو سناب أو إنستقرام، افتحه أول في كروم.</div>
+  </section>
+</main>
+<div class="sadu"></div>
+
+<script>
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function show(os){
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.os === os));
+    document.getElementById('ios').classList.toggle('hidden', os !== 'ios');
+    document.getElementById('android').classList.toggle('hidden', os !== 'android');
+  }
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.os));
+  show(/android/i.test(navigator.userAgent) ? 'android' : 'ios');
+
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone)
+    document.getElementById('already').classList.remove('hidden');
+
+  // أندرويد: زر تثبيت مباشر إذا المتصفح يسمح
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferred = e;
+    document.getElementById('installNow').classList.remove('hidden');
+  });
+  document.getElementById('installNow').onclick = async () => {
+    if (!deferred) return;
+    deferred.prompt(); await deferred.userChoice; deferred = null;
+    document.getElementById('installNow').classList.add('hidden');
+  };
+</script>
+</body>
+</html>
