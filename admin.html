@@ -58,10 +58,27 @@
   .empty{text-align:center;color:var(--muted);padding:14px 0;font-size:14px}
   .deny{text-align:center;padding:60px 0;color:var(--muted);font-weight:800;line-height:1.8}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--black);color:var(--sand);padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;z-index:9}
+  .rep{padding:13px 0;border-bottom:1px dashed var(--stone-dark)}
+  .rep:last-child{border-bottom:none}
+  .rep .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .why{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff}
+  .rep .q{font-weight:800;font-size:15.5px;line-height:1.6}
+  .rep .a{font-size:14px;color:var(--muted);margin-top:3px}
+  .rep .a b{color:#3c5220}
+  .rep .t{font-size:14px;margin-top:3px}
+  .rep .t b{color:var(--red)}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .acts button{flex:1;min-width:90px;padding:9px 8px;border-radius:10px;border:1.5px solid var(--brown);background:#fffaf0;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--brown);cursor:pointer}
+  .acts button.ok{background:#3c5220;border-color:#3c5220;color:#fff}
+  .acts button.bad{border-color:var(--red);color:var(--red)}
+  .edit{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .edit textarea{width:100%;min-height:70px;padding:11px;border-radius:11px;border:1.5px solid var(--stone-dark);background:#fffaf0;font-family:inherit;font-size:15px;resize:vertical}
+  .edit small{color:var(--muted)}
+  .btn.ghost{background:#fffaf0;color:var(--brown);border:2px solid var(--brown)}
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-08c";
+  window.DIWAN_V = "2026-12-09b";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -117,10 +134,23 @@
       <div id="codes"></div>
     </section>
 
+    <!-- البلاغات -->
+    <section class="card">
+      <h2>🚩 بلاغات ولّف <span id="repCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
+      <div id="reps"><div class="empty">⏳ جاري التحميل…</div></div>
+    </section>
+
     <!-- المشتركين -->
     <section class="card">
       <h2>المشتركين</h2>
       <div id="subs"></div>
+    </section>
+
+    <!-- النسخة الاحتياطية -->
+    <section class="card">
+      <h2>💾 نسخة احتياطية للأسئلة</h2>
+      <p style="font-size:14px;color:var(--muted);line-height:1.7">بعد ما تعدّل أسئلة من البلاغات، نزّل نسخة جديدة واحفظها في iCloud بمجلد «نسخ احتياطية - ديوان» مكان القديمة.</p>
+      <button id="backupBtn" class="btn ghost" type="button">⬇️ نزّل diwan-bank.json</button>
     </section>
   </div>
 </main>
@@ -129,7 +159,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, get, set, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, get, set, remove, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const app = initializeApp({
     apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
@@ -245,12 +275,124 @@
     renderCodes(); renderSubs();
   }
 
+
+  // ---------- البلاغات ----------
+  const CAT_NAMES = {islam:"إسلامية",gulf:"السعودية والخليج",sport:"رياضة",geo:"جغرافيا",history:"تاريخ",lang:"لغة وأمثال",science:"علوم وطبيعة",fame:"مشاهير وفن",general:"معلومات عامة",food:"أكل وطبخ",animals:"حيوانات",math:"أرقام وحساب",cars:"سيارات",tech:"تقنية وتطبيقات",riddles:"ألغاز وفوازير",flags:"أعلام ودول",poetry:"شعر وشعراء"};
+  const WHY = { rejected:["جوابي صح وانرفض","#b7791f"], answer:["الجواب المعتمد غلط","#a3211f"], question:["السؤال غلط أو مو واضح","#5b3a22"] };
+  const toArr = v => Array.isArray(v) ? v : Object.values(v || {});
+  let REPS = {}, BANKW = null, editing = null;
+  async function loadBankW(){
+    if (BANKW) return BANKW;
+    const v = (await get(ref(db, "bank/wllf/full"))).val() || {};
+    BANKW = {};
+    for (const [k, r] of Object.entries(v)) if (r) { const x = toArr(r); BANKW[x[0]] = { key:k, id:x[0], c:x[1], q:x[2], a:toArr(x[3]) }; }
+    return BANKW;
+  }
+  function groups(){
+    const g = {};
+    for (const [rid, r] of Object.entries(REPS)){
+      const k = r.id != null && r.id !== -1 ? "i" + r.id : "q" + r.q;
+      (g[k] ||= { id:r.id, q:r.q, a:r.a, items:[], last:0 }).items.push({ rid, ...r });
+      g[k].last = Math.max(g[k].last, r.at || 0);
+    }
+    return Object.values(g).sort((a, b) => b.last - a.last);
+  }
+  function renderReps(){
+    const gs = groups();
+    $("repCount").textContent = gs.length ? `(${gs.length})` : "";
+    if (!gs.length){ $("reps").innerHTML = '<div class="empty">ما فيه بلاغات 👌</div>'; return; }
+    $("reps").innerHTML = gs.map((g, i) => {
+      const b = BANKW && BANKW[g.id];
+      const q = b ? b.q : g.q, ans = b ? b.a.join(" | ") : g.a;
+      const whys = [...new Set(g.items.map(x => x.why))].map(w => { const [t, c] = WHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${t}</span>`; }).join("");
+      const typed = [...new Set(g.items.filter(x => x.t).map(x => x.t))];
+      const cat = b ? `<span class="why" style="background:#1B1035">${esc(CAT_NAMES[b.c] || b.c)}</span>` : "";
+      const ed = editing === i && b ? `<div class="edit">
+          <textarea id="eQ">${esc(b.q)}</textarea>
+          <input id="eA" value="${esc(b.a.join("؛ "))}">
+          <small>اكتب الأجوبة المقبولة وافصل بينها بـ ؛ (أول جواب هو اللي يطلع للاعبين)</small>
+          <div class="acts"><button class="ok" data-act="save" data-i="${i}">💾 احفظ</button><button data-act="cancel">إلغاء</button></div>
+        </div>` : "";
+      return `<div class="rep">
+        <div class="hd">${whys}${cat}${g.items.length > 1 ? `<span class="why" style="background:#1b1411">×${g.items.length}</span>` : ""}<span style="font-size:12px;color:var(--muted);margin-inline-start:auto">${fmt(g.last)}</span></div>
+        <div class="q">${esc(q)}</div>
+        <div class="a">الجواب: <b>${esc(ans)}</b></div>
+        ${typed.length ? `<div class="t">كتبوا: <b>${typed.map(esc).join("، ")}</b></div>` : ""}
+        ${b ? "" : '<div class="a">⚠️ السؤال مو موجود في البنك (يمكن انحذف أو تعدّل)</div>'}
+        ${ed || `<div class="acts">
+          ${b && typed.length ? `<button class="ok" data-act="accept" data-i="${i}">✅ اقبل جوابهم</button>` : ""}
+          ${b ? `<button data-act="edit" data-i="${i}">✏️ عدّل</button>` : ""}
+          ${b ? `<button class="bad" data-act="delq" data-i="${i}">🗑️ احذف السؤال</button>` : ""}
+          <button data-act="done" data-i="${i}">✓ تجاهل البلاغ</button>
+        </div>`}
+      </div>`;
+    }).join("");
+  }
+  async function saveQ(b, q, a){
+    await set(ref(db, "bank/wllf/full/" + b.key), [b.id, b.c, q, a]);
+    b.q = q; b.a = a;
+  }
+  async function clearReps(g){
+    const upd = {}; g.items.forEach(x => upd["reports/" + x.rid] = null);
+    await update(ref(db), upd);
+    g.items.forEach(x => delete REPS[x.rid]);
+  }
+  $("reps").onclick = async e => {
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const act = btn.dataset.act, g = groups()[+btn.dataset.i], b = g && BANKW && BANKW[g.id];
+    if (act === "cancel"){ editing = null; return renderReps(); }
+    if (act === "edit"){ editing = +btn.dataset.i; renderReps(); $("eQ").focus(); return; }
+    btn.disabled = true;
+    try {
+      if (act === "accept"){
+        const add = [...new Set(g.items.filter(x => x.t).map(x => x.t.trim()))].filter(t => t && !b.a.includes(t));
+        if (!confirm("تضيف هذي كأجوبة مقبولة؟\n" + add.join("، "))) { btn.disabled = false; return; }
+        await saveQ(b, b.q, [...b.a, ...add]); await clearReps(g); toast("انقبل جوابهم ✓");
+      } else if (act === "save"){
+        const q = $("eQ").value.trim(), a = $("eA").value.split(/[؛;]/).map(x => x.trim()).filter(Boolean);
+        if (!q || !a.length){ toast("اكتب السؤال وجواب واحد على الأقل"); btn.disabled = false; return; }
+        await saveQ(b, q, a); await clearReps(g); editing = null; toast("انحفظ التعديل ✓");
+      } else if (act === "delq"){
+        if (!confirm("تحذف هالسؤال من البنك نهائيًا؟")) { btn.disabled = false; return; }
+        await remove(ref(db, "bank/wllf/full/" + b.key)); delete BANKW[g.id]; await clearReps(g); toast("انحذف السؤال ✓");
+      } else if (act === "done"){
+        await clearReps(g); toast("انشال البلاغ ✓");
+      }
+      renderReps();
+    } catch(err){ console.error(err); toast("ما قدرت، تأكد إنك حدّثت القواعد"); btn.disabled = false; }
+  };
+  async function loadReps(){
+    try { await loadBankW(); } catch(e){ console.error(e); }
+    REPS = (await get(ref(db, "reports"))).val() || {};
+    renderReps();
+  }
+
+  // ---------- النسخة الاحتياطية ----------
+  $("backupBtn").onclick = async () => {
+    $("backupBtn").disabled = true;
+    try {
+      const out = {};
+      for (const gm of ["wllf", "letters"]) out[gm] = {
+        free: (await get(ref(db, `bank/${gm}/free`))).val(),
+        full: (await get(ref(db, `bank/${gm}/full`))).val()
+      };
+      for (const gm in out) for (const k in out[gm]) { const v = out[gm][k]; if (v && !Array.isArray(v)) out[gm][k] = Object.values(v); else if (v) out[gm][k] = v.filter(x => x != null); }
+      const blob = new Blob([JSON.stringify(out)], { type:"application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "diwan-bank.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast("نزلت النسخة ✓");
+    } catch(e){ console.error(e); toast("ما قدرت أنزّل النسخة"); }
+    finally { $("backupBtn").disabled = false; }
+  };
+
   onAuthStateChanged(auth, async u => {
     if (!u) return location.replace("./");
     $("loading").classList.add("hidden");
     if ((u.email || "").toLowerCase() !== OWNER) return $("deny").classList.remove("hidden");
     $("page").classList.remove("hidden");
     try { await loadAll(); } catch(e) { toast("ما قدرت أجيب البيانات، تأكد من القواعد"); }
+    loadReps().catch(e => { console.error(e); $("reps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
   });
 </script>
 </body>
