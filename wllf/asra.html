@@ -420,6 +420,7 @@ function route(){
   const me = players()[S.pid];
   if (!me || !me.name){ if (S.view !== 'name') renderName('انطلعت من الغرفة، تقدر تدخل من جديد.'); return; }
   if (me.online === false) set(roomRef(`players/${S.pid}/online`), true);
+  if (r.status === 'lobby'){ S.sent = {}; S.cd = {}; S.tk = {}; S.reported = {}; }
   let key = r.status + ':' + (r.qi ?? '');
   if (r.status === 'q') key += now() < t0(r) ? ':cd' : ':go:' + (answersFor(r.qi)[S.pid] || S.sent[r.qi] ? 1 : 0);
   if (key !== S.view){
@@ -692,7 +693,7 @@ function renderResults(){
       box.querySelectorAll('button').forEach(x => x.disabled = true);
       const rec = { id:q.id ?? -1, q:q.q, a:q.a.join(' | '), why, at:serverTimestamp() };
       if (why === 'rejected' && me) rec.t = String(me.t).slice(0, 60);
-      try{ await set(ref(db, `reports/${S.code}-${r.qi}-${S.pid}`), rec); S.reported[r.qi] = 1; done(); }
+      try{ await set(ref(db, `reports/${S.code}-${q.id ?? r.qi}-${S.pid}`), rec); S.reported[r.qi] = 1; done(); }
       catch(e){ console.error(e); box.querySelectorAll('button').forEach(x => x.disabled = false); toast('ما وصل البلاغ، جرّب مرة ثانية.'); }
     });
   };
