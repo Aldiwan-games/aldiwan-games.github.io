@@ -17,7 +17,7 @@
 // ===== ديوان: تسجيل الدخول وبنك الأسئلة =====
 const QUESTIONS_VERSION='diwan';const D=[];var BANK=[];var LFREE=true;var HOSTREADY=null;
 firebase.initializeApp({apiKey:"AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",authDomain:"wllf-krm.firebaseapp.com",databaseURL:"https://wllf-krm-default-rtdb.europe-west1.firebasedatabase.app",projectId:"wllf-krm",storageBucket:"wllf-krm.firebasestorage.app",messagingSenderId:"739493483068",appId:"1:739493483068:web:3e2d762044cd4b74bf6939"});
-function diwanUser(){return new Promise(r=>{const off=firebase.auth().onAuthStateChanged(u=>{off();r(u)})})}
+function diwanUser(){return new Promise(r=>{const off=firebase.auth().onAuthStateChanged(u=>{off();r(u&&!u.isAnonymous?u:null)})})}
 async function diwanGate(){
  const u=await diwanUser();
  if(!u){location.replace('../');return new Promise(()=>{})}
