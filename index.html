@@ -198,6 +198,11 @@
   .game[data-room="letters"] .sadu-thin{background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2716%27%3E%3Crect%20width%3D%2732%27%20height%3D%2716%27%20fill%3D%27%23e9b949%27/%3E%3Cpolygon%20points%3D%2716%2C1%2031%2C8%2016%2C15%201%2C8%27%20fill%3D%27%230b4f4a%27/%3E%3Cpolygon%20points%3D%2716%2C5%2023%2C8%2016%2C11%209%2C8%27%20fill%3D%27%23f6f3ec%27/%3E%3C/svg%3E')}
   .game[data-room="letters"] .game-icon{background:#0f766e}
   .game[data-room="letters"] .game-icon .letters b{color:#e9b949}
+  .game[data-room="hjn"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23F28C28'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%2316291b'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23FFF3DC'/%3E%3C/svg%3E")}
+  .game[data-room="hjn"] .game-icon{background:#16291b;font-size:30px}
+  #roomTrans[data-room="hjn"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%2316291b'/%3E%3Crect width='40' height='3' fill='%23F28C28'/%3E%3Crect y='31' width='40' height='3' fill='%23F28C28'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23F28C28'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23FFF3DC'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23FFF3DC'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%2316291b'/%3E%3Crect y='5' width='40' height='1.5' fill='%237EE0A6'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%237EE0A6'/%3E%3C/svg%3E")}
+  #roomTrans[data-room="hjn"] .badge{background:#16291b;color:#F28C28;border-color:#F28C28}
+  .gbadge.free{background:#2f5537;color:#FFF3DC}
   #roomTrans{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
     background-repeat:repeat;background-size:40px 34px;clip-path:inset(50% 0 50% 0);
     transition:clip-path .6s cubic-bezier(.7,0,.3,1);pointer-events:none}
@@ -221,7 +226,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-09c";
+  window.DIWAN_V = "2026-12-09d";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -337,6 +342,19 @@
         </div>
       </a>
       <button class="how" type="button" onclick="DiwanHelp.open('letters')">❓ كيف تلعب سباق الحروف؟</button>
+
+      <a class="game" href="hjn/" data-room="hjn" data-name="حيوان جماد نبات">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon">🐪</div>
+          <div>
+            <h3>حيوان جماد نبات <span class="gbadge free">🆓 مجانية</span></h3>
+            <p>العجلة تختار الحرف، وأسرع واحد يقول وقّف!</p>
+          </div>
+          <span class="play">العب</span>
+        </div>
+      </a>
+      <button class="how" type="button" onclick="DiwanHelp.open('hjn')">❓ كيف تلعب حيوان جماد نبات؟</button>
 
       <div class="game soon">
         <div class="sadu-thin"></div>
