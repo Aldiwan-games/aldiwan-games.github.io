@@ -139,7 +139,7 @@ button.chip[aria-pressed="true"]{background:var(--cream);color:var(--night)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, update, get, onValue, remove, serverTimestamp, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
@@ -158,6 +158,13 @@ const auth = getAuth(fbApp);
 let USER = null;
 const authReady = new Promise(res => { const off = onAuthStateChanged(auth, u => { USER = u; res(); }); });
 onAuthStateChanged(auth, u => { USER = u; });
+const realUser = () => !!USER && !USER.isAnonymous;
+// اللاعب اللي ما سجّل في ديوان يدخل بحساب مجهول تلقائي (عشان قواعد الحماية)
+async function ensureAuth(){
+  await authReady;
+  if (!USER){ const c = await signInAnonymously(auth); USER = c.user; }
+  return USER.uid;
+}
 const ASRA_CATS = [["islam","إسلامية","🕌"],["gulf","السعودية والخليج","🌴"],["sport","رياضة","⚽"],["geo","جغرافيا","🌍"],["history","تاريخ","📜"],["lang","لغة وأمثال","✍️"],["science","علوم وطبيعة","🔬"],["fame","مشاهير وفن","🎬"],["general","معلومات عامة","💡"],["food","أكل وطبخ","🍲"],["animals","حيوانات","🐪"],["math","أرقام وحساب","🔢"],["cars","سيارات","🚗"],["tech","تقنية وتطبيقات","📱"],["riddles","ألغاز وفوازير","🧩"],["flags","أعلام ودول","🏳️"],["poetry","شعر وشعراء","📖"]];
 let BANK = [], FREE = true, bankP = null;
 const toArr = v => Array.isArray(v) ? v.filter(x => x != null) : Object.values(v || {});
@@ -165,7 +172,7 @@ function loadBank(){
   if (bankP) return bankP;
   bankP = (async () => {
     await authReady;
-    if (!USER) throw new Error('login');
+    if (!realUser()) throw new Error('login');
     let snap, free = false;
     try { snap = await get(ref(db, 'bank/wllf/full')); }
     catch(e){ snap = await get(ref(db, 'bank/wllf/free')); free = true; }
@@ -328,11 +335,12 @@ function renderHome(msg = ''){
 
 async function openRoom(code){
   try{
+    const uid = await ensureAuth();
     const s = await get(ref(db, 'rooms/' + code));
     if (!s.exists() || s.val().status === 'closed') return renderHome('ما لقيت غرفة بهالكود.');
     S.code = code; S.pendingCreate = false;
     history.replaceState(null, '', '?r=' + code);
-    S.pid = localStorage.getItem('wllf_pid_' + code);
+    S.pid = uid;
     const me = S.pid && s.val().players && s.val().players[S.pid];
     if (me && me.name) startListening(); else renderName();
   }catch(e){ console.error(e); renderHome('صار خطأ في الاتصال، جرّب مرة ثانية.'); }
@@ -379,7 +387,7 @@ async function createRoom(name){
     code = Array.from({length:4}, () => L[Math.floor(Math.random() * L.length)]).join('');
     if (!(await get(ref(db, 'rooms/' + code))).exists()) break;
   }
-  S.code = code; S.pid = newPid(); S.pendingCreate = false;
+  S.code = code; S.pid = await ensureAuth(); S.pendingCreate = false;
   await set(roomRef(), {
     host:S.pid, status:'lobby', step:'lobby', created:serverTimestamp(),
     settings:{ cats:CATS.slice(0, 6).map(c => c.id), count:10, dur:20 },
@@ -390,7 +398,7 @@ async function createRoom(name){
   startListening();
 }
 async function joinRoom(name){
-  S.pid = S.pid || newPid();
+  S.pid = await ensureAuth();
   await set(roomRef('players/' + S.pid), freshPlayer(name));
   localStorage.setItem('wllf_pid_' + S.code, S.pid);
   startListening();
@@ -844,7 +852,7 @@ async function shareCard(){
 /* ---------- البداية ---------- */
 const param = (new URLSearchParams(location.search).get('r') || '').trim().toUpperCase();
 if (param.length === 4){ openRoom(param); loadBank().then(() => { S.lastSettings = ''; }).catch(() => {}); }
-else authReady.then(() => { if (!USER) return goLogin(); renderHome(); loadBank().catch(() => {}); });
+else authReady.then(() => { if (!realUser()) return goLogin(); renderHome(); loadBank().catch(() => {}); });
 </script>
 <div class="diwanSadu bottom"></div>
 <!-- ===== زر الرجوع لديوان ===== -->
