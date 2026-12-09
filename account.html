@@ -60,7 +60,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-08c";
+  window.DIWAN_V = "2026-12-09c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -175,7 +175,7 @@
   }
 
   onAuthStateChanged(auth, async u => {
-    if (!u) return location.replace("./");
+    if (!u || u.isAnonymous) return location.replace("./");
     USER = u;
     showName(u);
     await showPlan();

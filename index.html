@@ -221,7 +221,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-09b";
+  window.DIWAN_V = "2026-12-09c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -490,7 +490,7 @@
   }
 
   onAuthStateChanged(auth, user => {
-    if (user) showApp(user);
+    if (user && !user.isAnonymous) showApp(user);
     else {
       $("appView").classList.add("hidden");
       $("authView").classList.remove("hidden");
