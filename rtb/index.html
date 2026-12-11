@@ -86,6 +86,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .banner.b0{background:rgba(229,72,77,.18);color:#ffb3b5} .banner.b1{background:rgba(59,154,246,.18);color:#b5d8ff}
 .banner.steal{background:var(--gold);color:var(--night);font-size:19px}
 .banner.end{background:var(--card);color:var(--cream)}
+.timer{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.timer b{font-family:var(--display);font-weight:400;font-size:30px;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.timer .bar{height:12px;border-radius:99px;background:var(--card);overflow:hidden}
+.timer .bar i{display:block;height:100%;width:100%;background:var(--mint);border-radius:99px;transition:width .25s linear}
+.timer.warn b{color:var(--red)} .timer.warn .bar i{background:var(--red)}
+.timer.steal .bar i{background:var(--gold)}
 .ansrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .ansrow .btn{width:auto;padding:0 20px;font-size:19px}
 .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
@@ -111,6 +117,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   @keyframes bx{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.1);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
 }
 @media (prefers-reduced-motion:reduce){ .bigx span{opacity:0} }
+/* لوحة اللعب مضغوطة عشان تبان كاملة فوق الكيبورد */
+.play{gap:9px}
+.play .qtext{font-size:23px;padding:0 4px}
+.play .slot{min-height:45px}
+.play .board{gap:6px}
+.play .tm{padding:6px 10px}
+.play .tm .sc{font-size:28px}
+.play .banner{padding:6px 10px;font-size:16px}
+.play .banner.steal{font-size:17px}
 </style>
 </head>
 <body>
@@ -201,13 +216,18 @@ function lev(a, b){
 // يرجع رقم الخانة المطابقة أو -1
 function matchSlot(typed, q){
   const tv = variants(typed); if (!tv.length) return -1;
+  const tk = tv[tv.length - 1];                       // الصيغة بدون «ال»
   let best = -1, bd = 9;
   q.a.forEach((aliases, i) => {
-    for (const al of aliases) for (const av of variants(al)) for (const t of tv){
-      let d;
-      if (t === av) d = 0;
-      else if (/^\d+$/.test(t) || /^\d+$/.test(av)) continue;
-      else { const L = Math.min(t.length, av.length); const lim = L >= 8 ? 2 : L >= 4 ? 1 : 0; if (!lim) continue; d = lev(t, av); if (d > lim) continue; }
+    for (const al of aliases){
+      const av = variants(al); if (!av.length) continue;
+      let d = 9;
+      if (av.some(v => tv.includes(v))) d = 0;          // تطابق تام
+      else {                                            // خطأ كتابة بسيط بس
+        const ak = av[av.length - 1], L = Math.min(tk.length, ak.length);
+        const lim = L >= 11 ? 2 : L >= 5 ? 1 : 0;
+        if (lim && tk[0] === ak[0] && !/\d/.test(tk + ak)){ const x = lev(tk, ak); if (x <= lim) d = x; }
+      }
       if (d < bd){ bd = d; best = i; }
     }
   });
@@ -239,8 +259,8 @@ let lastWrong = null;  // آخر جواب غلط (عشان «احسبها صح»
 const save = () => LS.set('rtb_game', G);
 const cur = () => G.qs[G.qi];
 
-function newGame(teams, cats, count){
-  let pool = BANK.filter(x => FREE || !cats.length || cats.includes(x.c));
+function newGame(teams, tsec, count){
+  let pool = BANK.slice();
   const seen = new Set(LS.get('rtb_seen', []));
   let fresh = shuffle(pool.filter(x => !seen.has(x.id)));
   const n = count === 0 ? pool.length : Math.min(count, pool.length);
@@ -249,16 +269,36 @@ function newGame(teams, cats, count){
     LS.set('rtb_seen', [...seen].filter(id => !pool.some(p => p.id === id)));
     fresh = fresh.concat(rest);
   }
-  G = { teams: teams.map(n => ({ n, s:0 })), qs: fresh.slice(0, n), qi:0, done:false, cats };
+  G = { teams: teams.map(n => ({ n, s:0 })), qs: fresh.slice(0, n), qi:0, done:false, tsec };
   startQ();
 }
 function startQ(){
   const q = cur();
-  G.turn = G.qi % 2; G.who = G.turn; G.phase = 'play'; G.x = 0; G.x2 = 0; G.open = [-1,-1,-1,-1,-1]; G.got = [0, 0];
+  G.turn = G.qi % 2; G.who = G.turn; G.phase = 'play'; G.x = 0; G.x2 = 0; G.to = 0; G.dl = Date.now() + G.tsec * 1000; G.open = [-1,-1,-1,-1,-1]; G.got = [0, 0];
   H = []; lastWrong = null;
   const seen = new Set(LS.get('rtb_seen', [])); seen.add(q.id); LS.set('rtb_seen', [...seen]);
   save(); renderPlay();
 }
+const STEAL_SEC = 15;
+function toSteal(){ G.phase = 'steal'; G.who = 1 - G.turn; G.dl = Date.now() + STEAL_SEC * 1000; setTimeout(SFX.steal, 650); }
+let lastBeep = -1;
+function tick(){
+  const el = document.getElementById('timer');
+  if (!G || !el || G.phase === 'end' || document.querySelector('.modal')) return;
+  const ms = Math.max(0, G.dl - Date.now()), sec = Math.ceil(ms / 1000), tot = (G.phase === 'steal' ? STEAL_SEC : G.tsec) * 1000;
+  el.querySelector('b').textContent = AR(sec);
+  el.querySelector('i').style.width = (ms / tot * 100) + '%';
+  el.classList.toggle('warn', sec <= 10);
+  if (sec <= 10 && sec > 0 && sec !== lastBeep){ lastBeep = sec; tone(sec <= 3 ? 1046 : 784, .07, 'square', .08); }
+  if (ms <= 0) timeUp();
+}
+function timeUp(){
+  snap(); lastWrong = null; SFX.no(); G.to = 1;
+  if (G.phase === 'steal'){ G.x2 = 1; endQ(); toast('⏰ خلص وقت السرقة'); }
+  else { toSteal(); toast('⏰ خلص الوقت! ننتقل للسرقة'); }
+  save(); renderPlay(-1, true);
+}
+setInterval(tick, 250);
 const snap = () => { H.push(JSON.stringify(G)); if (H.length > 12) H.shift(); };
 function endQ(){
   G.phase = 'end'; lastWrong = null;
@@ -283,12 +323,12 @@ function submit(text){
   lastWrong = t; SFX.no();
   if (G.phase === 'steal'){ G.x2 = 1; endQ(); lastWrong = t; save(); renderPlay(-1, true); return 'no'; }
   G.x++;
-  if (G.x >= 3){ G.phase = 'steal'; G.who = 1 - G.turn; setTimeout(SFX.steal, 650); }
+  if (G.x >= 3) toSteal();
   save(); renderPlay(-1, true); return 'no';
 }
 function undo(){
   if (!H.length) return;
-  G = JSON.parse(H.pop()); lastWrong = null; save(); renderPlay(); toast('رجّعناها ↩️', true);
+  G = JSON.parse(H.pop()); lastWrong = null; if (G.phase !== 'end') G.dl = Math.max(G.dl, Date.now() + 5000); save(); renderPlay(); toast('رجّعناها ↩️', true);
 }
 
 /* ---------- الشاشات ---------- */
@@ -306,13 +346,13 @@ function renderHome(){
   </div>`;
   setDock(`${saved && !saved.done ? '<button class="btn" id="resume">كمّل اللعبة السابقة ▶️</button>' : ''}<button class="btn ${saved && !saved.done ? 'ghost' : ''}" id="go">لعبة جديدة 🎬</button>`);
   const r = document.getElementById('resume');
-  if (r) r.onclick = () => { G = saved; H = []; lastWrong = null; renderPlay(); };
+  if (r) r.onclick = () => { G = saved; H = []; lastWrong = null; G.tsec ||= 60; if (G.phase !== 'end') G.dl = Date.now() + (G.phase === 'steal' ? STEAL_SEC : G.tsec) * 1000; save(); renderPlay(); };
   document.getElementById('go').onclick = () => renderSetup();
 }
 
 function renderSetup(){
   const last = LS.get('rtb_teams', ['الفريق الأحمر', 'الفريق الأزرق']);
-  let count = 10, cats = [];
+  let count = 10, tsec = LS.get('rtb_tsec', 60);
   const counts = FREE ? [[5,'٥'],[10,'١٠']] : [[5,'٥'],[10,'١٠'],[0,'كل الأسئلة ♾️']];
   app.innerHTML = `<div class="stack">
     <h2>تجهيز اللعبة 🎬</h2>
@@ -321,19 +361,18 @@ function renderSetup(){
     <div class="teamin"><i style="background:var(--blue)"></i><input id="t1" maxlength="18" value="${esc(last[1])}"></div>
     <label>عدد الأسئلة</label>
     <div class="seg" id="cnt">${counts.map(([v, t]) => `<button data-v="${v}" class="${v === count ? 'on' : ''}">${t}</button>`).join('')}</div>
-    ${FREE ? `<div class="lockbox">🎁 تلعب على <b>الأسئلة المجانية (١٠)</b>. تبي كل الأسئلة والتصنيفات؟ <a href="../subscribe.html?g=rtb">افتحها هنا 🔓</a></div>`
-      : `<label>التصنيفات <span class="muted small">(بدون اختيار = الكل)</span></label>
-         <div class="chips" id="cats">${CATS.filter(([id]) => BANK.some(b => b.c === id)).map(([id, n, e]) => `<button data-c="${id}">${e} ${n} <span class="muted small">${AR(BANK.filter(b => b.c === id).length)}</span></button>`).join('')}</div>`}
+    <label>وقت السؤال ⏱️ <span class="muted small">(والسرقة ${AR(STEAL_SEC)} ثانية)</span></label>
+    <div class="seg" id="tsec">${[30, 60, 90].map(v => `<button data-v="${v}" class="${v === tsec ? 'on' : ''}">${AR(v)} ث</button>`).join('')}</div>
+    ${FREE ? `<div class="lockbox">🎁 تلعب على <b>الأسئلة المجانية (١٠)</b>. تبي كل الأسئلة (${AR(200)}+)؟ <a href="../subscribe.html?g=rtb">افتحها هنا 🔓</a></div>` : ''}
   </div>`;
   setDock(`<button class="btn" id="start">ابدأ 🏁</button><button class="btn ghost small" id="back">رجوع</button>`);
   document.getElementById('cnt').onclick = e => { const b = e.target.closest('button'); if (!b) return; count = +b.dataset.v; document.querySelectorAll('#cnt button').forEach(x => x.classList.toggle('on', x === b)); };
-  const cb = document.getElementById('cats');
-  if (cb) cb.onclick = e => { const b = e.target.closest('button'); if (!b) return; b.classList.toggle('on'); cats = [...cb.querySelectorAll('.on')].map(x => x.dataset.c); };
+  document.getElementById('tsec').onclick = e => { const b = e.target.closest('button'); if (!b) return; tsec = +b.dataset.v; LS.set('rtb_tsec', tsec); document.querySelectorAll('#tsec button').forEach(x => x.classList.toggle('on', x === b)); };
   document.getElementById('back').onclick = renderHome;
   document.getElementById('start').onclick = () => {
     const t = [0, 1].map(i => document.getElementById('t' + i).value.trim() || ('الفريق ' + TCOL[i]));
     LS.set('rtb_teams', t);
-    newGame(t, cats, count);
+    newGame(t, tsec, count);
   };
 }
 
@@ -343,20 +382,21 @@ function bannerHTML(){
     const g = G.got, parts = [0, 1].filter(i => g[i]).map(i => `${esc(T[i].n)} +${AR(g[i])}`);
     return `<div class="banner end">انتهى السؤال ${parts.length ? '· ' + parts.join(' · ') : '· ما أحد أخذ نقاط 😅'}</div>`;
   }
-  if (G.phase === 'steal') return `<div class="banner steal">🔥 فرصة سرقة لـ ${esc(T[G.who].n)}! محاولة وحدة بس</div>`;
+  if (G.phase === 'steal') return `<div class="banner steal">${G.to ? '⏰ خلص الوقت! ' : '🔥 '}فرصة سرقة لـ ${esc(T[G.who].n)}! محاولة وحدة بس</div>`;
   return `<div class="banner b${G.who}">🎤 دور ${esc(T[G.who].n)}</div>`;
 }
 function renderPlay(popI = -1, wrong = false){
   const q = cur(), T = G.teams, end = G.phase === 'end';
   const xs = i => { const n = i === G.turn ? G.x : (G.x2 && i !== G.turn ? 1 : 0); return '❌'.repeat(n); };
-  app.innerHTML = `<div class="stack">
+  app.innerHTML = `<div class="stack play">
     <div class="score">${T.map((t, i) => `<div class="tm t${i} ${!end && G.who === i ? 'on' : ''}"><div class="nm">${esc(t.n)}</div><div class="sc">${AR(t.s)}</div><div class="x">${xs(i)}</div></div>`).join('')}</div>
+    ${bannerHTML()}
     <div class="qhead"><span>سؤال ${AR(G.qi + 1)} من ${AR(G.qs.length)}</span><span class="tag">${CAT[q.c] ? CAT[q.c].e + ' ' + CAT[q.c].n : ''}</span></div>
     <div class="qtext">${esc(q.q)}</div>
+    ${end ? '' : `<div class="timer ${G.phase === 'steal' ? 'steal' : ''}" id="timer"><b>${AR(Math.max(0, Math.ceil((G.dl - Date.now()) / 1000)))}</b><div class="bar"><i></i></div></div>`}
     <div class="board">${q.a.map((a, i) => { const o = G.open[i];
       const cls = o === -1 ? 'hid' : o === 2 ? 'miss' : 's' + o;
       return `<div class="slot ${cls} ${i === popI ? 'pop' : ''}"><span class="r">${AR(i + 1)}</span><span class="a">${o === -1 ? '؟ ؟ ؟' : esc(a[0])}</span><span class="p">${AR(PTS(i))}</span></div>`; }).join('')}</div>
-    ${bannerHTML()}
   </div>`;
   if (wrong){
     const box = document.createElement('div'); box.className = 'bigx'; box.innerHTML = '<span>❌</span>'; document.body.appendChild(box); setTimeout(() => box.remove(), 1000);
@@ -370,7 +410,7 @@ function renderPlay(popI = -1, wrong = false){
     document.getElementById('rep').onclick = reportSheet;
     const fb = document.getElementById('force'); if (fb) fb.onclick = forceSheet;
   } else {
-    const fresh = G.open.every(v => v === -1) && !G.x;
+    const fresh = G.phase === 'play' && G.open.every(v => v === -1) && !G.x;
     setDock(`<form class="ansrow" id="f"><input id="ans" placeholder="اكتب جواب ${esc(T[G.who].n)}…" autocomplete="off" enterkeyhint="send"><button class="btn" type="submit">تحقق ✔️</button></form>
       <div class="tools"><button id="undo" ${H.length ? '' : 'disabled'}>↩️ تراجع</button><button id="force" ${lastWrong ? '' : 'disabled'}>✅ احسبها صح</button>${fresh ? '<button id="swap">🔀 بدّل السؤال</button>' : '<button id="giveup">🙅 ما عندنا</button>'}<button id="quit">🏁 أنهِ</button></div>`);
     const inp = document.getElementById('ans');
@@ -378,7 +418,7 @@ function renderPlay(popI = -1, wrong = false){
     document.getElementById('force').onclick = forceSheet;
     const sw = document.getElementById('swap'); if (sw) sw.onclick = swapQ;
     const gu = document.getElementById('giveup'); if (gu) gu.onclick = () => { snap(); lastWrong = null; SFX.no();
-      if (G.phase === 'steal'){ G.x2 = 1; endQ(); } else { G.x = 3; G.phase = 'steal'; G.who = 1 - G.turn; setTimeout(SFX.steal, 650); }
+      if (G.phase === 'steal'){ G.x2 = 1; endQ(); } else { G.x = 3; toSteal(); }
       save(); renderPlay(-1, true); };
     if (matchMedia('(hover:hover)').matches) inp.focus();
   }
@@ -387,7 +427,7 @@ function renderPlay(popI = -1, wrong = false){
 }
 function swapQ(){
   const used = new Set(G.qs.map(x => x.id)), seen = new Set(LS.get('rtb_seen', []));
-  let pool = BANK.filter(x => !used.has(x.id) && (FREE || !G.cats || G.cats.includes(x.c)));
+  let pool = BANK.filter(x => !used.has(x.id));
   const fresh = pool.filter(x => !seen.has(x.id)); if (fresh.length) pool = fresh;
   if (!pool.length) return toast('ما فيه أسئلة ثانية 🙏');
   G.qs[G.qi] = shuffle(pool)[0]; startQ(); toast('تبدّل السؤال 🔀', true);
@@ -406,7 +446,7 @@ function forceSheet(){
     const b = e.target.closest('button'); if (!b && e.target !== m) return;
     m.remove(); if (!b || b.dataset.i === 'x') return;
     const i = +b.dataset.i, typed = lastWrong;
-    G = JSON.parse(H.pop()); // نرجع قبل الغلط
+    G = JSON.parse(H.pop()); G.dl = Math.max(G.dl, Date.now() + 5000); // نرجع قبل الغلط
     snap(); reveal(i, G.who); lastWrong = null; SFX.ok();
     if (G.phase === 'steal' || G.open.every(v => v !== -1)) endQ();
     save(); renderPlay(i);
@@ -443,7 +483,7 @@ function finish(){
     <div class="cup">${w < 0 ? '🤝' : '🏆'}</div>
     <h2>${w < 0 ? 'تعادل!' : 'الفوز لـ ' + esc(T[w].n) + '!'}</h2>
     <div class="fs">${T.map((t, i) => `<div class="${i === w ? 'w' + i : ''}">${esc(t.n)}<b>${AR(t.s)}</b></div>`).join('')}</div>
-    ${FREE ? `<div class="lockbox">عجبتكم؟ 😍 افتحوا كل أسئلة رتّبها والتصنيفات كلها · <a href="../subscribe.html?g=rtb">اشترك 🔓</a></div>` : ''}
+    ${FREE ? `<div class="lockbox">عجبتكم؟ 😍 افتحوا كل أسئلة رتّبها (+٢٠٠ سؤال) · <a href="../subscribe.html?g=rtb">اشترك 🔓</a></div>` : ''}
   </div>`;
   setDock(`<button class="btn" id="again">لعبة جديدة 🔁</button><button class="btn ghost small" id="home">الرئيسية</button>`);
   document.getElementById('again').onclick = renderSetup;
