@@ -200,6 +200,10 @@
   .game[data-room="letters"] .sadu-thin{background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2716%27%3E%3Crect%20width%3D%2732%27%20height%3D%2716%27%20fill%3D%27%23e9b949%27/%3E%3Cpolygon%20points%3D%2716%2C1%2031%2C8%2016%2C15%201%2C8%27%20fill%3D%27%230b4f4a%27/%3E%3Cpolygon%20points%3D%2716%2C5%2023%2C8%2016%2C11%209%2C8%27%20fill%3D%27%23f6f3ec%27/%3E%3C/svg%3E')}
   .game[data-room="letters"] .game-icon{background:#0f766e}
   .game[data-room="letters"] .game-icon .letters b{color:#e9b949}
+  .game[data-room="rtb"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23F5C542'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%230d1b33'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23E5484D'/%3E%3C/svg%3E")}
+  .game[data-room="rtb"] .game-icon{background:#0d1b33;font-size:30px}
+  #roomTrans[data-room="rtb"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%230d1b33'/%3E%3Crect width='40' height='3' fill='%23F5C542'/%3E%3Crect y='31' width='40' height='3' fill='%23F5C542'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23E5484D'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%233B9AF6'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23FFF3DC'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%23FFF3DC'/%3E%3C/svg%3E")}
+  #roomTrans[data-room="rtb"] .badge{background:#0d1b33;color:#F5C542;border-color:#F5C542}
   .game[data-room="hjn"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23F28C28'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%2316291b'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23FFF3DC'/%3E%3C/svg%3E")}
   .game[data-room="hjn"] .game-icon{background:#16291b;font-size:30px}
   #roomTrans[data-room="hjn"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%2316291b'/%3E%3Crect width='40' height='3' fill='%23F28C28'/%3E%3Crect y='31' width='40' height='3' fill='%23F28C28'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23F28C28'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23FFF3DC'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23FFF3DC'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%2316291b'/%3E%3Crect y='5' width='40' height='1.5' fill='%237EE0A6'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%237EE0A6'/%3E%3C/svg%3E")}
@@ -223,12 +227,13 @@
     padding:6px 12px;border-radius:999px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--red)}
   .gbadge{font-family:'Tajawal',sans-serif;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
   .gbadge:empty{display:none}
+  .subbtn{margin-top:-10px;justify-self:center;font-size:14px;font-weight:800;color:var(--red);text-decoration:none;padding:6px 14px;border:1.5px solid var(--red);border-radius:999px;background:#fffaf0}
   .gbadge.on{background:var(--brown);color:var(--sand)}
   .gbadge.off{background:var(--stone);color:var(--muted)}
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-11a";
+  window.DIWAN_V = "2026-12-11c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -331,6 +336,7 @@
         </div>
       </a>
       <button class="how" type="button" onclick="DiwanHelp.open('wllf')">❓ كيف تلعب ولّف؟</button>
+      <a class="subbtn hidden" data-sub="wllf" href="subscribe.html?g=wllf">🔓 افتح كل أسئلة ولّف · <span class="ptxt">١٣٫٩٩ ريال</span></a>
 
       <a class="game" href="letters/" data-room="letters" data-name="سباق الحروف">
         <div class="sadu-thin"></div>
@@ -344,6 +350,7 @@
         </div>
       </a>
       <button class="how" type="button" onclick="DiwanHelp.open('letters')">❓ كيف تلعب سباق الحروف؟</button>
+      <a class="subbtn hidden" data-sub="letters" href="subscribe.html?g=letters">🔓 افتح كل أسئلة سباق الحروف · <span class="ptxt">١٣٫٩٩ ريال</span></a>
 
       <a class="game" href="hjn/" data-room="hjn" data-name="حيوان جماد نبات">
         <div class="sadu-thin"></div>
@@ -357,6 +364,20 @@
         </div>
       </a>
       <button class="how" type="button" onclick="DiwanHelp.open('hjn')">❓ كيف تلعب حيوان جماد نبات؟</button>
+
+      <a class="game" href="rtb/" data-room="rtb" data-name="رتّبها">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon">🏆</div>
+          <div>
+            <h3>رتّبها <span class="gbadge" data-badge="rtb"></span></h3>
+            <p>فريقين وسؤال فيه أعلى ٥، مين يكشف أكثر؟</p>
+          </div>
+          <span class="play">العب</span>
+        </div>
+      </a>
+      <button class="how" type="button" onclick="DiwanHelp.open('rtb')">❓ كيف تلعب رتّبها؟</button>
+      <a class="subbtn hidden" data-sub="rtb" href="subscribe.html?g=rtb">🔓 افتح كل أسئلة رتّبها · <span class="ptxt">١٣٫٩٩ ريال</span></a>
 
       <div class="game soon">
         <div class="sadu-thin"></div>
@@ -397,6 +418,7 @@
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
 <script src="diwan-help.js"></script>
+<script src="shop.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref as dbRef, get as dbGet } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -503,6 +525,8 @@
     const owner = (user.email || "").toLowerCase() === "slfz15599@gmail.com";
     let subs = {};
     if (!owner) { try { subs = (await dbGet(dbRef(getDatabase(app), "subs/" + user.uid))).val() || {}; } catch(e) {} }
+    document.querySelectorAll("[data-sub]").forEach(a => a.classList.toggle("hidden", owner || !!subs[a.dataset.sub]));
+    if (window.DIWAN_SHOP) document.querySelectorAll(".ptxt").forEach(x => x.textContent = window.DIWAN_SHOP.priceText);
     document.querySelectorAll("[data-badge]").forEach(b => {
       const on = owner || !!subs[b.dataset.badge];
       b.className = "gbadge " + (on ? "on" : "off");

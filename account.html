@@ -54,13 +54,16 @@
   .tag{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;white-space:nowrap}
   .tag.on{background:var(--brown);color:var(--sand)}
   .tag.off{background:var(--stone);color:var(--muted)}
+  a.tag{text-decoration:none}
+  .tag.buy{background:var(--red);color:#fff}
+  .tag.wait{background:#fff4d6;color:#7a5600}
   .owner-box{border-radius:12px;padding:14px;background:linear-gradient(135deg,#5b3a22,#a3211f);color:var(--sand);line-height:1.7;margin-bottom:12px}
   .admin-link{display:block;text-align:center;margin-top:12px;padding:13px;border-radius:12px;background:var(--black);color:var(--sand);font-weight:800;text-decoration:none}
   .loading{text-align:center;padding:60px 0;color:var(--muted);font-weight:700}
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-11a";
+  window.DIWAN_V = "2026-12-11c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -141,7 +144,8 @@
   const OWNER = "slfz15599@gmail.com";
   const GAMES = {
     wllf:    { name: "ولّف", sub: "الكل ضد الكل", bg: "#1B1035", fg: "#F5B83D", ic: "⚡" },
-    letters: { name: "سباق الحروف", sub: "سهل ولا صعب؟", bg: "#0f766e", fg: "#e9b949", ic: "أب" }
+    letters: { name: "سباق الحروف", sub: "سهل ولا صعب؟", bg: "#0f766e", fg: "#e9b949", ic: "أب" },
+    rtb:     { name: "رتّبها", sub: "أعلى ٥", bg: "#0d1b33", fg: "#F5C542", ic: "🏆" }
   };
   const $ = id => document.getElementById(id);
   const say = (id, text, type = "err") => { $(id).className = "msg " + type; $(id).textContent = text; };
@@ -160,14 +164,19 @@
   async function showPlan(){
     const box = $("plan");
     let subs = {};
-    if (!isOwner()) { try { subs = (await get(ref(db, "subs/" + USER.uid))).val() || {}; } catch(e) {} }
+    let orders = {};
+    if (!isOwner()) {
+      try { subs = (await get(ref(db, "subs/" + USER.uid))).val() || {}; } catch(e) {}
+      try { orders = (await get(ref(db, "orders/" + USER.uid))).val() || {}; } catch(e) {}
+    }
+    const pending = g => Object.values(orders).some(o => o.game === g && o.status === "pending");
     let html = isOwner() ? '<div class="owner-box"><b>👑 صاحب ديوان</b><br>كل الألعاب مفتوحة لك دايم.</div>' : "";
     for (const [id, g] of Object.entries(GAMES)){
       const on = isOwner() || !!subs[id];
       const when = subs[id] && subs[id].at ? " · من " + fmt(subs[id].at) : "";
       html += `<div class="grow"><div class="gic" style="background:${g.bg};color:${g.fg}">${g.ic}</div>
         <div class="t"><b>${g.name}</b><span>${on ? "كل الأسئلة مفتوحة" + when : "الأسئلة المجانية الثابتة"}</span></div>
-        <span class="tag ${on ? "on" : "off"}">${on ? "♾️ مدى الحياة" : "🎁 مجاني"}</span></div>`;
+        ${on ? '<span class="tag on">♾️ مدى الحياة</span>' : pending(id) ? `<a class="tag wait" href="subscribe.html?g=${id}">⏳ قيد المراجعة</a>` : `<a class="tag buy" href="subscribe.html?g=${id}">🔓 اشترك</a>`}</div>`;
     }
     if (isOwner()) html += '<a class="admin-link" href="admin.html">🛠️ صفحة الإدارة</a>';
     box.innerHTML = html;

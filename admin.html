@@ -78,7 +78,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-11a";
+  window.DIWAN_V = "2026-12-11c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -134,10 +134,23 @@
       <div id="codes"></div>
     </section>
 
+    <!-- الطلبات -->
+    <section class="card">
+      <h2>🧾 طلبات الاشتراك <span id="ordCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
+      <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:6px">قارن الطلب مع إشعار الدفع اللي يوصلك من بوابة الدفع (الإيميل والوقت والمبلغ)، وبعدها اضغط «فعّل».</p>
+      <div id="ords"><div class="empty">⏳ جاري التحميل…</div></div>
+    </section>
+
     <!-- البلاغات -->
     <section class="card">
       <h2>🚩 بلاغات ولّف <span id="repCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
       <div id="reps"><div class="empty">⏳ جاري التحميل…</div></div>
+    </section>
+
+    <!-- بلاغات رتّبها -->
+    <section class="card">
+      <h2>🚩 بلاغات رتّبها <span id="rrCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
+      <div id="rreps"><div class="empty">⏳ جاري التحميل…</div></div>
     </section>
 
     <!-- كلمات مقترحة -->
@@ -181,7 +194,8 @@
   const SITE = "https://aldiwan-games.github.io/";
   const GAMES = {
     wllf:    { name: "ولّف", color: "#1B1035" },
-    letters: { name: "سباق الحروف", color: "#0f766e" }
+    letters: { name: "سباق الحروف", color: "#0f766e" },
+    rtb:     { name: "رتّبها", color: "#0d1b33" }
   };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -282,6 +296,53 @@
   }
 
 
+
+  // ---------- طلبات الاشتراك ----------
+  const GNAME = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها" };
+  let ORDS = [];
+  const fmtT = t => t ? new Date(t).toLocaleString("ar-SA-u-ca-gregory", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) : "";
+  function renderOrds(){
+    const pend = ORDS.filter(o => o.status === "pending").sort((a, b) => (b.at || 0) - (a.at || 0));
+    const paid = ORDS.filter(o => o.status === "paid").length;
+    $("ordCount").textContent = `(${pend.length} معلّق · ${paid} مدفوع)`;
+    if (!pend.length){ $("ords").innerHTML = '<div class="empty">ما فيه طلبات معلّقة 👌</div>'; return; }
+    $("ords").innerHTML = pend.map((o, i) => `<div class="rep">
+      <div class="hd"><span class="why" style="background:#5b3a22">${esc(GNAME[o.game] || o.game)}</span><span class="why" style="background:#a3211f">${esc(o.price)} ريال</span><span style="font-size:12px;color:var(--muted);margin-inline-start:auto">${fmtT(o.at)}</span></div>
+      <div class="q" style="direction:ltr;text-align:right">${esc(o.email)}</div>
+      <div class="a">${esc(o.name || "بدون اسم")} · رقم الطلب: <b style="direction:ltr;display:inline-block">${esc(o.ref)}</b></div>
+      <div class="acts"><button class="ok" data-od="pay" data-i="${i}">✅ فعّل الاشتراك</button><button class="bad" data-od="del" data-i="${i}">🗑️ احذف الطلب</button></div>
+    </div>`).join("");
+    $("ords").dataset.list = JSON.stringify(pend.map(o => [o.uid, o.ref]));
+  }
+  $("ords").onclick = async e => {
+    const b = e.target.closest("[data-od]"); if (!b) return;
+    const [uid, oref] = JSON.parse($("ords").dataset.list)[+b.dataset.i];
+    const o = ORDS.find(x => x.uid === uid && x.ref === oref); if (!o) return;
+    if (b.dataset.od === "pay" && !confirm(`تفعّل ${GNAME[o.game] || o.game} لـ ${o.email}؟\nتأكد إن الدفع وصلك.`)) return;
+    if (b.dataset.od === "del" && !confirm("تحذف هالطلب؟")) return;
+    b.disabled = true;
+    try {
+      if (b.dataset.od === "pay"){
+        await update(ref(db), {
+          [`subs/${uid}/${o.game}`]: { order:oref, at:serverTimestamp(), email:o.email || "" },
+          [`orders/${uid}/${oref}/status`]: "paid",
+          [`orders/${uid}/${oref}/paidAt`]: serverTimestamp()
+        });
+        o.status = "paid"; toast("تفعّل الاشتراك ✓");
+      } else {
+        await remove(ref(db, `orders/${uid}/${oref}`));
+        ORDS = ORDS.filter(x => x !== o); toast("انحذف الطلب ✓");
+      }
+      renderOrds();
+    } catch(err){ console.error(err); toast("ما قدرت، تأكد إنك حدّثت القواعد"); b.disabled = false; }
+  };
+  async function loadOrds(){
+    const v = (await get(ref(db, "orders"))).val() || {};
+    ORDS = [];
+    for (const [uid, os] of Object.entries(v)) for (const o of Object.values(os || {})) ORDS.push({ uid, ...o });
+    renderOrds();
+  }
+
   // ---------- البلاغات ----------
   const CAT_NAMES = {islam:"إسلامية",gulf:"السعودية والخليج",sport:"رياضة",geo:"جغرافيا",history:"تاريخ",lang:"لغة وأمثال",science:"علوم وطبيعة",fame:"مشاهير وفن",general:"معلومات عامة",food:"أكل وطبخ",animals:"حيوانات",math:"أرقام وحساب",cars:"سيارات",tech:"تقنية وتطبيقات",riddles:"ألغاز وفوازير",flags:"أعلام ودول",poetry:"شعر وشعراء"};
   const WHY = { rejected:["جوابي صح وانرفض","#b7791f"], answer:["الجواب المعتمد غلط","#a3211f"], question:["السؤال غلط أو مو واضح","#5b3a22"] };
@@ -374,6 +435,76 @@
   }
 
 
+  // ---------- بلاغات رتّبها ----------
+  const RWHY = { alias:["جواب صح ما انقبل","#b7791f"], answer:["جواب غلط في القائمة","#a3211f"], order:["الترتيب غلط","#7a3ea3"], question:["السؤال مو واضح","#5b3a22"] };
+  let RREPS = {}, BANKR = null, BANKRF = null;
+  async function loadBankR(){
+    const parse = v => { const o = {}; for (const [k, r] of Object.entries(v || {})) if (r) { const x = toArr(r); o[x[0]] = { key:k, id:x[0], c:x[1], q:x[2], a:toArr(x[3]).map(toArr) }; } return o; };
+    BANKR = parse((await get(ref(db, "bank/rtb/full"))).val());
+    try { BANKRF = parse((await get(ref(db, "bank/rtb/free"))).val()); } catch(e){ BANKRF = {}; }
+  }
+  function rgroups(){
+    const g = {};
+    for (const [rid, r] of Object.entries(RREPS)){
+      (g[r.id] ||= { id:r.id, q:r.q, items:[], last:0 }).items.push({ rid, ...r });
+      g[r.id].last = Math.max(g[r.id].last, r.at || 0);
+    }
+    return Object.values(g).sort((a, b) => b.last - a.last);
+  }
+  function renderRReps(){
+    const gs = rgroups();
+    $("rrCount").textContent = gs.length ? `(${gs.length})` : "";
+    if (!gs.length){ $("rreps").innerHTML = '<div class="empty">ما فيه بلاغات 👌</div>'; return; }
+    $("rreps").innerHTML = gs.map((g, gi) => {
+      const b = BANKR && BANKR[g.id];
+      const whys = [...new Set(g.items.map(x => x.why))].map(w => { const [t, c] = RWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${t}</span>`; }).join("");
+      const list = b ? `<ol style="margin:6px 0;padding-inline-start:22px;font-size:14px">${b.a.map(a => `<li><b>${esc(a[0])}</b>${a.length > 1 ? ` <span style="color:var(--muted)">(${a.slice(1).map(esc).join("، ")})</span>` : ""}</li>`).join("")}</ol>` : '<div class="a">⚠️ السؤال مو موجود في البنك</div>';
+      const al = g.items.filter(x => x.why === "alias" && x.t && x.s != null);
+      const notes = g.items.filter(x => x.why !== "alias" && x.t);
+      return `<div class="rep">
+        <div class="hd">${whys}${g.items.length > 1 ? `<span class="why" style="background:#1b1411">×${g.items.length}</span>` : ""}<span style="font-size:12px;color:var(--muted);margin-inline-start:auto">${fmt(g.last)}</span></div>
+        <div class="q">${esc(b ? b.q : g.q)}</div>${list}
+        ${al.map(x => `<div class="t">انحسب صح: <b>${esc(x.t)}</b> ← خانة ${x.s + 1}${b ? ` (${esc(b.a[x.s][0])})` : ""} ${b ? `<button class="ok" data-ra="alias" data-g="${gi}" data-rid="${esc(x.rid)}" style="padding:2px 8px">✅ أضفه</button>` : ""}</div>`).join("")}
+        ${notes.map(x => `<div class="t">ملاحظة: <b>${esc(x.t)}</b></div>`).join("")}
+        <div class="acts">
+          ${b ? `<button class="bad" data-ra="delq" data-g="${gi}">🗑️ احذف السؤال</button>` : ""}
+          <button data-ra="done" data-g="${gi}">✓ تجاهل البلاغات</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+  $("rreps").onclick = async e => {
+    const btn = e.target.closest("[data-ra]"); if (!btn) return;
+    const g = rgroups()[+btn.dataset.g]; if (!g) return;
+    const b = BANKR && BANKR[g.id], act = btn.dataset.ra;
+    btn.disabled = true;
+    try {
+      if (act === "alias"){
+        const x = g.items.find(i => i.rid === btn.dataset.rid);
+        const a = b.a.map(s => s.slice()); if (!a[x.s].includes(x.t.trim())) a[x.s].push(x.t.trim());
+        const upd = { ["bank/rtb/full/" + b.key + "/3"]: a, ["rtbrep/" + x.rid]: null };
+        const f = BANKRF && BANKRF[g.id]; if (f) upd["bank/rtb/free/" + f.key + "/3"] = a;
+        await update(ref(db), upd);
+        b.a = a; if (f) f.a = a; delete RREPS[x.rid]; toast("انضاف كاسم بديل ✓");
+      } else if (act === "delq"){
+        if (!confirm("تحذف هالسؤال من بنك رتّبها نهائيًا؟")) { btn.disabled = false; return; }
+        const upd = { ["bank/rtb/full/" + b.key]: null };
+        g.items.forEach(x => upd["rtbrep/" + x.rid] = null);
+        await update(ref(db), upd);
+        delete BANKR[g.id]; g.items.forEach(x => delete RREPS[x.rid]); toast("انحذف السؤال ✓");
+      } else if (act === "done"){
+        const upd = {}; g.items.forEach(x => upd["rtbrep/" + x.rid] = null);
+        await update(ref(db), upd); g.items.forEach(x => delete RREPS[x.rid]); toast("انشالت البلاغات ✓");
+      }
+      renderRReps();
+    } catch(err){ console.error(err); toast("ما قدرت، تأكد إنك حدّثت القواعد"); btn.disabled = false; }
+  };
+  async function loadRReps(){
+    try { await loadBankR(); } catch(e){ console.error(e); }
+    RREPS = (await get(ref(db, "rtbrep"))).val() || {};
+    renderRReps();
+  }
+
   // ---------- كلمات حيوان جماد نبات المقترحة ----------
   const HCAT = { ins:"🧑 إنسان", hay:"🐪 حيوان", nab:"🌴 نبات", jam:"🪑 جماد", bld:"🌍 بلاد" };
   let SUGS = {};
@@ -409,7 +540,7 @@
     $("backupBtn").disabled = true;
     try {
       const out = {};
-      for (const gm of ["wllf", "letters"]) out[gm] = {
+      for (const gm of ["wllf", "letters", "rtb"]) out[gm] = {
         free: (await get(ref(db, `bank/${gm}/free`))).val(),
         full: (await get(ref(db, `bank/${gm}/full`))).val()
       };
@@ -431,7 +562,9 @@
     if ((u.email || "").toLowerCase() !== OWNER) return $("deny").classList.remove("hidden");
     $("page").classList.remove("hidden");
     try { await loadAll(); } catch(e) { toast("ما قدرت أجيب البيانات، تأكد من القواعد"); }
+    loadOrds().catch(e => { console.error(e); $("ords").innerHTML = '<div class="empty">ما قدرت أجيب الطلبات، تأكد إنك حدّثت القواعد.</div>'; });
     loadReps().catch(e => { console.error(e); $("reps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
+    loadRReps().catch(e => { console.error(e); $("rreps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
     loadSugs().catch(e => { console.error(e); $("sugs").innerHTML = '<div class="empty">ما قدرت أجيب الاقتراحات، تأكد إنك حدّثت القواعد.</div>'; });
   });
 </script>
