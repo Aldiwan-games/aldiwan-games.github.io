@@ -145,6 +145,8 @@
 
   footer{text-align:center}
   footer p{padding:12px;font-size:13px;color:var(--muted)}
+  footer .legal{padding-bottom:0;font-size:14px}
+  footer .legal a{color:#1a5fb4;font-weight:700;text-decoration:underline}
   /* ===== الصفحة الترحيبية ===== */
   #welcome{
     position:fixed;inset:0;z-index:50;
@@ -226,7 +228,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-09d";
+  window.DIWAN_V = "2026-12-11a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -375,6 +377,7 @@
 </main>
 
 <footer>
+  <p class="legal"><a href="policies.html#privacy">سياسة الخصوصية</a> · <a href="policies.html#terms">الشروط والأحكام</a> · <a href="policies.html#refund">سياسة الاسترجاع</a></p>
   <p>ديوان © ٢٠٢٦</p>
   <div class="sadu"></div>
 </footer>

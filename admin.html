@@ -78,7 +78,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-09d";
+  window.DIWAN_V = "2026-12-11a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -138,6 +138,12 @@
     <section class="card">
       <h2>🚩 بلاغات ولّف <span id="repCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
       <div id="reps"><div class="empty">⏳ جاري التحميل…</div></div>
+    </section>
+
+    <!-- كلمات مقترحة -->
+    <section class="card">
+      <h2>💡 كلمات مقترحة (حيوان جماد نبات) <span id="sugCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
+      <div id="sugs"><div class="empty">⏳ جاري التحميل…</div></div>
     </section>
 
     <!-- المشتركين -->
@@ -367,6 +373,37 @@
     renderReps();
   }
 
+
+  // ---------- كلمات حيوان جماد نبات المقترحة ----------
+  const HCAT = { ins:"🧑 إنسان", hay:"🐪 حيوان", nab:"🌴 نبات", jam:"🪑 جماد", bld:"🌍 بلاد" };
+  let SUGS = {};
+  function renderSugs(){
+    const list = Object.entries(SUGS).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    $("sugCount").textContent = list.length ? `(${list.length})` : "";
+    if (!list.length){ $("sugs").innerHTML = '<div class="empty">ما فيه اقتراحات 👌</div>'; return; }
+    $("sugs").innerHTML = list.map(([k, x]) => `<div class="rep">
+      <div class="hd"><span class="why" style="background:#16291b">${esc(HCAT[x.c] || x.c)}</span><span class="why" style="background:#F28C28">حرف ${esc(x.l || "")}</span><span style="font-size:12px;color:var(--muted);margin-inline-start:auto">${fmt(x.at)}</span></div>
+      <div class="q">${esc(x.w)}</div>
+      <div class="acts"><button class="ok" data-sg="add" data-k="${esc(k)}">✅ أضفها للقاموس</button><button class="bad" data-sg="del" data-k="${esc(k)}">❌ ارفضها</button></div>
+    </div>`).join("");
+  }
+  $("sugs").onclick = async e => {
+    const b = e.target.closest("[data-sg]"); if (!b) return;
+    const k = b.dataset.k, x = SUGS[k]; if (!x) return;
+    b.disabled = true;
+    try {
+      const upd = { ["hjnsug/" + k]: null };
+      if (b.dataset.sg === "add") upd[`bank/hjn/extra/${x.c}/${k.slice(x.c.length + 1)}`] = x.w;
+      await update(ref(db), upd);
+      delete SUGS[k]; renderSugs();
+      toast(b.dataset.sg === "add" ? "انضافت للقاموس ✓" : "انرفضت ✓");
+    } catch(err){ console.error(err); toast("ما قدرت، تأكد إنك حدّثت القواعد"); b.disabled = false; }
+  };
+  async function loadSugs(){
+    SUGS = (await get(ref(db, "hjnsug"))).val() || {};
+    renderSugs();
+  }
+
   // ---------- النسخة الاحتياطية ----------
   $("backupBtn").onclick = async () => {
     $("backupBtn").disabled = true;
@@ -376,7 +413,9 @@
         free: (await get(ref(db, `bank/${gm}/free`))).val(),
         full: (await get(ref(db, `bank/${gm}/full`))).val()
       };
+      const hx = (await get(ref(db, "bank/hjn/extra"))).val();
       for (const gm in out) for (const k in out[gm]) { const v = out[gm][k]; if (v && !Array.isArray(v)) out[gm][k] = Object.values(v); else if (v) out[gm][k] = v.filter(x => x != null); }
+      if (hx) out.hjn = { extra: hx };
       const blob = new Blob([JSON.stringify(out)], { type:"application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "diwan-bank.json";
       document.body.appendChild(a); a.click(); a.remove();
@@ -393,6 +432,7 @@
     $("page").classList.remove("hidden");
     try { await loadAll(); } catch(e) { toast("ما قدرت أجيب البيانات، تأكد من القواعد"); }
     loadReps().catch(e => { console.error(e); $("reps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
+    loadSugs().catch(e => { console.error(e); $("sugs").innerHTML = '<div class="empty">ما قدرت أجيب الاقتراحات، تأكد إنك حدّثت القواعد.</div>'; });
   });
 </script>
 </body>
