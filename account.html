@@ -63,7 +63,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-12a";
+  window.DIWAN_V = "2026-12-12b";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -144,7 +144,7 @@
   const OWNER = "slfz15599@gmail.com";
   const GAMES = {
     wllf:    { name: "ولّف", sub: "الكل ضد الكل", bg: "#1B1035", fg: "#F5B83D", ic: "⚡" },
-    letters: { name: "سباق الحروف", sub: "سهل ولا صعب؟", bg: "#0f766e", fg: "#e9b949", ic: "أب" },
+    letters: { name: "سباق الحروف", sub: "سهل ولا صعب؟", bg: "#15102f", fg: "#FFC94A", ic: "أب" },
     rtb:     { name: "رتّبها", sub: "أعلى ٥", bg: "#0d1b33", fg: "#F5C542", ic: "🏆" }
   };
   const $ = id => document.getElementById(id);
