@@ -92,13 +92,16 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 /* التصحيح والنتائج */
 .catblock{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
 .catblock h3{font-size:20px;color:var(--orange)}
-.arow{display:flex;align-items:center;gap:8px;min-height:36px}
+.arow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:36px}
 .arow .who{font-size:14px;color:var(--muted);width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 .arow .w{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arow .w.empty{color:#6f8c74;font-weight:400}
 .arow .pts{font-family:var(--display);font-size:20px;min-width:34px;text-align:left}
 .jbtn{width:38px;height:34px;border-radius:10px;font-size:17px;background:var(--card2)}
 .jbtn.on.ok{background:var(--mint)} .jbtn.on.no{background:var(--coral)}
+.duprow{flex-basis:100%;display:flex;gap:6px;justify-content:flex-end}
+.dbtn{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--card2);border:1.5px solid transparent}
+.dbtn.on{background:var(--mint);border-color:currentColor}
 .arow.pending{background:rgba(255,209,102,.1);border-radius:10px;padding:2px 6px;margin:0 -6px}
 .rank{display:grid;grid-template-columns:34px 1fr auto;gap:2px 10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px}
 .rank .n{font-family:var(--display);font-size:24px;color:var(--muted)}
@@ -267,7 +270,7 @@ function renderHome(msg = ''){
   const go = () => { const v = c.value.trim().toUpperCase(); if (v.length === 4) openRoom(v); else renderHome('الكود ٤ حروف.'); };
   document.getElementById('join').onclick = go;
   c.onkeydown = e => { if (e.key === 'Enter') go(); };
-  document.getElementById('create').onclick = async e => { e.target.disabled = true; try{ await createRoom(); }catch(err){ console.error(err); renderHome('ما قدرت أفتح الغرفة، تأكد من النت.'); } };
+  document.getElementById('create').onclick = () => { S.pendingCreate = true; renderName(); };
 }
 
 /* ---------- الحقول (مشتركة) ---------- */
@@ -348,8 +351,8 @@ const HOWTO = `<div class="card howto">
   <div><span>🎡</span><p>العجلة تدور وتوقف على حرف.</p></div>
   <div><span>✍️</span><p>اكتب كلمة تبدأ بهالحرف في كل خانة: إنسان، حيوان، نبات، جماد، بلاد.</p></div>
   <div><span>✋</span><p>أول واحد يعبّي كل الخانات يضغط «وقّف!»، والكتابة تنقفل عند الكل على طول.</p></div>
-  <div><span>⚖️</span><p>الجهاز يصحح، والمنظّم يحكم ويقدر يغيّر أي حكم.</p></div>
-  <div><span>🔟</span><p>الكلمة الصحيحة اللي ما كتبها غيرك = ١٠، واللي كتبها أحد معك = ٥.</p></div>
+  <div><span>⚖️</span><p>الجهاز يصحح، والمنظّم يحكم: صح ولا غلط، والصح فريد ولا متكرر.</p></div>
+  <div><span>🔟</span><p>الكلمة الصحيحة الفريدة = ١٠، والمتكررة (كتبها أحد معك) = ٥. والمنظّم يلعب معكم.</p></div>
 </div>`;
 function renderName(msg = ''){
   S.view = 'name'; setDock('');
@@ -366,24 +369,25 @@ function renderName(msg = ''){
     if (!v) return renderName('اكتب اسمك أول.');
     document.getElementById('go').disabled = true;
     localStorage.setItem('wllf_name', v);
-    try{ await joinRoom(v); }
+    try{ if (S.pendingCreate) await createRoom(v); else await joinRoom(v); }
     catch(e){ console.error(e); renderName('ما قدرت أكمل، تأكد من الاتصال وجرّب مرة ثانية.'); }
   };
   document.getElementById('go').onclick = go;
   n.onkeydown = e => { if (e.key === 'Enter') go(); };
 }
 const freshPlayer = name => ({ name, score:0, last:0, online:true });
-async function createRoom(){
+async function createRoom(name){
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let code;
   for (let t = 0; t < 12; t++){
     code = Array.from({length:4}, () => L[Math.floor(Math.random() * L.length)]).join('');
     if (!(await get(ref(db, 'hjn/' + code))).exists()) break;
   }
-  S.code = code; S.pid = await ensureAuth(); S.pendingCreate = false; S.mode = 'multi';
+  S.code = code; S.pid = await ensureAuth(); S.mode = 'multi';
   await set(roomRef(), {
     host:S.pid, status:'lobby', created:serverTimestamp(), gid:'g0', round:0, used:'',
-    settings:{ rounds:5, max:90 }
+    settings:{ rounds:5, max:90 }, players:{ [S.pid]:freshPlayer(name) }
   });
+  S.pendingCreate = false;
   history.replaceState(null, '', '?r=' + code);
   startListening();
 }
@@ -401,7 +405,7 @@ function startListening(){
     if (!s.val() || !S.code || !S.pid) return;
     const r = roomRef('players/' + S.pid + '/online');
     onDisconnect(r).set(false);
-    if (!isHost() && players()[S.pid] && players()[S.pid].name) set(r, true);
+    if (players()[S.pid] && players()[S.pid].name) set(r, true);
   }); }
   clearInterval(S.ticker); S.ticker = setInterval(tick, 250);
 }
@@ -415,6 +419,7 @@ const stopInfo = () => ((R().stop || {})[rkey().replace(':', '_')]) || null;
 const lockAt = () => { const st = stopInfo(); const maxEnd = playAt() + (R().settings.max || 90) * 1000; return st ? Math.min(st.at + STOP_SEC * 1000, maxEnd) : maxEnd; };
 const ansOf = () => ((R().ans || {})[rkey().replace(':', '_')]) || {};
 const judOf = () => ((R().judge || {})[rkey().replace(':', '_')]) || {};
+const dupxOf = () => ((R().dupx || {})[rkey().replace(':', '_')]) || {};
 const resOf = () => ((R().res || {})[rkey().replace(':', '_')]) || {};
 const kpath = p => p + '/' + rkey().replace(':', '_');
 
@@ -429,13 +434,13 @@ function route(){
   }
   const me = players()[S.pid], host = isHost();
   if (!host && (!me || !me.name)){ if (S.view !== 'name') { S.view = ''; renderName(isHost() ? '' : 'انطلعت من الغرفة، اكتب اسمك للرجوع.'); } return; }
-  if (!host && me.online === false) set(roomRef(`players/${S.pid}/online`), true);
+  if (me && me.name && me.online === false) set(roomRef(`players/${S.pid}/online`), true);
   if (r.status === 'lobby') return renderLobby();
   if (r.status === 'play'){
     if (S.view === 'play:' + rkey()) return playUpdate();
     if (S.view === 'hplay:' + rkey()) return hostProgress();
     if (now() < playAt()){ if (S.view !== 'spin:' + rkey()){ S.my = {}; S.myKey = rkey(); spinView(r.letter, playAt() - 700, () => { S.view = ''; route(); }); S.view = 'spin:' + rkey(); } return; }
-    return host ? renderHostPlay() : renderPlay();
+    return (host && !(me && me.name)) ? renderHostPlay() : renderPlay();
   }
   if (r.status === 'judge') return renderJudge();
   if (r.status === 'res') return renderRes();
@@ -461,8 +466,8 @@ function renderLobby(){
       ${host ? '' : '<p class="muted small">الإعدادات يختارها المنظّم.</p>'}
     </div>
     <h3>اللاعبين (${ids.length})</h3>
-    <div class="plist">${ids.length ? ids.map(id => `<${host ? 'button' : 'div'} class="pl" data-id="${id}"><span class="nm">${esc(players()[id].name)}</span>${id === S.pid ? '<span class="tag ok">أنت</span>' : ''}${players()[id].online === false ? '<span class="tag no">غير متصل</span>' : ''}</${host ? 'button' : 'div'}>`).join('') : '<p class="muted">⏳ بانتظار اللاعبين… خلّهم يصوّرون الباركود</p>'}</div>
-    ${host ? '<p class="muted small">👑 أنت المنظّم والحكم: ما تكتب إجابات، تدير اللعبة وتحكم.</p>' : ''}
+    <div class="plist">${ids.length ? ids.map(id => `<${host && id !== S.pid ? 'button' : 'div'} class="pl" data-id="${id}"><span class="nm">${esc(players()[id].name)}</span>${id === S.pid ? '<span class="tag ok">أنت</span>' : ''}${players()[id].online === false ? '<span class="tag no">غير متصل</span>' : ''}${id === r.host ? '<span class="tag">👑 المنظّم</span>' : ''}</${host && id !== S.pid ? 'button' : 'div'}>`).join('') : '<p class="muted">⏳ بانتظار اللاعبين… خلّهم يصوّرون الباركود</p>'}</div>
+    ${host ? '<p class="muted small">👑 أنت المنظّم: تلعب مع الكل، وآخر كل جولة تحكم على الأجوبة.</p>' : ''}
     ${host ? '<p class="muted small">اضغط على اسم لاعب لإخراجه.</p>' : ''}
     ${HOWTO}
   </div>`;
@@ -477,7 +482,7 @@ function renderLobby(){
   }
 }
 async function startGame(){
-  const upd = { gid:'g' + Date.now().toString(36), round:0, used:'', ans:null, judge:null, res:null, stop:null };
+  const upd = { gid:'g' + Date.now().toString(36), round:0, used:'', ans:null, judge:null, dupx:null, res:null, stop:null };
   for (const id of named()) Object.assign(upd, { [`players/${id}/score`]:0, [`players/${id}/last`]:0 });
   await update(roomRef(), upd);
   await nextRound();
@@ -512,10 +517,16 @@ function renderPlay(){
     <div id="bn"></div>
     ${fieldsHtml(r.letter, locked)}
   </div>`;
-  setDock(`<button class="btn stop" id="stopb" disabled>وقّف! ✋</button>`);
+  setDock(`<button class="btn stop" id="stopb" disabled>وقّف! ✋</button>${isHost() ? '<button class="btn ghost small" id="hstop">وقّف الجولة للكل (المنظّم)</button>' : ''}`);
   bindFields(() => saveMine());
   updStop();
   document.getElementById('stopb').onclick = pressStop;
+  const hs = document.getElementById('hstop');
+  if (hs) hs.onclick = async () => {
+    if (!confirm('توقف الجولة الحين عند الكل؟')) return;
+    await flushMine();
+    try{ await runTransaction(roomRef(kpath('stop')), cur => cur ? undefined : { by:S.pid, at:now() }); }catch(e){ console.error(e); }
+  };
   if (!locked){ const f = document.querySelector('.field input'); if (f) f.focus(); }
   playUpdate();
 }
@@ -532,7 +543,7 @@ function playUpdate(){
   const left = Math.max(0, Math.ceil((lockAt() - now()) / 1000));
   if (st){
     const who = players()[st.by] ? players()[st.by].name : '؟';
-    if (!bn.dataset.on){ bn.dataset.on = '1'; bn.innerHTML = `<div class="banner shake">✋ ${esc(st.by === R().host ? 'المنظّم' : who)} قال وقّف!</div>`; SFX.stop(); }
+    if (!bn.dataset.on){ bn.dataset.on = '1'; bn.innerHTML = `<div class="banner shake">✋ ${esc(who === '؟' && st.by === R().host ? 'المنظّم' : who)} قال وقّف!</div>`; SFX.stop(); }
   }
   tm.textContent = left ? `⏱️ ${left} ث` : 'انتهى الوقت ⏳'; tm.className = 'timer' + (left <= 10 ? ' hot' : '');
 }
@@ -597,24 +608,31 @@ function cellsFor(c){
 function dupCount(c){
   const m = {}; cellsFor(c).forEach(x => { if (x.v === 'ok'){ const k = nm(x.w); m[k] = (m[k] || 0) + 1; } }); return m;
 }
+function dupOf(c, id, auto){ const o = (dupxOf()[id] || {})[c]; if (o === 'u' || o === 'd') return o; const k = nm((ansOf()[id] || {})[c]); return (auto[c][k] || 0) > 1 ? 'd' : 'u'; }
 function renderJudge(){
   const host = isHost(), jud = judOf();
+  const auto = Object.fromEntries(CATS.map(([c]) => [c, dupCount(c)]));
   const pending = named().some(id => CATS.some(([c]) => (jud[id] || {})[c] === 'q'));
-  const sig = 'judge' + rkey() + JSON.stringify(jud) + JSON.stringify(ansOf());
+  const sig = 'judge' + rkey() + JSON.stringify(jud) + JSON.stringify(ansOf()) + JSON.stringify(dupxOf());
   if (S.view === 'judge' && S.lastRender === sig) return;
   S.view = 'judge'; S.lastRender = sig;
   app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
-    <div class="letterbox"><div class="letter">${R().letter}</div><div><h3>${host ? 'احكم على الأجوبة ⚖️' : 'المنظّم يراجع… ⚖️'}</h3><p class="muted small">${host ? 'الأصفر ما لقيناه في القاموس: اقبله ✅ أو ارفضه ❌. وتقدر تغيّر أي حكم بالضغط عليه.' : 'انتظر شوي، المنظّم يحكم على الكلمات الغريبة.'}</p></div></div>
+    <div class="letterbox"><div class="letter">${R().letter}</div><div><h3>${host ? 'احكم على الأجوبة ⚖️' : 'المنظّم يراجع… ⚖️'}</h3><p class="muted small">${host ? 'حدد كل جواب ✅ أو ❌، والصح حدد هل هو فريد (١٠) أو متكرر (٥). الأصفر ما لقيناه في القاموس، لازم تحكم عليه.' : 'انتظر شوي، المنظّم يحكم على الأجوبة.'}</p></div></div>
     ${CATS.map(([c, name, em]) => `<div class="catblock"><h3>${em} ${name}</h3>${cellsFor(c).map(x => {
       const pid = esc(x.id);
       const btns = host && x.v !== 'empty' ? `<button class="jbtn ok ${x.v === 'ok' ? 'on' : ''}" data-j="${pid}|${c}|ok">✅</button><button class="jbtn no ${x.v === 'no' ? 'on' : ''}" data-j="${pid}|${c}|no">❌</button>` : (x.v === 'empty' ? '' : VTAG[x.v]);
       const sg = host && x.v !== 'empty' && verdict(c, R().letter, x.w) === 'q' ? sugBtn(c, x.w, R().letter) : '';
-      return `<div class="arow ${x.v === 'q' ? 'pending' : ''}"><span class="who">${esc(players()[x.id] ? players()[x.id].name : '')}</span><span class="w ${x.v === 'empty' ? 'empty' : ''}">${esc(x.w || '—')}</span>${sg}${btns}</div>`;
+      let dp = '';
+      if (x.v === 'ok'){ const d = dupOf(c, x.id, auto);
+        dp = host ? `<div class="duprow"><button class="dbtn ${d === 'u' ? 'on' : ''}" data-d="${pid}|${c}|u">فريدة ١٠</button><button class="dbtn ${d === 'd' ? 'on' : ''}" data-d="${pid}|${c}|d">متكررة ٥</button></div>`
+                  : `<div class="duprow"><span class="tag ${d === 'u' ? 'ok' : ''}">${d === 'u' ? 'فريدة ١٠' : 'متكررة ٥'}</span></div>`; }
+      return `<div class="arow ${x.v === 'q' ? 'pending' : ''}"><span class="who">${esc(players()[x.id] ? players()[x.id].name : '')}</span><span class="w ${x.v === 'empty' ? 'empty' : ''}">${esc(x.w || '—')}</span>${sg}${btns}${dp}</div>`;
     }).join('')}</div>`).join('')}
   </div>`;
   setDock(host ? `<button class="btn" id="ok" ${pending ? 'disabled' : ''}>${pending ? 'احكم على الأصفر أول' : 'اعتمد النتيجة ✅'}</button>` : `<p class="muted" style="text-align:center">⏳ بانتظار حكم المنظّم</p>`);
   if (host){
     document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const [id, c, v] = b.dataset.j.split('|'); set(roomRef(kpath('judge') + `/${id}/${c}`), v); });
+    document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const [id, c, v] = b.dataset.d.split('|'); set(roomRef(kpath('dupx') + `/${id}/${c}`), v); });
     const ok = document.getElementById('ok'); if (ok) ok.onclick = finalize;
     bindSug();
   }
@@ -622,12 +640,12 @@ function renderJudge(){
 async function finalize(){
   const ok = document.getElementById('ok'); if (ok) ok.disabled = true;
   const jud = judOf(), res = {}, upd = { status:'res' };
-  const dups = Object.fromEntries(CATS.map(([c]) => [c, dupCount(c)]));
+  const auto = Object.fromEntries(CATS.map(([c]) => [c, dupCount(c)]));
   for (const id of named()){
     res[id] = {}; let sum = 0;
     for (const [c] of CATS){
       let p = 0;
-      if ((jud[id] || {})[c] === 'ok'){ const k = nm((ansOf()[id] || {})[c]); p = (dups[c][k] || 0) > 1 ? 5 : 10; }
+      if ((jud[id] || {})[c] === 'ok') p = dupOf(c, id, auto) === 'd' ? 5 : 10;
       res[id][c] = p; sum += p;
     }
     const pl = players()[id];
