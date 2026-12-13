@@ -552,7 +552,11 @@
   }
 
   onAuthStateChanged(auth, user => {
-    if (user && !user.isAnonymous) showApp(user);
+    if (user && !user.isAnonymous){
+      let go = null; try{ go = sessionStorage.getItem("diwan_go"); sessionStorage.removeItem("diwan_go"); }catch(e){}
+      if (go && /^[a-z]+\/$/.test(go)) return location.replace(go);
+      showApp(user);
+    }
     else {
       $("appView").classList.add("hidden");
       $("authView").classList.remove("hidden");
