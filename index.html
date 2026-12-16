@@ -237,7 +237,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-16b";
+  window.DIWAN_V = "2026-12-16c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -248,7 +248,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=1"></script>
+<script src="diwan-theme.js?v=2"></script>
 </head>
 <body>
 
@@ -271,11 +271,17 @@
   <div class="sadu"></div>
 </div>
 <script>
-  document.getElementById("enterBtn").onclick = () => {
+  // الترحيب يطلع أول ما يفتح ديوان بس، مو كل ما يرجع من لعبة أو صفحة
+  (function(){
     const w = document.getElementById("welcome");
-    w.classList.add("leave");
-    setTimeout(() => w.remove(), 500);
-  };
+    let seen = false; try { seen = !!sessionStorage.getItem("diwan_seen"); } catch(e){}
+    if (seen) { w.remove(); return; }
+    document.getElementById("enterBtn").onclick = () => {
+      try { sessionStorage.setItem("diwan_seen", "1"); } catch(e){}
+      w.classList.add("leave");
+      setTimeout(() => w.remove(), 500);
+    };
+  })();
 </script>
 
 <div class="sadu"></div>
@@ -415,10 +421,20 @@
   </section>
 
 </main>
+<script>
+  // لو اللاعب مسجّل دخول من قبل، نعرض الألعاب على طول بدل ما تومض صفحة التسجيل
+  (function(){
+    let n = null; try { n = localStorage.getItem("diwan_in"); } catch(e){}
+    if (n === null) return;
+    document.getElementById("authView").classList.add("hidden");
+    document.getElementById("appView").classList.remove("hidden");
+    document.getElementById("hello").textContent = n ? `هلا والله يا ${n} 👋` : "هلا والله 👋";
+  })();
+</script>
 
 <footer>
   <p class="legal"><a href="policies.html#privacy">سياسة الخصوصية</a> · <a href="policies.html#terms">الشروط والأحكام</a> · <a href="policies.html#refund">سياسة الاسترجاع</a></p>
-  <p>ديوان © ٢٠٢٦</p>
+  <p>ديوان · الإصدار <span class="diwan-ver"></span></p>
   <div class="sadu"></div>
 </footer>
 
@@ -534,6 +550,7 @@
   function showApp(user) {
     const name = user.displayName ? user.displayName.split(" ")[0] : "";
     $("hello").textContent = name ? `هلا والله يا ${name} 👋` : "هلا والله 👋";
+    try { localStorage.setItem("diwan_in", name); } catch(e){}
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     showBadges(user);
@@ -560,6 +577,7 @@
       showApp(user);
     }
     else {
+      try { localStorage.removeItem("diwan_in"); } catch(e){}
       $("appView").classList.add("hidden");
       $("authView").classList.remove("hidden");
     }

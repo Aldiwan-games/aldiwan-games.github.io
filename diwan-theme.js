@@ -25,5 +25,12 @@
     document.body.appendChild(b);
     apply(root.getAttribute("data-theme"));
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addBtn); else addBtn();
+  // رقم إصدار ديوان اللي يطلع تحت — زِده مع كل تحديث
+  var NUM = "1.0";
+  function showVer(){
+    var ar = NUM.replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
+    document.querySelectorAll(".diwan-ver").forEach(function(e){ e.textContent = ar; });
+  }
+  function ready(){ addBtn(); showVer(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready); else ready();
 })();
