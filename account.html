@@ -63,7 +63,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-19a";
+  window.DIWAN_V = "2026-12-19b";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -74,7 +74,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=3"></script>
+<script src="diwan-theme.js?v=4"></script>
 </head>
 <body>
 <div class="sadu"></div>

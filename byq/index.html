@@ -150,7 +150,20 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .final .cup{font-size:90px;display:inline-block;transform-origin:10% 90%;animation:wave 1.6s ease-in-out infinite}
 .cf{position:fixed;top:-40px;z-index:50;pointer-events:none;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-@media (prefers-reduced-motion:reduce){.logo .flag,.final .cup{animation:none}.cf{display:none}}
+.flash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:flfade 1.5s ease forwards}
+.flash.ok{background:rgba(246,235,211,.82)}
+.flash.no{background:rgba(246,235,211,.82)}
+.flash.no .tx{color:var(--bad)}
+.flash .ic{font-size:110px;line-height:1;animation:flpop .5s cubic-bezier(.2,1.6,.4,1)}
+.flash .tx{font-family:var(--display);font-size:50px;direction:ltr;color:var(--ok);margin-top:6px;animation:flpop .5s .08s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes flpop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes flfade{0%,70%{opacity:1}100%{opacity:0}}
+.score .pt.bump{animation:bump .6s ease}
+@keyframes bump{30%{transform:scale(1.5);color:var(--ok)}}
+.timer.warn b{animation:tpulse .5s ease infinite alternate}
+@keyframes tpulse{to{transform:scale(1.18)}}
+.cell:not(.used):active{transform:translateY(2px);box-shadow:0 1px 0 var(--or2)}
+@media (prefers-reduced-motion:reduce){.logo .flag,.final .cup{animation:none}.cf{display:none}.flash,.flash *,.score .pt.bump,.timer.warn b{animation:none}}
 
 .diwanSadu{height:26px;width:100vw;margin:0 calc(50% - 50vw);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%235B2A12'/%3E%3Crect width='40' height='3' fill='%23C2531B'/%3E%3Crect y='31' width='40' height='3' fill='%23C2531B'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23C2531B'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23F6EBD3'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23F6EBD3'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%23C2531B'/%3E%3Crect y='5' width='40' height='1.5' fill='%23D9A441'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%23D9A441'/%3E%3C/svg%3E") repeat-x;background-size:auto 26px;position:fixed;top:0;left:0;z-index:3}
 </style>
@@ -405,7 +418,25 @@ const usedH = (st, t) => String(st['h' + t] || '');
 /* ============================================================
    العرض
    ============================================================ */
-let lastPh = '';
+let lastPh = '', lastCells = null, lastSc = [0, 0];
+function flash(ok, txt){
+  const f = document.createElement('div'); f.className = 'flash ' + (ok ? 'ok' : 'no');
+  f.innerHTML = `<div class="ic">${ok ? '✅' : '❌'}</div>${txt ? `<div class="tx">${txt}</div>` : ''}`;
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1600);
+}
+function watchMoves(){
+  const st = ST(); if (st.ph !== 'play' && st.ph !== 'end'){ lastCells = null; return; }
+  const c = st.cells || '';
+  if (lastCells != null && c !== lastCells){
+    for (let i = 0; i < c.length; i++) if (lastCells[i] === '.' && c[i] !== '.'){
+      const ok = c[i] !== 'x', t = +c[i], gain = ok ? (st['s' + t] || 0) - (lastSc[t] || 0) : 0;
+      flash(ok, ok ? '+' + AR(gain) : 'ما صابت');
+      if (!isHost()) ok ? SFX.ok() : SFX.no();
+      break;
+    }
+  }
+  lastCells = c; lastSc = [st.s0 || 0, st.s1 || 0];
+}
 function render(){
   if (ROOM === undefined){ app.innerHTML = '<div class="center"><p class="muted">⏳ جاري الاتصال…</p></div>'; return; }
   if (!ROOM){
@@ -413,6 +444,8 @@ function render(){
     setDock(''); app.innerHTML = '<div class="center"><div style="font-size:60px">🔍</div><h2>ما لقيت الغرفة</h2><p class="muted">تأكدوا من الباركود، أو اطلبوا من المقدّم يفتح غرفة جديدة.</p></div>'; return;
   }
   const st = ST();
+  const prevSc = lastSc.slice(), hadPrev = lastCells != null; watchMoves();
+  BUMP = [0, 1].map(t => hadPrev && (st['s' + t] || 0) > (prevSc[t] || 0) ? 1 : 0);
   if (st.ph === 'end' && lastPh !== 'end'){ SFX.win(); setTimeout(() => burst('🚩'), 150); }
   lastPh = st.ph;
   if (isHost()){
@@ -548,9 +581,10 @@ async function startGame(){
 }
 
 /* ---------- لوحة النتيجة ---------- */
+let BUMP = [0, 0];
 function scoreHTML(st){
   const tm = t => `<div class="tm ${st.t === t && st.ph === 'play' ? 'on' : ''}" style="--c:${TC[t]}">
-    <div class="top"><span class="nm">${esc(tname(t))}</span><span class="pt">${AR(st['s' + t] || 0)}</span></div>
+    <div class="top"><span class="nm">${esc(tname(t))}</span><span class="pt ${BUMP[t] ? 'bump' : ''}">${AR(st['s' + t] || 0)}</span></div>
     <div class="hp">${Object.keys(HELP).map(k => `<i class="${usedH(st, t).includes(k) ? 'u' : ''}" title="${HELP[k][1]}">${HELP[k][0]}</i>`).join(' ')}</div></div>`;
   return `<div class="score">${tm(0)}${tm(1)}</div>`;
 }
