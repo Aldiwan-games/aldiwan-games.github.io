@@ -208,6 +208,10 @@
   .game[data-room="lbb"] .game-icon{background:#5a1016;font-size:30px}
   #roomTrans[data-room="lbb"]{background:#5a1016}
   #roomTrans[data-room="lbb"] .badge{background:#5a1016;color:#E2B655;border-color:#E2B655}
+  .game[data-room="byq"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%235B2A12'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23C2531B'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23F6EBD3'/%3E%3C/svg%3E")}
+  .game[data-room="byq"] .game-icon{background:#F6EBD3;font-size:30px;box-shadow:inset 0 0 0 2px #C2531B}
+  #roomTrans[data-room="byq"]{background:#C2531B}
+  #roomTrans[data-room="byq"] .badge{background:#5B2A12;color:#F6EBD3;border-color:#F6EBD3}
   .game[data-room="hjn"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23F28C28'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%2316291b'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23FFF3DC'/%3E%3C/svg%3E")}
   .game[data-room="hjn"] .game-icon{background:#16291b;font-size:30px}
   .game[data-room="ajza"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%230F5D4A'/%3E%3Cpolygon points='16,2 19,6 24,5 23,10 27,12 23,14 16,15 9,14 5,12 9,10 8,5 13,6' fill='%23C9962E'/%3E%3C/svg%3E")}
@@ -241,7 +245,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-18a";
+  window.DIWAN_V = "2026-12-19a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -252,7 +256,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=2"></script>
+<script src="diwan-theme.js?v=3"></script>
 </head>
 <body>
 
@@ -422,6 +426,20 @@
       <button class="how" type="button" onclick="DiwanHelp.open('lbb')">❓ كيف تلعب اللبيب؟</button>
       <a class="subbtn hidden" data-sub="lb" href="subscribe.html?g=lb">🔓 افتح كل كلمات اللبيب · <span class="ptxt">١٣٫٩٩ ريال</span></a>
 
+      <a class="game" href="byq/" data-room="byq" data-name="البيرق">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon">🚩</div>
+          <div>
+            <h3>البيرق <span class="gbadge" data-badge="by"></span></h3>
+            <p>فريقين و٦ فئات، جاوب صح وارفع بيرقك</p>
+          </div>
+          <span class="play">العب</span>
+        </div>
+      </a>
+      <button class="how" type="button" onclick="DiwanHelp.open('byq')">❓ كيف تلعب البيرق؟</button>
+      <a class="subbtn hidden" data-sub="by" href="subscribe.html?g=by">🔓 افتح كل فئات البيرق · <span class="ptxt">١٣٫٩٩ ريال</span></a>
+
       <div class="game soon">
         <div class="sadu-thin"></div>
         <div class="game-body">
@@ -470,8 +488,8 @@
   });
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
-<script src="diwan-help.js?v=2"></script>
-<script src="shop.js?v=2"></script>
+<script src="diwan-help.js?v=3"></script>
+<script src="shop.js?v=3"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref as dbRef, get as dbGet } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
