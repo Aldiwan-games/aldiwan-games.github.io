@@ -204,6 +204,10 @@
   .game[data-room="rtb"] .game-icon{background:#0d1b33;font-size:30px}
   #roomTrans[data-room="rtb"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%230d1b33'/%3E%3Crect width='40' height='3' fill='%23F5C542'/%3E%3Crect y='31' width='40' height='3' fill='%23F5C542'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23E5484D'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%233B9AF6'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23FFF3DC'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%23FFF3DC'/%3E%3C/svg%3E")}
   #roomTrans[data-room="rtb"] .badge{background:#0d1b33;color:#F5C542;border-color:#F5C542}
+  .game[data-room="lbb"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%235a1016'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23E2B655'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%232F7BF5'/%3E%3C/svg%3E")}
+  .game[data-room="lbb"] .game-icon{background:#5a1016;font-size:30px}
+  #roomTrans[data-room="lbb"]{background:#5a1016}
+  #roomTrans[data-room="lbb"] .badge{background:#5a1016;color:#E2B655;border-color:#E2B655}
   .game[data-room="hjn"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23F28C28'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%2316291b'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23FFF3DC'/%3E%3C/svg%3E")}
   .game[data-room="hjn"] .game-icon{background:#16291b;font-size:30px}
   .game[data-room="ajza"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%230F5D4A'/%3E%3Cpolygon points='16,2 19,6 24,5 23,10 27,12 23,14 16,15 9,14 5,12 9,10 8,5 13,6' fill='%23C9962E'/%3E%3C/svg%3E")}
@@ -237,7 +241,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-16c";
+  window.DIWAN_V = "2026-12-18a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -404,6 +408,20 @@
       <button class="how" type="button" onclick="DiwanHelp.open('rtb')">❓ كيف تلعب رتّبها؟</button>
       <a class="subbtn hidden" data-sub="rtb" href="subscribe.html?g=rtb">🔓 افتح كل أسئلة رتّبها · <span class="ptxt">١٣٫٩٩ ريال</span></a>
 
+      <a class="game" href="lbb/" data-room="lbb" data-name="اللبيب">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon">🧠</div>
+          <div>
+            <h3>اللبيب <span class="gbadge" data-badge="lb"></span></h3>
+            <p>القائد يلمّح بكلمة، والجيّد يفهمها وهي طايرة</p>
+          </div>
+          <span class="play">العب</span>
+        </div>
+      </a>
+      <button class="how" type="button" onclick="DiwanHelp.open('lbb')">❓ كيف تلعب اللبيب؟</button>
+      <a class="subbtn hidden" data-sub="lb" href="subscribe.html?g=lb">🔓 افتح كل كلمات اللبيب · <span class="ptxt">١٣٫٩٩ ريال</span></a>
+
       <div class="game soon">
         <div class="sadu-thin"></div>
         <div class="game-body">
@@ -452,8 +470,8 @@
   });
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
-<script src="diwan-help.js"></script>
-<script src="shop.js"></script>
+<script src="diwan-help.js?v=2"></script>
+<script src="shop.js?v=2"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref as dbRef, get as dbGet } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";

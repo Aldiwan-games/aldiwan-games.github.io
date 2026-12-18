@@ -79,7 +79,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-16c";
+  window.DIWAN_V = "2026-12-18a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -119,7 +119,7 @@
   </div>
 </main>
 <footer style="text-align:center"><div class="sadu"></div></footer>
-<script src="shop.js"></script>
+<script src="shop.js?v=2"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -141,7 +141,9 @@
     letters: { name:"سباق الحروف", sub:"اختر حرفك، سهل ولا صعب؟", bg:"#15102f", fg:"#FFC94A", ic:"أب", href:"letters/",
       perks:["🔤 بنك الأسئلة كامل: أكثر من ٢٠٠٠ سؤال سهل وصعب","🎲 العبوا بلا حدود بدل لعبة وحدة مجانية","🆕 كل الأسئلة الجديدة اللي تنضاف مستقبلًا","🔔 كل مزايا اللعبة: الجرس والمضاعفة وتغيير السؤال"] },
     rtb: { name:"رتّبها", sub:"فريقين وسؤال فيه أعلى ٥", bg:"#0d1b33", fg:"#F5C542", ic:"🏆", href:"rtb/",
-      perks:["🏆 أكثر من ٢٠٠ سؤال بدل ١٠ أسئلة ثابتة","🌍 أسئلة منوعة: جغرافيا، إسلامية، السعودية، علوم، تاريخ، رياضة وغيرها","🆕 كل الأسئلة الجديدة اللي تنضاف مستقبلًا","♾️ لعب بدون حد لعدد الأسئلة"] }
+      perks:["🏆 أكثر من ٢٠٠ سؤال بدل ١٠ أسئلة ثابتة","🌍 أسئلة منوعة: جغرافيا، إسلامية، السعودية، علوم، تاريخ، رياضة وغيرها","🆕 كل الأسئلة الجديدة اللي تنضاف مستقبلًا","♾️ لعب بدون حد لعدد الأسئلة"] },
+    lb: { name:"اللبيب", sub:"القائد يلمّح، والجيّد يفهمها وهي طايرة", bg:"#5a1016", fg:"#E2B655", ic:"🧠", href:"lbb/",
+      perks:["🧠 أكثر من ٥٠٠ كلمة من حياتنا وكل شي","🎲 العبوا بلا حدود بدل لعبة وحدة مجانية","🔁 لوحات جديدة ما تتكرر عليكم","🆕 كل الكلمات الجديدة اللي تنضاف مستقبلًا"] }
   };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

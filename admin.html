@@ -78,7 +78,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-16c";
+  window.DIWAN_V = "2026-12-18a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -202,7 +202,8 @@
   const GAMES = {
     wllf:    { name: "ولّف", color: "#1B1035" },
     letters: { name: "سباق الحروف", color: "#0f766e" },
-    rtb:     { name: "رتّبها", color: "#0d1b33" }
+    rtb:     { name: "رتّبها", color: "#0d1b33" },
+    lb:      { name: "اللبيب", color: "#5a1016" }
   };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -305,7 +306,7 @@
 
 
   // ---------- طلبات الاشتراك ----------
-  const GNAME = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها" };
+  const GNAME = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", lb:"اللبيب" };
   let ORDS = [];
   const fmtT = t => t ? new Date(t).toLocaleString("ar-SA-u-ca-gregory", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) : "";
   function renderOrds(){
@@ -569,7 +570,7 @@
     $("backupBtn").disabled = true;
     try {
       const out = {};
-      for (const gm of ["wllf", "letters", "rtb"]) out[gm] = {
+      for (const gm of ["wllf", "letters", "rtb", "lb"]) out[gm] = {
         free: (await get(ref(db, `bank/${gm}/free`))).val(),
         full: (await get(ref(db, `bank/${gm}/full`))).val()
       };

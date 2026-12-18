@@ -5,7 +5,8 @@ window.DIWAN_SHOP = {
   pay: {
     wllf: "",      // رابط دفع ولّف
     letters: "",   // رابط دفع سباق الحروف
-    rtb: ""        // رابط دفع رتّبها
+    rtb: "",       // رابط دفع رتّبها
+    lb: ""         // رابط دفع اللبيب
   },
   contact: "diwan.games.sa@gmail.com"
 };
