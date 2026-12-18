@@ -160,6 +160,12 @@
       <p style="font-size:13px;color:var(--muted);margin:8px 0 0">الأسئلة محفوظة في ملف اللعبة، فلو فيه خطأ صحيح أرسل البلاغ لـ Claude يعدّل الملف.</p>
     </section>
 
+    <!-- بلاغات سباق الحروف واللبيب والبيرق -->
+    <section class="card">
+      <h2>🚩 بلاغات سباق الحروف واللبيب والبيرق <span id="grCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
+      <div id="greps"><div class="empty">⏳ جاري التحميل…</div></div>
+    </section>
+
     <!-- كلمات مقترحة -->
     <section class="card">
       <h2>💡 كلمات مقترحة (حيوان جماد نبات) <span id="sugCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
@@ -536,6 +542,57 @@
   }
   async function loadAj(){ AJREPS = (await get(ref(db, "ajzarep"))).val() || {}; renderAj(); }
 
+  // ---------- بلاغات سباق الحروف واللبيب والبيرق ----------
+  const GWHY = { answer:["الجواب غلط","#a3211f"], question:["السؤال فيه خطأ","#5b3a22"], choice:["الخيارات","#7a3ea3"], other:["شي ثاني","#7a6248"] };
+  const GG = { letters:["🔤 سباق الحروف","#15102f"], lb:["🧠 اللبيب","#5a1016"], by:["🚩 البيرق","#C2531B"] };
+  const BYFREE = ["gen","geo","isl","ksa","ani","riddle"];
+  let GREPS = {}, gEdit = null;
+  function gGroups(){
+    const g = {};
+    for (const [rid, r] of Object.entries(GREPS)) (g[r.g + "|" + (r.ref || r.q)] ||= { ...r, items:[] }).items.push({ rid, ...r });
+    return Object.values(g).sort((a, b) => b.items.length - a.items.length);
+  }
+  async function gRow(x){
+    if (x.g === "by"){ const [c, l, i] = String(x.ref || "").split("/"); const v = (await get(ref(db, `bank/by/full/${c}/${l}/${i}`))).val(); return v ? { path: [`bank/by/full/${c}/${l}/${i}`, ...(BYFREE.includes(c) ? [`bank/by/free/${c}/${l}/${i}`] : [])], q: v[0], a: v[1], w1: v[2], w2: v[3] } : null; }
+    if (x.g === "letters"){
+      const paths = [];
+      let row = null;
+      for (const k of ["full", "free"]){ const arr = (await get(ref(db, `bank/letters/${k}`))).val() || {}; for (const [key, v] of Object.entries(arr)) if (v && String(v.id) === String(x.ref)){ paths.push(`bank/letters/${k}/${key}`); row = row || v; } }
+      return row ? { path: paths, q: row.q, a: row.a, row } : null;
+    }
+    return null;
+  }
+  function renderG(){
+    const list = gGroups();
+    $("grCount").textContent = list.length ? `(${list.length})` : "";
+    if (!list.length){ $("greps").innerHTML = '<div class="empty">ما فيه بلاغات 👌</div>'; return; }
+    $("greps").innerHTML = list.map((x, i) => `<div class="rep">
+      <div class="hd"><span class="why" style="background:${(GG[x.g] || ["", "#555"])[1]}">${(GG[x.g] || [x.g])[0]}</span>${[...new Set(x.items.map(y => y.why))].map(w => { const [t, c] = GWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${t}</span>`; }).join("")}${x.items.length > 1 ? `<span class="why" style="background:#1b1411">×${x.items.length}</span>` : ""}</div>
+      <div class="q">${esc(x.q)}</div>${x.a ? `<div class="a">✅ ${esc(x.a)}</div>` : ""}
+      ${x.items.filter(y => y.t).map(y => `<div class="t">ملاحظة: <b>${esc(y.t)}</b></div>`).join("")}
+      ${gEdit && gEdit.i === i ? `<div class="edit"><textarea id="gQ">${esc(gEdit.r.q)}</textarea><input id="gA" value="${esc(gEdit.r.a)}" placeholder="الجواب">
+        ${x.g === "by" ? `<input id="gW1" value="${esc(gEdit.r.w1)}" placeholder="خيار غلط ١"><input id="gW2" value="${esc(gEdit.r.w2)}" placeholder="خيار غلط ٢">` : '<small>في سباق الحروف افصل بين الأجوبة المقبولة بـ |</small>'}
+        <div class="acts"><button class="ok" data-gs="${i}">💾 احفظ</button><button data-gc="1">إلغاء</button></div></div>` : ""}
+      <div class="acts">${x.g !== "lb" ? `<button data-ge="${i}">✏️ عدّل السؤال</button>` : ""}<button data-gd="${i}">✓ تمت المراجعة</button></div></div>`).join("");
+    const clear = async x => { const upd = {}; x.items.forEach(y => upd["grep/" + y.rid] = null); await update(ref(db), upd); x.items.forEach(y => delete GREPS[y.rid]); };
+    $("greps").querySelectorAll("[data-gd]").forEach(b => b.onclick = async () => { b.disabled = true; try { await clear(list[+b.dataset.gd]); gEdit = null; renderG(); toast("انشالت ✓"); } catch(e){ toast("ما قدرت، تأكد من القواعد"); b.disabled = false; } });
+    $("greps").querySelectorAll("[data-gc]").forEach(b => b.onclick = () => { gEdit = null; renderG(); });
+    $("greps").querySelectorAll("[data-ge]").forEach(b => b.onclick = async () => {
+      b.disabled = true; try { const r = await gRow(list[+b.dataset.ge]); if (!r){ toast("ما لقيت السؤال في البنك"); b.disabled = false; return; } gEdit = { i: +b.dataset.ge, r }; renderG(); } catch(e){ toast("ما قدرت أجيب السؤال"); b.disabled = false; }
+    });
+    $("greps").querySelectorAll("[data-gs]").forEach(b => b.onclick = async () => {
+      const x = list[+b.dataset.gs], r = gEdit.r, q = $("gQ").value.trim(), a = $("gA").value.trim();
+      if (!q || !a){ toast("اكتب السؤال والجواب"); return; }
+      b.disabled = true; const upd = {};
+      try {
+        if (x.g === "by"){ const w1 = $("gW1").value.trim(), w2 = $("gW2").value.trim(); if (!w1 || !w2){ toast("اكتب الخيارين"); b.disabled = false; return; } r.path.forEach(p => upd[p] = [q, a, w1, w2]); }
+        else r.path.forEach(p => { upd[p + "/q"] = q; upd[p + "/a"] = a; });
+        await update(ref(db), upd); await clear(x); gEdit = null; renderG(); toast("انحفظ التعديل ✓");
+      } catch(e){ console.error(e); toast("ما قدرت أحفظ"); b.disabled = false; }
+    });
+  }
+  async function loadG(){ GREPS = (await get(ref(db, "grep"))).val() || {}; renderG(); }
+
   // ---------- كلمات حيوان جماد نبات المقترحة ----------
   const HCAT = { ins:"🧑 إنسان", hay:"🐪 حيوان", nab:"🌴 نبات", jam:"🪑 جماد", bld:"🌍 بلاد" };
   let SUGS = {};
@@ -597,6 +654,7 @@
     loadOrds().catch(e => { console.error(e); $("ords").innerHTML = '<div class="empty">ما قدرت أجيب الطلبات، تأكد إنك حدّثت القواعد.</div>'; });
     loadReps().catch(e => { console.error(e); $("reps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
     loadRReps().catch(e => { console.error(e); $("rreps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
+    loadG().catch(e => { console.error(e); $("greps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
     loadAj().catch(e => { console.error(e); $("ajreps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
     loadSugs().catch(e => { console.error(e); $("sugs").innerHTML = '<div class="empty">ما قدرت أجيب الاقتراحات، تأكد إنك حدّثت القواعد.</div>'; });
   });

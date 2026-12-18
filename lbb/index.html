@@ -553,7 +553,9 @@ function renderEnd(){
   app.innerHTML = `<div class="stack final" style="text-align:center">
     <div class="cup">${st.win === my ? '🏆' : '🧠'}</div>
     <h2 style="color:${TC[st.win]}">الفوز لـ${TE[st.win]} ${TN[st.win]}!</h2><p class="muted">${why}</p>
-    <div class="board">${tiles}</div><p class="small muted">الباهتة = كلمات ما انكشفت</p></div>`;
+    <div class="board">${tiles}</div><p class="small muted">الباهتة = كلمات ما انكشفت</p>
+    <button class="btn ghost small" id="wrep">🚩 فيه كلمة غريبة أو غلط؟</button></div>`;
+  const wr = document.getElementById('wrep'); if (wr) wr.onclick = () => window.DW && DW.report({ g: 'lb', q: 'كلمات اللبيب: ' + W.join('، '), ref: st.gid, ph: 'اكتب الكلمة الغريبة ووش المشكلة' });
   setDock(host ? `<button class="btn" id="again">🔄 لعبة جديدة</button>` : '');
   const ag = document.getElementById('again'); if (ag) ag.onclick = backToLobby;
 }

@@ -204,6 +204,36 @@ export async function openSheet(info, opts = {}){
   paint();
 }
 
-window.DW = { openSheet, Night, Active, GAMES };
+/* ---------- البلاغات (سباق الحروف، اللبيب، البيرق) ---------- */
+const WHY = [['answer', 'الجواب غلط'], ['question', 'السؤال فيه خطأ أو مو واضح'], ['choice', 'الخيارات فيها مشكلة'], ['other', 'شي ثاني']];
+export async function report(r){
+  style(); await ready;
+  const ov = document.createElement('div'); ov.className = 'dwov';
+  const sh = document.createElement('div'); sh.className = 'dwsh'; ov.appendChild(sh);
+  const close = () => ov.remove(); ov.onclick = e => { if (e.target === ov) close(); };
+  document.body.appendChild(ov);
+  let why = null;
+  const reasons = WHY.filter(([k]) => k !== 'choice' || r.choices);
+  const paint = () => {
+    sh.innerHTML = `<h3>🚩 بلّغ عن خطأ</h3><p class="sub">${esc(r.q || '')}${r.a ? '<br>✅ ' + esc(r.a) : ''}</p>
+      <div class="dwsec"><b>وش المشكلة؟</b><div class="dwchips">${reasons.map(([k, l]) => `<button class="dwchip ${why === k ? 'sp' : ''}" data-w="${k}">${l}</button>`).join('')}</div>
+      <input id="dwT" maxlength="120" placeholder="${r.ph || 'وش الصح برأيك؟ (اختياري)'}" style="width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid #d6c3a0;background:#fff;color:#3b2414;margin-top:6px">
+      <button class="dwbtn" id="dwS" ${why ? '' : 'disabled'}>أرسل البلاغ</button></div><button class="dwbtn g" id="dwX">إلغاء</button>`;
+    sh.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const t = sh.querySelector('#dwT').value; why = b.dataset.w; paint(); sh.querySelector('#dwT').value = t; });
+    sh.querySelector('#dwX').onclick = close;
+    sh.querySelector('#dwS').onclick = async () => {
+      const t = sh.querySelector('#dwT').value.trim().slice(0, 120), btn = sh.querySelector('#dwS'); btn.disabled = true;
+      const rec = { g: r.g, q: String(r.q || '').slice(0, 300), why, at: serverTimestamp() };
+      if (r.a) rec.a = String(r.a).slice(0, 120);
+      if (r.ref != null) rec.ref = String(r.ref).slice(0, 60);
+      if (t) rec.t = t;
+      try{ await set(ref(db, `grep/${r.g}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`), rec); sh.innerHTML = '<p class="dwok" style="font-size:18px">🙏 وصل بلاغك، شكرًا!</p><button class="dwbtn g" id="dwX">إغلاق</button>'; sh.querySelector('#dwX').onclick = close; setTimeout(close, 1600); }
+      catch(e){ btn.disabled = false; alert('ما قدرت أرسل البلاغ، تأكد من النت'); }
+    };
+  };
+  paint();
+}
+
+window.DW = { openSheet, Night, Active, GAMES, report };
 window.addEventListener('diwan-end', e => onEnd(e.detail));
 if (window.__dwLast) onEnd(window.__dwLast);

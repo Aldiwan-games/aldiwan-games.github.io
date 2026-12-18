@@ -120,6 +120,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 /* السؤال */
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qrep{background:rgba(255,255,255,.15);border-radius:999px;padding:0 6px;margin-inline-start:4px;font-size:13px;line-height:1.6}
 .qtag{background:var(--brown);color:var(--cream);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
 .qpts{font-family:var(--display);font-size:30px;color:var(--or)}
 .qpts.x2{color:var(--bad)}
@@ -618,7 +619,7 @@ function renderQuestion(st){
   const hb = (k, dis) => `<button data-h="${k}" class="${k === 'd' && cur.x2 ? 'act' : ''}" ${dis ? 'disabled' : ''}><span class="e">${HELP[k][0]}</span>${HELP[k][1]}</button>`;
   app.innerHTML = `<div class="stack">${scoreHTML(st)}
     <div class="card stack">
-      <div class="qhead"><span class="qtag">${c.i} ${esc(c.n)}</span><span class="qpts ${cur.x2 ? 'x2' : ''}">${AR(pts)}${cur.x2 ? ' ×٢' : ''}</span></div>
+      <div class="qhead"><span class="qtag">${c.i} ${esc(c.n)} <button id="qrep" class="qrep" aria-label="بلّغ عن خطأ">🚩</button></span><span class="qpts ${cur.x2 ? 'x2' : ''}">${AR(pts)}${cur.x2 ? ' ×٢' : ''}</span></div>
       <p class="small muted" style="text-align:center">سؤال ${esc(tname(t))}</p>
       ${cur.dl && !cur.rv ? timerHTML(cur.dl, cur.tot || 60000) : ''}
       <div class="qtext">${esc(qt)}</div>
@@ -633,6 +634,7 @@ function renderQuestion(st){
     : `<button class="btn" id="rv">👁️ اكشف الجواب</button><button class="btn ghost small" id="back">↩️ رجوع للوحة</button>`);
   const g = id => document.getElementById(id);
   if (g('rv')) g('rv').onclick = () => update(ref(db, `by/${CODE}/st/cur`), { rv: true });
+  if (g('qrep')) g('qrep').onclick = () => window.DW && DW.report({ g: 'by', q: qt, a: ans, ref: `${cur.c}/l${cur.l + 1}/${cur.qi}`, choices: true });
   if (g('back')) g('back').onclick = () => update(ref(db, `by/${CODE}/st`), { cur: null });
   if (g('yes')) g('yes').onclick = () => judge(true);
   if (g('no')) g('no').onclick = () => judge(false);

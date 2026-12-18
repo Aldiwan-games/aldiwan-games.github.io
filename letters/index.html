@@ -643,7 +643,7 @@ function hostMain(){
       mid = `<div class="banner" style="font-size:19px">${st.ri || ''} ${esc(st.msg)}</div>${brd}
         ${CUR ? `<div class="card small" style="text-align:center"><span class="muted">الجواب:</span> <b style="color:var(--gold)">${esc(CUR.a.split('|').join(' / '))}</b></div>` : ''}`;
       const left = toArr(st.b).filter(v => v === -1).length;
-      dk = `<button class="btn" id="next">${left ? 'التالي ⏭️' : 'النتيجة النهائية 🏆'}</button><div class="tools">${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء اللعبة</button></div>`;
+      dk = `<button class="btn" id="next">${left ? 'التالي ⏭️' : 'النتيجة النهائية 🏆'}</button><div class="tools">${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء اللعبة</button>${CUR ? '<button id="lrep">🚩 فيه خطأ؟</button>' : ''}</div>`;
     } else if (st.ph === 'end'){
       { const idx = tm.map((_, i) => i).sort((a, b) => (sc[b] || 0) - (sc[a] || 0)); const tie = idx.length > 1 && (sc[idx[0]] || 0) === (sc[idx[1]] || 0);
         dwEnd({ game: 'letters', id: CODE + ':' + (st.gid || toArr(sc).join('-')), rank: tie ? [] : idx.map(i => tm[i].n) }); }
@@ -653,6 +653,7 @@ function hostMain(){
     app.innerHTML = `<div class="stack">${st.ph !== 'end' ? miniScore(tm, sc, st.t, st.ph) : ''}${st.ph !== 'end' ? icons() : ''}${mid}</div>`;
     setDock(dk);
     bind();
+    { const lr = document.getElementById('lrep'); if (lr && CUR) lr.onclick = () => window.DW && DW.report({ g: 'letters', q: CUR.q, a: CUR.a.split('|').join(' / '), ref: CUR.id }); }
     paintTimer();
   }
   function icons(){
