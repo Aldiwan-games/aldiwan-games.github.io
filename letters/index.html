@@ -406,6 +406,7 @@ function tileCls(v, sel){ if (sel && v === -1) return 'sel'; if (v === BURN) ret
 function miniScore(teams, sc, t, ph){
   return `<div class="score" style="--n:${teams.length}">${teams.map((x, i) => `<div class="tm ${i === t && ph !== 'end' && ph !== 'lobby' ? 'on' : ''}" style="--c:${TC[i]}"><div class="nm">${esc(x.n)}</div><div class="sc">${AR(sc[i] || 0)}</div></div>`).join('')}</div>`;
 }
+function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 function podiumHTML(teams, sc){
   const idx = teams.map((_, i) => i).sort((a, b) => (sc[b] || 0) - (sc[a] || 0)), top = sc[idx[0]] || 0, ws = idx.filter(i => (sc[i] || 0) === top);
   return `<div class="center final"><div class="cup">${ws.length > 1 ? '🤝' : '🏆'}</div>
@@ -644,6 +645,8 @@ function hostMain(){
       const left = toArr(st.b).filter(v => v === -1).length;
       dk = `<button class="btn" id="next">${left ? 'التالي ⏭️' : 'النتيجة النهائية 🏆'}</button><div class="tools">${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء اللعبة</button></div>`;
     } else if (st.ph === 'end'){
+      { const idx = tm.map((_, i) => i).sort((a, b) => (sc[b] || 0) - (sc[a] || 0)); const tie = idx.length > 1 && (sc[idx[0]] || 0) === (sc[idx[1]] || 0);
+        dwEnd({ game: 'letters', id: CODE + ':' + (st.gid || toArr(sc).join('-')), rank: tie ? [] : idx.map(i => tm[i].n) }); }
       mid = podiumHTML(tm, sc) + (FREE && !OWN ? `<div class="lockbox">عجبتكم؟ 😍 افتحوا كل أسئلة سباق الحروف · <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>` : '');
       dk = `<button class="btn" id="again">لعبة جديدة 🔁</button><a class="btn ghost small" style="text-align:center;text-decoration:none" href="../">رجوع لديوان</a>`;
     }
@@ -737,5 +740,6 @@ function hostMain(){
   document.getElementById('diwanBack').onclick = function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 })();
 </script>
+<script type="module" src="../diwan-dw.js?v=1"></script>
 </body>
 </html>

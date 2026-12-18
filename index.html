@@ -111,6 +111,13 @@
     border:1.5px solid var(--brown);background:transparent;color:var(--brown);
     padding:8px 14px;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;
   }
+  .shella{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+  .shella .sh{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:18px;text-decoration:none;color:var(--sand,#f4ecdc);box-shadow:0 6px 16px rgba(59,36,20,.18);position:relative;overflow:hidden}
+  .shella .sh.dw{background:linear-gradient(135deg,#5b3a22,#a3211f)}
+  .shella .sh.nt{background:linear-gradient(135deg,#1d1530,#3b2b66)}
+  .shella .sh .e{font-size:30px;line-height:1.1}
+  .shella .sh b{font-family:'Reem Kufi',sans-serif;font-size:21px}
+  .shella .sh span:last-child{font-size:12.5px;opacity:.85;line-height:1.4}
   .section-title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;margin:6px 0 14px}
   .section-title::before{content:"";width:10px;height:10px;background:var(--red);transform:rotate(45deg)}
   .games{display:grid;gap:16px}
@@ -339,6 +346,12 @@
         <p>اختر لعبة الجمعة</p>
       </div>
       <a id="accountBtn" class="logout" href="account.html" id="accLink" style="text-decoration:none">👤 حسابي</a>
+    </div>
+
+    <div class="section-title">الشلة</div>
+    <div class="shella">
+      <a class="sh dw" href="dw.html"><span class="e">🏕️</span><b>الديوانية</b><span id="dwAct">سجل شلتكم وبطل الشهر</span></a>
+      <a class="sh nt" href="night.html"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
     </div>
 
     <div class="section-title">الألعاب</div>
@@ -606,10 +619,14 @@
     });
   }
 
+  try{
+    const da = JSON.parse(localStorage.getItem('dw_active') || 'null'); if (da && da.n) document.getElementById('dwAct').textContent = '⭐ ' + da.n;
+    const nt = JSON.parse(localStorage.getItem('dn_night') || 'null'); if (nt && nt.games && nt.idx < nt.games.length) document.getElementById('ntAct').textContent = '🔴 ليلتكم شغالة · ' + String(nt.idx + 1).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) + ' من ' + String(nt.games.length).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  }catch(e){}
   onAuthStateChanged(auth, user => {
     if (user && !user.isAnonymous){
       let go = null; try{ go = sessionStorage.getItem("diwan_go"); sessionStorage.removeItem("diwan_go"); }catch(e){}
-      if (go && /^[a-z]+\/$/.test(go)) return location.replace(go);
+      if (go && /^([a-z]+\/|dw\.html(#i=[A-Za-z0-9]{6})?|night\.html)$/.test(go)) return location.replace(go);
       showApp(user);
     }
     else {

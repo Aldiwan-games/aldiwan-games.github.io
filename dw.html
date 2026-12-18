@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الديوانية · ديوان</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon-64.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<meta name="theme-color" content="#5b3a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--stone:#e9dcc3;--stone-dark:#d6c3a0;--sand:#f4ecdc;--paper:#fffaf0;--brown:#5b3a22;--brown-dark:#3b2414;--red:#a3211f;--black:#1b1411;--muted:#7a6248;--gold:#d9a441}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal',sans-serif;color:var(--brown-dark);min-height:100vh;display:flex;flex-direction:column;
+    background:radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%),var(--stone)}
+  .sadu{height:34px;width:100%;background-repeat:repeat-x;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%231b1411'/%3E%3Crect y='0' width='40' height='3' fill='%23a3211f'/%3E%3Crect y='31' width='40' height='3' fill='%23a3211f'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23a3211f'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23e9dcc3'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23e9dcc3'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%231b1411'/%3E%3Crect y='5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3C/svg%3E")}
+  main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:20px 16px 50px}
+  .back{display:inline-block;color:var(--brown);font-weight:800;text-decoration:none;margin-bottom:14px;cursor:pointer;background:none;border:0;font-family:inherit;font-size:16px}
+  .hidden{display:none!important}
+  .hero{text-align:center;margin-bottom:16px}
+  .hero .ic{font-size:50px}
+  .hero h1{font-family:'Reem Kufi',sans-serif;font-size:34px;color:var(--brown);line-height:1.2}
+  .hero p{color:var(--muted);font-size:15px;line-height:1.6}
+  .card{background:var(--sand);border:2px solid var(--brown);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(59,36,20,.12)}
+  .card h2{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;margin-bottom:10px;color:var(--brown)}
+  .card h2::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--red)}
+  input{width:100%;padding:12px 14px;border-radius:11px;border:1.5px solid var(--stone-dark);background:var(--paper);font-family:inherit;font-size:16px;color:var(--brown-dark)}
+  input:focus{outline:none;border-color:var(--red)}
+  .btn{display:block;width:100%;margin-top:10px;padding:13px;border:none;border-radius:12px;background:var(--brown);color:var(--sand);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+  .btn.red{background:var(--red)}
+  .btn.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown)}
+  .btn.small{font-size:14px;padding:9px}
+  .btn:disabled{opacity:.6}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hint{font-size:13px;color:var(--muted);line-height:1.6}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;background:#f6dcd8;color:#7c1614}
+  .grp{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--paper);border:1.5px solid var(--stone-dark);margin-bottom:10px;cursor:pointer;text-decoration:none;color:inherit}
+  .grp .gi{width:48px;height:48px;border-radius:12px;background:var(--brown);color:var(--sand);display:flex;align-items:center;justify-content:center;font-family:'Reem Kufi',sans-serif;font-size:24px;flex-shrink:0}
+  .grp .t{flex:1}
+  .grp .t b{display:block;font-size:17px}
+  .grp .t span{font-size:13px;color:var(--muted)}
+  .tag{font-size:12px;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--gold);color:var(--brown-dark);white-space:nowrap}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+  .tabs button{flex:1;white-space:nowrap;border:0;border-radius:999px;padding:9px 10px;font:800 14px 'Tajawal';background:var(--stone-dark);color:var(--brown-dark);cursor:pointer}
+  .tabs button.on{background:var(--brown);color:var(--sand)}
+  .seg{display:flex;gap:6px;margin-bottom:10px}
+  .seg button{flex:1;border:0;border-radius:10px;padding:8px;font:800 14px 'Tajawal';background:var(--paper);color:var(--brown);box-shadow:inset 0 0 0 1.5px var(--stone-dark);cursor:pointer}
+  .seg button.on{background:var(--red);color:#fff;box-shadow:none}
+  .lb .r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--paper);margin-bottom:6px;border:1.5px solid var(--stone-dark)}
+  .lb .r.me{border-color:var(--red)}
+  .lb .r.p1{background:linear-gradient(90deg,#f3d78e,var(--paper));border-color:var(--gold)}
+  .lb .n{font-family:'Reem Kufi',sans-serif;font-size:20px;min-width:28px;text-align:center;color:var(--brown)}
+  .lb .nm{flex:1;font-weight:800;font-size:16px}
+  .lb .nm small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+  .lb .w{font-family:'Reem Kufi',sans-serif;font-size:22px;color:var(--red)}
+  .lb .w small{font-family:'Tajawal';font-size:12px;color:var(--muted);display:block;text-align:center;margin-top:-4px}
+  .title{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--paper);border:1.5px solid var(--stone-dark);margin-bottom:8px}
+  .title .e{font-size:30px}
+  .title b{display:block;font-size:15px;color:var(--muted);font-weight:700}
+  .title span{font-family:'Reem Kufi',sans-serif;font-size:20px;color:var(--brown)}
+  .title em{font-style:normal;font-size:13px;color:var(--muted)}
+  .log .l{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px dashed var(--stone-dark)}
+  .log .l:last-child{border-bottom:0}
+  .log .e{font-size:24px}
+  .log .t{flex:1;font-size:14px;line-height:1.6}
+  .log .t b{font-size:15px}
+  .log .t span{color:var(--muted);font-size:12.5px}
+  .log button{border:0;background:none;font-size:16px;cursor:pointer;opacity:.6}
+  .mem{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--stone-dark)}
+  .mem:last-child{border-bottom:0}
+  .mem .av{width:36px;height:36px;border-radius:10px;background:var(--brown);color:var(--sand);display:flex;align-items:center;justify-content:center;font-weight:800}
+  .mem .t{flex:1;font-weight:800}
+  .mem .t span{font-weight:500;color:var(--muted);font-size:12.5px;margin-inline-start:6px}
+  .mem button{border:0;background:none;color:var(--red);font:700 13px 'Tajawal';cursor:pointer}
+  .inv{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center}
+  .inv .q{width:120px;height:120px;background:#fff;border-radius:10px;overflow:hidden;padding:4px}
+  .code{font-family:'Reem Kufi',sans-serif;font-size:30px;letter-spacing:4px;color:var(--red);direction:ltr}
+  .active{border-radius:14px;padding:12px;background:var(--brown);color:var(--sand);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .active b{flex:1}
+  .active button{border:0;border-radius:999px;padding:7px 12px;font:800 13px 'Tajawal';background:var(--gold);color:var(--brown-dark);cursor:pointer}
+  .empty{text-align:center;color:var(--muted);padding:18px 6px;line-height:1.7}
+  .loading{text-align:center;padding:60px 0;color:var(--muted);font-weight:700}
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--brown);color:var(--sand);padding:10px 18px;border-radius:12px;font-weight:800;z-index:40;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="sadu"></div>
+<main><div id="app"><div class="loading">⏳ جاري التحميل…</div></div></main>
+<div class="sadu"></div>
+
+<script>
+/* مولّد الباركود (بدون مكتبات خارجية) */
+window.QR=(function(){
+ const EXP=new Array(512),LOG=new Array(256);
+ (function(){let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D}for(let i=255;i<512;i++)EXP[i]=EXP[i-255]})();
+ const gm=(a,b)=>(a&&b)?EXP[LOG[a]+LOG[b]]:0;
+ function rsGen(n){let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=gm(g[j],EXP[i])}g=ng}return g}
+ function rsEnc(d,n){const g=rsGen(n),r=new Array(n).fill(0);for(const b of d){const f=b^r[0];r.shift();r.push(0);if(f)for(let i=0;i<n;i++)r[i]^=gm(g[i+1],f)}return r}
+ const T={
+  L:{1:[7,[[1,19]]],2:[10,[[1,34]]],3:[15,[[1,55]]],4:[20,[[1,80]]],5:[26,[[1,108]]],6:[18,[[2,68]]],7:[20,[[2,78]]],8:[24,[[2,97]]],9:[30,[[2,116]]],10:[18,[[2,68],[2,69]]]},
+  M:{1:[10,[[1,16]]],2:[16,[[1,28]]],3:[26,[[1,44]]],4:[18,[[2,32]]],5:[24,[[2,43]]],6:[16,[[4,27]]],7:[18,[[4,31]]],8:[22,[[2,38],[2,39]]],9:[22,[[3,36],[2,37]]],10:[26,[[4,43],[1,44]]]}
+ };
+ const AP={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+ const dig=x=>{let d=0;while(x){d++;x>>>=1}return d};
+ function bchType(data){let d=data<<10;while(dig(d)-dig(0x537)>=0)d^=0x537<<(dig(d)-dig(0x537));return((data<<10)|d)^0x5412}
+ function bchVer(v){let d=v<<12;while(dig(d)-dig(0x1F25)>=0)d^=0x1F25<<(dig(d)-dig(0x1F25));return(v<<12)|d}
+ const MASK=[(r,c)=>(r+c)%2==0,(r,c)=>r%2==0,(r,c)=>c%3==0,(r,c)=>(r+c)%3==0,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2==0,(r,c)=>(r*c)%2+(r*c)%3==0,(r,c)=>((r*c)%2+(r*c)%3)%2==0,(r,c)=>((r+c)%2+(r*c)%3)%2==0];
+ function utf8(s){return Array.from(unescape(encodeURIComponent(s))).map(c=>c.charCodeAt(0))}
+ function codewords(bytes,v,ecl){
+  const [ecn,groups]=T[ecl][v];let total=0;groups.forEach(g=>total+=g[0]*g[1]);
+  const bits=[];const put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+  const cap=total*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8){let x=0;for(let j=0;j<8;j++)x=(x<<1)|bits[i+j];data.push(x)}
+  for(let p=0;data.length<total;p++)data.push(p%2?0x11:0xEC);
+  const blocks=[],ecs=[];let off=0;
+  groups.forEach(g=>{for(let i=0;i<g[0];i++){const b=data.slice(off,off+g[1]);off+=g[1];blocks.push(b);ecs.push(rsEnc(b,ecn))}});
+  const out=[];const mx=Math.max(...blocks.map(b=>b.length));
+  for(let i=0;i<mx;i++)blocks.forEach(b=>{if(i<b.length)out.push(b[i])});
+  for(let i=0;i<ecn;i++)ecs.forEach(e=>out.push(e[i]));
+  return out;
+ }
+ function build(v,ecl,cw,mask){
+  const n=17+4*v,m=[];for(let i=0;i<n;i++)m.push(new Array(n).fill(null));
+  const fin=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const rr=r0+r,cc=c0+c;if(rr<0||cc<0||rr>=n||cc>=n)continue;m[rr][cc]=(r>=0&&r<=6&&(c==0||c==6)||c>=0&&c<=6&&(r==0||r==6)||r>=2&&r<=4&&c>=2&&c<=4)}};
+  fin(0,0);fin(n-7,0);fin(0,n-7);
+  const pos=AP[v];
+  pos.forEach(r=>pos.forEach(c=>{if(m[r][c]!==null)return;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)m[r+i][c+j]=(Math.max(Math.abs(i),Math.abs(j))!=1)}));
+  for(let i=8;i<n-8;i++){if(m[i][6]===null)m[i][6]=i%2==0;if(m[6][i]===null)m[6][i]=i%2==0}
+  const fmt=bchType(((ecl==='L'?1:0)<<3)|mask);
+  for(let i=0;i<15;i++){const b=((fmt>>i)&1)==1;
+   if(i<6)m[i][8]=b;else if(i<8)m[i+1][8]=b;else m[n-15+i][8]=b;
+   if(i<8)m[8][n-i-1]=b;else if(i<9)m[8][15-i-1+1]=b;else m[8][15-i-1]=b}
+  m[n-8][8]=true;
+  if(v>=7){const vb=bchVer(v);for(let i=0;i<18;i++){const b=((vb>>i)&1)==1;m[Math.floor(i/3)][i%3+n-8-3]=b;m[i%3+n-8-3][Math.floor(i/3)]=b}}
+  let inc=-1,row=n-1,bi=7,by=0;
+  for(let col=n-1;col>0;col-=2){if(col==6)col--;
+   while(true){for(let c=0;c<2;c++){if(m[row][col-c]===null){let d=false;if(by<cw.length)d=((cw[by]>>>bi)&1)==1;if(MASK[mask](row,col-c))d=!d;m[row][col-c]=d;bi--;if(bi==-1){by++;bi=7}}}
+    row+=inc;if(row<0||n<=row){row-=inc;inc=-inc;break}}}
+  return m;
+ }
+ function penalty(m){
+  const n=m.length;let p=0;
+  for(let r=0;r<n;r++){let run=1;for(let c=1;c<n;c++){if(m[r][c]===m[r][c-1])run++;else{if(run>=5)p+=3+run-5;run=1}}if(run>=5)p+=3+run-5}
+  for(let c=0;c<n;c++){let run=1;for(let r=1;r<n;r++){if(m[r][c]===m[r-1][c])run++;else{if(run>=5)p+=3+run-5;run=1}}if(run>=5)p+=3+run-5}
+  for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++){const x=m[r][c];if(x===m[r][c+1]&&x===m[r+1][c]&&x===m[r+1][c+1])p+=3}
+  const pa=[1,0,1,1,1,0,1,0,0,0,0],pb=[0,0,0,0,1,0,1,1,1,0,1];
+  for(let r=0;r<n;r++)for(let c=0;c<=n-11;c++){let a=true,b=true;for(let k=0;k<11;k++){const x=m[r][c+k]?1:0;if(x!==pa[k])a=false;if(x!==pb[k])b=false}if(a)p+=40;if(b)p+=40}
+  for(let c=0;c<n;c++)for(let r=0;r<=n-11;r++){let a=true,b=true;for(let k=0;k<11;k++){const x=m[r+k][c]?1:0;if(x!==pa[k])a=false;if(x!==pb[k])b=false}if(a)p+=40;if(b)p+=40}
+  let d=0;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])d++;
+  p+=Math.floor(Math.abs(d*100/(n*n)-50)/5)*10;
+  return p;
+ }
+ function make(text,ecl){
+  ecl=ecl||'M';const bytes=utf8(text);let v=0;
+  for(let k=1;k<=6;k++){let t=0;T[ecl][k][1].forEach(g=>t+=g[0]*g[1]);if(4+(k<10?8:16)+8*bytes.length<=8*t){v=k;break}}
+  if(!v)return null;
+  const cw=codewords(bytes,v,ecl);let best=null,bp=1e9;
+  for(let mk=0;mk<8;mk++){const m=build(v,ecl,cw,mk),pp=penalty(m);if(pp<bp){bp=pp;best=m}}
+  return best;
+ }
+ function svg(text,px,ecl){
+  const m=make(text,ecl);if(!m)return '';
+  const n=m.length,q=4,s=n+2*q;let p='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])p+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="100%" height="100%" shape-rendering="crispEdges" style="background:#fff;border-radius:12px"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';
+ }
+ return {make:make,svg:svg};
+})();
+</script>
+<script type="module">
+import { GAMES, Active } from "./diwan-dw.js?v=1";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, update, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const fb = getApps().length ? getApp() : initializeApp({});
+const db = getDatabase(fb), auth = getAuth(fb);
+let USER = null;
+
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+function toast(m){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
+const myName = () => ((USER.displayName || '').trim() || (USER.email || '').split('@')[0] || 'عضو').slice(0, 20);
+const rid = n => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < n; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const mkey = t => { const d = new Date((t || 0) + 3 * 3600e3); return d.getUTCFullYear() * 100 + d.getUTCMonth(); };
+const mname = k => MONTHS[k % 100] + ' ' + AR(Math.floor(k / 100));
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); if (m < 60) return m <= 1 ? 'قبل شوي' : 'قبل ' + AR(m) + ' دقيقة'; const h = Math.round(m / 60); if (h < 24) return 'قبل ' + AR(h) + ' ساعة'; const d = Math.round(h / 24); return d === 1 ? 'أمس' : 'قبل ' + AR(d) + ' يوم'; };
+
+/* ---------- التوجيه ---------- */
+function route(){
+  const h = location.hash;
+  const mi = h.match(/^#i=([A-Z0-9]{6})$/i), mg = h.match(/^#g=([A-Za-z0-9]+)$/);
+  if (mi) return joinView(mi[1].toUpperCase());
+  if (mg) return groupView(mg[1]);
+  return listView();
+}
+window.addEventListener('hashchange', route);
+onAuthStateChanged(auth, u => {
+  USER = u;
+  if (!u || u.isAnonymous){
+    try{ sessionStorage.setItem('diwan_go', 'dw.html' + (location.hash.match(/^#i=[A-Z0-9]{6}$/i) ? location.hash : '')); }catch(e){}
+    return location.replace('./');
+  }
+  route();
+});
+
+/* ---------- قائمة ديوانياتي ---------- */
+async function listView(err){
+  let mine = {};
+  try{ mine = (await get(ref(db, `udw/${USER.uid}`))).val() || {}; }catch(e){}
+  const a = Active.get();
+  const ids = Object.keys(mine);
+  app.innerHTML = `<a class="back" href="./">→ ارجع لديوان</a>
+    <div class="hero"><div class="ic">🏕️</div><h1>الديوانية</h1><p>سجل شلتكم: مين بطل الشهر، ومين ملك كل لعبة، وكل لعبة لعبتوها تنحسب.</p></div>
+    <div class="card"><h2>ديوانياتي</h2>
+      ${ids.length ? ids.map(g => `<a class="grp" href="#g=${g}"><div class="gi">${esc((mine[g].n || '؟')[0])}</div><div class="t"><b>${esc(mine[g].n || 'ديوانية')}</b><span>${mine[g].o ? '👑 أنت المؤسس' : 'عضو'}</span></div>${a && a.g === g ? '<span class="tag">⭐ المفعّلة</span>' : ''}</a>`).join('')
+        : '<div class="empty">ما عندك ديوانية للحين.<br>سوّ وحدة لشلتك، أو اطلب رابط الدعوة من ربعك.</div>'}
+    </div>
+    <div class="card"><h2>ديوانية جديدة</h2>
+      <input id="gn" maxlength="24" placeholder="اسم الديوانية، مثال: شلة الاستراحة">
+      <button class="btn red" id="mk">🏕️ أنشئ الديوانية</button>
+      ${err ? `<div class="msg">${esc(err)}</div>` : ''}
+      <p class="hint" style="margin-top:8px">الديوانية مجانية. وكل واحد في الشلة لازم يكون مسجّل في ديوان عشان ينحسب له باسمه.</p>
+    </div>`;
+  document.getElementById('mk').onclick = createGroup;
+}
+async function createGroup(){
+  const n = document.getElementById('gn').value.trim().slice(0, 24);
+  if (!n) return document.getElementById('gn').focus();
+  const btn = document.getElementById('mk'); btn.disabled = true;
+  try{
+    const g = rid(10).toLowerCase() + Date.now().toString(36);
+    let code = rid(6);
+    for (let k = 0; k < 5; k++){ if (!(await get(ref(db, 'dwcode/' + code))).exists()) break; code = rid(6); }
+    await set(ref(db, `dw/${g}`), { owner: USER.uid, n, code, ts: serverTimestamp(), members: { [USER.uid]: { n: myName(), at: serverTimestamp() } } });
+    await set(ref(db, `dwcode/${code}`), { g, n });
+    await set(ref(db, `udw/${USER.uid}/${g}`), { n, o: true });
+    if (!Active.get()) Active.set(g, n);
+    vib([30, 40, 60]); location.hash = 'g=' + g;
+  }catch(e){ console.error(e); btn.disabled = false; listView('ما قدرت أنشئ الديوانية، تأكد من النت.'); }
+}
+
+/* ---------- الانضمام ---------- */
+async function joinView(code){
+  app.innerHTML = '<div class="loading">⏳ جاري التحميل…</div>';
+  let c = null; try{ c = (await get(ref(db, 'dwcode/' + code))).val(); }catch(e){}
+  if (!c){ app.innerHTML = `<a class="back" href="dw.html">→ الديوانية</a><div class="card"><div class="empty">🔍 رابط الدعوة غلط أو انتهى.<br>اطلب رابط جديد من مؤسس الديوانية.</div></div>`; return; }
+  let mine = {}; try{ mine = (await get(ref(db, `udw/${USER.uid}`))).val() || {}; }catch(e){}
+  if (mine[c.g]){ location.replace('dw.html#g=' + c.g); return; }
+  app.innerHTML = `<div class="hero"><div class="ic">🏕️</div><h1>${esc(c.n)}</h1><p>انعزمت على ديوانية «${esc(c.n)}»</p></div>
+    <div class="card"><h2>تنضم؟</h2><p class="hint">بتدخل باسم <b>${esc(myName())}</b>، وكل لعبة تلعبها مع الشلة تنحسب لك.</p>
+    <button class="btn red" id="jn">✋ انضم للديوانية</button><a class="btn ghost" href="dw.html">لا، بعدين</a></div>`;
+  document.getElementById('jn').onclick = async () => {
+    const b = document.getElementById('jn'); b.disabled = true;
+    try{
+      await set(ref(db, `dw/${c.g}/members/${USER.uid}`), { n: myName(), c: code, at: serverTimestamp() });
+      await set(ref(db, `udw/${USER.uid}/${c.g}`), { n: c.n });
+      if (!Active.get()) Active.set(c.g, c.n);
+      vib([30, 40, 60]); toast('🎉 أهلًا فيك في ' + c.n);
+      location.replace('dw.html#g=' + c.g);
+    }catch(e){ console.error(e); b.disabled = false; toast('ما قدرت أضيفك، جرّب مرة ثانية'); }
+  };
+}
+
+/* ---------- صفحة الديوانية ---------- */
+let TAB = 'rank', PER = 'm';
+async function groupView(g){
+  app.innerHTML = '<div class="loading">⏳ جاري التحميل…</div>';
+  let G = null;
+  try{ G = (await get(ref(db, `dw/${g}`))).val(); }catch(e){}
+  if (!G || !G.members || !G.members[USER.uid]){
+    try{ await remove(ref(db, `udw/${USER.uid}/${g}`)); }catch(e){}
+    if (Active.get() && Active.get().g === g) Active.clear();
+    app.innerHTML = `<a class="back" href="dw.html">→ ديوانياتي</a><div class="card"><div class="empty">ما لقيت الديوانية، يمكن انحذفت أو انطلعت منها.</div></div>`; return;
+  }
+  const me = G.members[USER.uid];
+  if (me.n !== myName()) update(ref(db, `dw/${g}/members/${USER.uid}`), { n: myName() }).catch(() => {});
+  set(ref(db, `udw/${USER.uid}/${g}`), { n: G.n, ...(G.owner === USER.uid ? { o: true } : {}) }).catch(() => {});
+  const isOwner = G.owner === USER.uid, a = Active.get(), act = a && a.g === g;
+  if (act && a.n !== G.n) Active.set(g, G.n);
+  const M = G.members || {}, logs = Object.entries(G.log || {}).map(([id, v]) => ({ id, ...v })).filter(l => l.at).sort((x, y) => y.at - x.at);
+  const nm = u => (M[u] && M[u].n) || 'عضو سابق';
+
+  const stats = list => {
+    const s = {};
+    Object.keys(M).forEach(u => s[u] = { u, w: 0, p: 0, gw: {} });
+    list.forEach(l => {
+      const P = new Set([...Object.keys(l.p || {}), ...Object.keys(l.w || {})]);
+      P.forEach(u => { if (!s[u]) s[u] = { u, w: 0, p: 0, gw: {} }; s[u].p++; });
+      Object.keys(l.w || {}).forEach(u => { s[u].w++; s[u].gw[l.g] = (s[u].gw[l.g] || 0) + 1; });
+    });
+    return Object.values(s).filter(x => M[x.u] || x.p).sort((x, y) => y.w - x.w || (y.w / (y.p || 1)) - (x.w / (x.p || 1)) || y.p - x.p);
+  };
+  const curM = mkey(Date.now());
+
+  let body = '';
+  if (TAB === 'rank'){
+    const list = stats(PER === 'm' ? logs.filter(l => mkey(l.at) === curM) : logs);
+    body = `<div class="seg"><button data-per="m" class="${PER === 'm' ? 'on' : ''}">🗓️ ${mname(curM)}</button><button data-per="a" class="${PER === 'a' ? 'on' : ''}">♾️ كل الوقت</button></div>
+      <div class="lb">${list.length && list.some(x => x.p) ? list.map((x, i) => `<div class="r ${i === 0 && x.w ? 'p1' : ''} ${x.u === USER.uid ? 'me' : ''}"><span class="n">${i === 0 && x.w ? '👑' : AR(i + 1)}</span><span class="nm">${esc(nm(x.u))}<small>لعب ${AR(x.p)} · نسبة الفوز ${AR(x.p ? Math.round(x.w / x.p * 100) : 0)}٪</small></span><span class="w">${AR(x.w)}<small>فوز</small></span></div>`).join('')
+        : `<div class="empty">ما فيه ألعاب ${PER === 'm' ? 'هالشهر' : ''} للحين.<br>فعّل الديوانية والعبوا، وبعد كل لعبة سجّلوا مين فاز 🏆</div>`}</div>`;
+  } else if (TAB === 'titles'){
+    const all = stats(logs), month = stats(logs.filter(l => mkey(l.at) === curM));
+    const T = [];
+    if (month[0] && month[0].w) T.push(['🏆', 'بطل ' + mname(curM), nm(month[0].u), AR(month[0].w) + ' فوز']);
+    Object.keys(GAMES).forEach(gid => {
+      const best = all.filter(x => x.gw[gid]).sort((x, y) => y.gw[gid] - x.gw[gid])[0];
+      if (best) T.push([GAMES[gid].i, (gid === 'night' ? 'بطل ' : 'ملك ') + GAMES[gid].n, nm(best.u), AR(best.gw[gid]) + ' فوز']);
+    });
+    const most = all.filter(x => x.p).sort((x, y) => y.p - x.p)[0];
+    if (most) T.push(['🔥', 'ما يفوّت جلسة', nm(most.u), 'لعب ' + AR(most.p)]);
+    const sniper = all.filter(x => x.p >= 5).sort((x, y) => y.w / y.p - x.w / x.p)[0];
+    if (sniper) T.push(['🎯', 'القنّاص (أعلى نسبة فوز)', nm(sniper.u), AR(Math.round(sniper.w / sniper.p * 100)) + '٪']);
+    const months = [...new Set(logs.map(l => mkey(l.at)))].filter(k => k !== curM).sort((x, y) => y - x).slice(0, 12);
+    const champs = months.map(k => { const s = stats(logs.filter(l => mkey(l.at) === k)); return s[0] && s[0].w ? [k, s[0]] : null; }).filter(Boolean);
+    body = (T.length ? T.map(t => `<div class="title"><span class="e">${t[0]}</span><div style="flex:1"><b>${esc(t[1])}</b><span>${esc(t[2])}</span></div><em>${t[3]}</em></div>`).join('') : '<div class="empty">الألقاب تطلع بعد أول لعبة تسجّلونها 👑</div>')
+      + (champs.length ? `<h2 style="font-size:16px;margin:14px 0 8px;color:var(--brown)">🗓️ أبطال الشهور</h2>` + champs.map(([k, x]) => `<div class="title"><span class="e">🏆</span><div style="flex:1"><b>${mname(k)}</b><span>${esc(nm(x.u))}</span></div><em>${AR(x.w)} فوز</em></div>`).join('') : '');
+  } else if (TAB === 'log'){
+    body = logs.length ? `<div class="log">${logs.slice(0, 40).map(l => { const G2 = GAMES[l.g] || { i: '🎲', n: 'لعبة' }; const W = Object.keys(l.w || {}).map(nm); const P = Object.keys(l.p || {}).length;
+      return `<div class="l"><span class="e">${G2.i}</span><div class="t"><b>${esc(G2.n)}</b> · 🏆 ${esc(W.join('، ') || '—')}<br><span>${ago(l.at)}${P ? ' · لعب ' + AR(P) : ''}${l.by ? ' · سجّلها ' + esc(nm(l.by)) : ''}</span></div>${isOwner || l.by === USER.uid ? `<button data-del="${l.id}" aria-label="حذف">🗑️</button>` : ''}</div>`; }).join('')}</div>`
+      : '<div class="empty">ما فيه ألعاب مسجّلة للحين.</div>';
+  } else {
+    const link = location.origin + location.pathname + '#i=' + G.code;
+    body = `<div class="inv"><div><p class="hint">رابط الدعوة للشلة</p><div class="code">${esc(G.code)}</div><button class="btn small" id="share">📤 أرسل رابط الدعوة</button></div><div class="q">${window.QR ? QR.svg(link) : ''}</div></div>
+      <p class="hint" style="margin:10px 0">اللي يفتح الرابط لازم يسجّل دخول في ديوان، وبعدها ينضم بضغطة.</p>
+      <div>${Object.entries(M).sort((x, y) => (x[1].at || 0) - (y[1].at || 0)).map(([u, m]) => `<div class="mem"><div class="av">${esc((m.n || '؟')[0])}</div><div class="t">${esc(m.n)}${u === G.owner ? '<span>👑 المؤسس</span>' : ''}${u === USER.uid ? '<span>(أنت)</span>' : ''}</div>${isOwner && u !== USER.uid ? `<button data-kick="${u}">إخراج</button>` : ''}</div>`).join('')}</div>
+      ${isOwner ? `<div style="margin-top:12px"><input id="rn" maxlength="24" value="${esc(G.n)}"><div class="row2"><button class="btn small" id="rnb">✏️ غيّر الاسم</button><button class="btn small ghost" id="ncode">🔁 رابط دعوة جديد</button></div><button class="btn small ghost" id="delg" style="color:var(--red);border-color:var(--red)">🗑️ احذف الديوانية</button></div>`
+        : `<button class="btn small ghost" id="leave" style="margin-top:12px">🚪 اطلع من الديوانية</button>`}`;
+  }
+
+  app.innerHTML = `<a class="back" href="dw.html">→ ديوانياتي</a>
+    <div class="hero"><div class="ic">🏕️</div><h1>${esc(G.n)}</h1><p>${Object.keys(M).length === 1 ? 'عضو واحد' : AR(Object.keys(M).length) + ' أعضاء'} · ${logs.length ? AR(logs.length) + ' لعبة مسجّلة' : 'ما فيه ألعاب مسجّلة'}</p></div>
+    ${act ? `<div class="active"><span>⭐</span><b>هذي الديوانية المفعّلة: بعد كل لعبة تنظّمها يطلع لك زر تسجّل فيه مين فاز.</b></div>`
+      : `<div class="active" style="background:var(--paper);color:var(--brown-dark);border:1.5px dashed var(--brown)"><b>فعّلها عشان تسجّل فيها نتايج الألعاب اللي تنظّمها من جوالك.</b><button id="act">⭐ فعّلها</button></div>`}
+    <div class="tabs">${[['rank', '🏆 الترتيب'], ['titles', '👑 الألقاب'], ['log', '📜 السجل'], ['mem', '👥 الأعضاء']].map(([k, l]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="card">${body}</div>
+    <a class="btn red" href="night.html">🌙 ابدأ ليلة ديوان مع الشلة</a>`;
+
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; groupView(g); });
+  app.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { PER = b.dataset.per; groupView(g); });
+  const ac = document.getElementById('act'); if (ac) ac.onclick = () => { Active.set(g, G.n); vib(30); toast('⭐ تفعّلت ديوانية ' + G.n); groupView(g); };
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('تحذف هذي اللعبة من السجل؟')) return; try{ await remove(ref(db, `dw/${g}/log/${b.dataset.del}`)); groupView(g); }catch(e){ toast('ما قدرت أحذف'); } });
+  app.querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => { if (!confirm('تطلّع ' + nm(b.dataset.kick) + ' من الديوانية؟')) return; try{ await remove(ref(db, `dw/${g}/members/${b.dataset.kick}`)); groupView(g); }catch(e){ toast('ما قدرت'); } });
+  const sh = document.getElementById('share'); if (sh) sh.onclick = async () => { const link = location.origin + location.pathname + '#i=' + G.code; try{ if (navigator.share) await navigator.share({ title: 'ديوانية ' + G.n, text: 'انضم لديوانية «' + G.n + '» في ديوان 🏕️', url: link }); else { await navigator.clipboard.writeText(link); toast('انسخ الرابط ✅'); } }catch(e){} };
+  const rn = document.getElementById('rnb'); if (rn) rn.onclick = async () => { const v = document.getElementById('rn').value.trim().slice(0, 24); if (!v) return; try{ await update(ref(db), { [`dw/${g}/n`]: v }); await set(ref(db, `dwcode/${G.code}`), { g, n: v }); if (act) Active.set(g, v); toast('✅ تغيّر الاسم'); groupView(g); }catch(e){ toast('ما قدرت أغيّر الاسم'); } };
+  const nc = document.getElementById('ncode'); if (nc) nc.onclick = async () => { if (!confirm('الرابط القديم بيوقف. تكمل؟')) return; try{ const code = rid(6); await remove(ref(db, `dwcode/${G.code}`)); await update(ref(db, `dw/${g}`), { code }); await set(ref(db, `dwcode/${code}`), { g, n: G.n }); toast('✅ رابط جديد'); groupView(g); }catch(e){ toast('ما قدرت'); } };
+  const dg = document.getElementById('delg'); if (dg) dg.onclick = async () => { if (!confirm('تحذف الديوانية وكل سجلها؟ ما ينفع ترجعها.')) return; try{ await remove(ref(db, `dwcode/${G.code}`)); await remove(ref(db, `dw/${g}`)); await remove(ref(db, `udw/${USER.uid}/${g}`)); if (act) Active.clear(); location.hash = ''; }catch(e){ toast('ما قدرت أحذف'); } };
+  const lv = document.getElementById('leave'); if (lv) lv.onclick = async () => { if (!confirm('تطلع من الديوانية؟')) return; try{ await remove(ref(db, `dw/${g}/members/${USER.uid}`)); await remove(ref(db, `udw/${USER.uid}/${g}`)); if (act) Active.clear(); location.hash = ''; }catch(e){ toast('ما قدرت'); } };
+}
+</script>
+<script src="diwan-help.js?v=3"></script>
+</body>
+</html>

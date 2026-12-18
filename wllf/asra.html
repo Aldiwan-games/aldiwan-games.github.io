@@ -759,8 +759,10 @@ function fastCounts(){
   for (let i = 0; i < total; i++){ const f = fastestOf(i); if (f) out[f] = (out[f] || 0) + 1; }
   return out;
 }
+function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 function renderFinal(){
   const r = S.room, list = ranking(), n = list.length, total = r.total || 0, fc = fastCounts();
+  if (isHost()) dwEnd({ game: 'wllf', id: S.code + ':' + (r.qStart || r.total || '') + ':' + list.map(p => p.score).join('-'), rank: list.map(p => p.name) });
   const meIdx = list.findIndex(p => p.id === S.pid);
   const pod = [[1,'🥈','p2'],[0,'🥇','p1'],[2,'🥉','p3']].filter(([i]) => list[i]);
   app.innerHTML = `${top()}<div class="stack">
@@ -878,5 +880,6 @@ else authReady.then(() => { if (!realUser()) return goLogin(); renderHome(); loa
   };
 })();
 </script>
+<script type="module" src="../diwan-dw.js?v=1"></script>
 </body>
 </html>

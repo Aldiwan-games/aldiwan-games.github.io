@@ -689,9 +689,11 @@ function renderRes(){
     document.getElementById('fin').onclick = () => update(roomRef(), { status:'final' });
   }
 }
+function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 function renderFinal(){
   if (S.view === 'final') return; S.view = 'final';
   const list = ranking(), host = isHost();
+  if (host) dwEnd({ game: 'hjn', id: S.code + ':' + (S.room && S.room.round) + ':' + list.map(p => p.score).join('-') + ':' + Math.floor(Date.now() / 6e5), rank: list.map(p => p.name) });
   SFX.win();
   const pod = (i, cls, m) => list[i] ? `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${list[i].score}</div></div>` : '';
   app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
@@ -728,5 +730,6 @@ else authReady.then(() => { if (!realUser()) return goLogin(); renderHome(); loa
   b.onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ اللعبة الحالية بتنقفل.')) e.preventDefault(); };
 })();
 </script>
+<script type="module" src="../diwan-dw.js?v=1"></script>
 </body>
 </html>

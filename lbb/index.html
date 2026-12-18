@@ -543,8 +543,10 @@ function renderPlay(){
 
 /* ---------- النهاية ---------- */
 let celebrated = '';
+function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 function renderEnd(){
   const st = ST(), W = wordsOf(), key = st.key || '', r = rv(), my = myTeam(), host = isHost();
+  if (host && st.win != null) dwEnd({ game: 'lb', id: CODE + ':' + st.gid, rank: [...teamMembers(st.win), ...teamMembers(1 - st.win)].map(([, p]) => p.n) });
   if (celebrated !== st.gid){ celebrated = st.gid; if (st.win === my) { SFX.win(); burst('🎉'); } else if (st.why === 'k') SFX.boom(); }
   const why = st.why === 'k' ? `☠️ ${TN[1 - st.win]} كشفوا الكلمة القاتلة!` : '🧩 كشفوا كلماتهم كلها';
   const tiles = W.map((w, i) => `<div class="tile r${key[i] || 'n'}" style="${r[i] === '.' ? 'opacity:.55' : ''}">${key[i] === 'k' ? '<span class="ic">☠️</span>' : ''}<span class="w">${esc(w)}</span></div>`).join('');
@@ -671,5 +673,6 @@ async function backToLobby(){
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };
 if (/^#j=/i.test(location.hash)) document.getElementById('diwanBack').style.display='none';
 </script>
+<script type="module" src="../diwan-dw.js?v=1"></script>
 </body>
 </html>

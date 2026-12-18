@@ -273,7 +273,7 @@ function newGame(teams, tsec, count){
     LS.set('rtb_seen', [...seen].filter(id => !pool.some(p => p.id === id)));
     fresh = fresh.concat(rest);
   }
-  G = { teams: teams.map(n => ({ n, s:0 })), qs: fresh.slice(0, n), qi:0, done:false, tsec };
+  G = { id: Date.now().toString(36), teams: teams.map(n => ({ n, s:0 })), qs: fresh.slice(0, n), qi:0, done:false, tsec };
   startQ();
 }
 function startQ(){
@@ -480,9 +480,12 @@ async function sendReport(x){
   if (x.s != null) rec.s = x.s;
   try { await set(ref(db, `rtbrep/${q.id}-${USER.uid.slice(0, 8)}-${Date.now().toString(36)}`), rec); } catch(e){ console.error(e); }
 }
+function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 function finish(){
   G.done = true; save(); SFX.win();
   const T = G.teams, w = T[0].s === T[1].s ? -1 : T[0].s > T[1].s ? 0 : 1;
+  if (!G.id) G.id = Date.now().toString(36);
+  dwEnd({ game: 'rtb', id: 'rtb:' + G.id, rank: w < 0 ? [] : [T[w].n, T[1 - w].n] });
   app.innerHTML = `<div class="center final">
     <div class="cup">${w < 0 ? '🤝' : '🏆'}</div>
     <h2>${w < 0 ? 'تعادل!' : 'الفوز لـ ' + esc(T[w].n) + '!'}</h2>
@@ -510,5 +513,6 @@ authReady.then(async () => {
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 </script>
+<script type="module" src="../diwan-dw.js?v=1"></script>
 </body>
 </html>

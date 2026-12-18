@@ -694,9 +694,11 @@ function renderTeamPlay(t){
   setDock('');
 }
 
+function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 /* ---------- النهاية ---------- */
 function renderEnd(){
   const st = ST(), s0 = st.s0 || 0, s1 = st.s1 || 0, w = s0 === s1 ? -1 : (s0 > s1 ? 0 : 1);
+  if (isHost()) dwEnd({ game: 'by', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] });
   app.innerHTML = `<div class="center final">
     <div><span class="cup">${w < 0 ? '🤝' : '🚩'}</span></div>
     ${w < 0 ? '<h2>تعادل!</h2><p class="muted">البيرق بينكم هالمرة</p>'
@@ -715,5 +717,6 @@ function renderEnd(){
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };
 if (/^#j=/i.test(location.hash)) document.getElementById('diwanBack').style.display='none';
 </script>
+<script type="module" src="../diwan-dw.js?v=1"></script>
 </body>
 </html>
