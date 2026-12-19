@@ -85,7 +85,21 @@
   .empty{text-align:center;color:var(--muted);padding:18px 6px;line-height:1.7}
   .loading{text-align:center;padding:60px 0;color:var(--muted);font-weight:700}
   .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--brown);color:var(--sand);padding:10px 18px;border-radius:12px;font-weight:800;z-index:40;max-width:90vw;text-align:center}
+  html[data-theme="dark"]{--paper:#21160f;--gold:#c9963a}
+  html[data-theme="dark"] .card{box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  html[data-theme="dark"] .lb .r.p1{background:linear-gradient(90deg,#4a3714,var(--paper))}
+  html[data-theme="dark"] .grp .gi,html[data-theme="dark"] .mem .av{background:#5b3a22;color:#f4ecdc}
+  html[data-theme="dark"] .active{background:#3d2a1e;color:var(--brown-dark)}
+  html[data-theme="dark"] .msg{background:#3a1715;color:#f3b8b2}
+  html[data-theme="dark"] .btn{background:#5b3a22;color:#f4ecdc}
+  html[data-theme="dark"] .btn.red{background:var(--red);color:#fff}
+  html[data-theme="dark"] .btn.ghost{background:transparent;color:var(--brown);border-color:var(--brown)}
+  html[data-theme="dark"] .tabs button.on{background:var(--brown);color:var(--stone)}
+  html[data-theme="dark"] .toast{background:#e2c391;color:#1c130e}
+  html[data-theme="dark"] .hero .ic{background:none;box-shadow:none;border:0}
 </style>
+<link rel="stylesheet" href="diwan-theme.css?v=2">
+<script src="diwan-theme.js?v=5"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -201,20 +215,40 @@ function route(){
   if (mg) return groupView(mg[1]);
   return listView();
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => route());
+const LSC = { get(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+let PRE = false;
+{ const me = LSC.get('dw_me'); if (me && me.uid && !/^#i=/i.test(location.hash)){ USER = me; PRE = true; queueMicrotask(() => { if (PRE) route(); }); } }
 onAuthStateChanged(auth, u => {
-  USER = u;
   if (!u || u.isAnonymous){
     try{ sessionStorage.setItem('diwan_go', 'dw.html' + (location.hash.match(/^#i=[A-Z0-9]{6}$/i) ? location.hash : '')); }catch(e){}
     return location.replace('./');
   }
+  const changed = !USER || USER.uid !== u.uid;
+  USER = u; PRE = false;
+  LSC.set('dw_me', { uid: u.uid, displayName: u.displayName || '', email: u.email || '' });
+  if (changed) app.innerHTML = '<div class="loading">⏳ جاري التحميل…</div>';
   route();
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a.back[href="./"]');
+  if (!a) return;
+  try{ const r = document.referrer ? new URL(document.referrer) : null; if (r && r.origin === location.origin && /\/(index\.html)?$/.test(r.pathname) && history.length > 1){ e.preventDefault(); history.back(); } }catch(err){}
 });
 
 /* ---------- قائمة ديوانياتي ---------- */
 async function listView(err){
-  let mine = {};
-  try{ mine = (await get(ref(db, `udw/${USER.uid}`))).val() || {}; }catch(e){}
+  const ck = 'dw_list_' + USER.uid;
+  let mine = LSC.get(ck);
+  if (mine) paintList(mine, err);
+  if (PRE) return;
+  let fresh = null;
+  try{ fresh = (await get(ref(db, `udw/${USER.uid}`))).val() || {}; }catch(e){}
+  if (fresh == null){ if (!mine) paintList({}, err); return; }
+  LSC.set(ck, fresh);
+  if (JSON.stringify(fresh) !== JSON.stringify(mine) || !mine) paintList(fresh, err);
+}
+function paintList(mine, err){
   const a = Active.get();
   const ids = Object.keys(mine);
   app.innerHTML = `<a class="back" href="./">→ ارجع لديوان</a>
@@ -271,18 +305,30 @@ async function joinView(code){
 
 /* ---------- صفحة الديوانية ---------- */
 let TAB = 'rank', PER = 'm';
-async function groupView(g){
-  app.innerHTML = '<div class="loading">⏳ جاري التحميل…</div>';
-  let G = null;
-  try{ G = (await get(ref(db, `dw/${g}`))).val(); }catch(e){}
+const MEMG = {};
+async function groupView(g, opt = {}){
+  const ck = 'dw_g_' + g;
+  const old = MEMG[g] || LSC.get(ck);
+  if (old && old.members && old.members[USER.uid]) paintGroup(g, old);
+  else if (!opt.local) app.innerHTML = '<div class="loading">⏳ جاري التحميل…</div>';
+  if (opt.local || PRE) return;
+  let G = null, failed = false;
+  try{ G = (await get(ref(db, `dw/${g}`))).val(); }catch(e){ failed = true; }
+  if (failed && old) return;
   if (!G || !G.members || !G.members[USER.uid]){
     try{ await remove(ref(db, `udw/${USER.uid}/${g}`)); }catch(e){}
+    try{ localStorage.removeItem(ck); }catch(e){}
+    delete MEMG[g];
     if (Active.get() && Active.get().g === g) Active.clear();
     app.innerHTML = `<a class="back" href="dw.html">→ ديوانياتي</a><div class="card"><div class="empty">ما لقيت الديوانية، يمكن انحذفت أو انطلعت منها.</div></div>`; return;
   }
+  MEMG[g] = G; LSC.set(ck, G);
+  if (JSON.stringify(G) !== JSON.stringify(old)) paintGroup(g, G);
   const me = G.members[USER.uid];
   if (me.n !== myName()) update(ref(db, `dw/${g}/members/${USER.uid}`), { n: myName() }).catch(() => {});
-  set(ref(db, `udw/${USER.uid}/${g}`), { n: G.n, ...(G.owner === USER.uid ? { o: true } : {}) }).catch(() => {});
+  if (!old) set(ref(db, `udw/${USER.uid}/${g}`), { n: G.n, ...(G.owner === USER.uid ? { o: true } : {}) }).catch(() => {});
+}
+function paintGroup(g, G){
   const isOwner = G.owner === USER.uid, a = Active.get(), act = a && a.g === g;
   if (act && a.n !== G.n) Active.set(g, G.n);
   const M = G.members || {}, logs = Object.entries(G.log || {}).map(([id, v]) => ({ id, ...v })).filter(l => l.at).sort((x, y) => y.at - x.at);
@@ -343,9 +389,9 @@ async function groupView(g){
     <div class="card">${body}</div>
     <a class="btn red" href="night.html">🌙 ابدأ ليلة ديوان مع الشلة</a>`;
 
-  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; groupView(g); });
-  app.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { PER = b.dataset.per; groupView(g); });
-  const ac = document.getElementById('act'); if (ac) ac.onclick = () => { Active.set(g, G.n); vib(30); toast('⭐ تفعّلت ديوانية ' + G.n); groupView(g); };
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; paintGroup(g, G); });
+  app.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { PER = b.dataset.per; paintGroup(g, G); });
+  const ac = document.getElementById('act'); if (ac) ac.onclick = () => { Active.set(g, G.n); vib(30); toast('⭐ تفعّلت ديوانية ' + G.n); paintGroup(g, G); };
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('تحذف هذي اللعبة من السجل؟')) return; try{ await remove(ref(db, `dw/${g}/log/${b.dataset.del}`)); groupView(g); }catch(e){ toast('ما قدرت أحذف'); } });
   app.querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => { if (!confirm('تطلّع ' + nm(b.dataset.kick) + ' من الديوانية؟')) return; try{ await remove(ref(db, `dw/${g}/members/${b.dataset.kick}`)); groupView(g); }catch(e){ toast('ما قدرت'); } });
   const sh = document.getElementById('share'); if (sh) sh.onclick = async () => { const link = location.origin + location.pathname + '#i=' + G.code; try{ if (navigator.share) await navigator.share({ title: 'ديوانية ' + G.n, text: 'انضم لديوانية «' + G.n + '» في ديوان 🏕️', url: link }); else { await navigator.clipboard.writeText(link); toast('انسخ الرابط ✅'); } }catch(e){} };
