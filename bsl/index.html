@@ -198,14 +198,8 @@ function mark(code, cls){
 
 /* ---------- ترتيب الأسئلة ---------- */
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function makePools(){ const P = { 1: [], 2: [], 3: [] }; for (const c in D) P[D[c][4]].push(c); for (const k in P) shuffle(P[k]); return P; }
-function nextCode(G){
-  const i = G.n, P = G.pools;
-  const w = i < 6 ? [1, 0, 0] : i < 14 ? [.55, .45, 0] : i < 26 ? [.2, .55, .25] : i < 45 ? [.1, .4, .5] : [.05, .3, .65];
-  let r = Math.random(), lvl = r < w[0] ? 1 : r < w[0] + w[1] ? 2 : 3;
-  for (const l of [lvl, 2, 1, 3]) if (P[l].length) return P[l].pop();
-  return null;
-}
+function makePools(){ return shuffle(Object.keys(D)); }
+function nextCode(G){ return G.pools.length ? G.pools.pop() : null; }
 
 /* ---------- الشاشات ---------- */
 let G = null, LBT = 'all';
@@ -215,7 +209,7 @@ function start(){
     <div class="top"><a class="back" href="../">→ ديوان</a><span></span></div>
     <h1>البوصلة</h1>
     <p class="sub">تطلع لك دولة على الخريطة… وش اسمها؟</p>
-    <div class="chips"><span class="chip">❤️ ٣ أرواح</span><span class="chip">⏭️ ٣ تخطّيات</span><span class="chip">⭐ سهل ١ · متوسط ٢ · صعب ٣</span></div>
+    <div class="chips"><span class="chip">❤️ ٣ أرواح</span><span class="chip">⏭️ ٣ تخطّيات</span><span class="chip">🎲 دول عشوائية</span></div>
     <button class="btn" id="play">🧭 العب</button>
     ${best ? `<p class="sub" style="margin-top:12px">أفضل نتيجة لك: <b style="color:var(--gold)">${AR(best)}</b></p>` : '<div class="gap"></div>'}
     <div class="card" id="lbc"><h2>🏆 لوحة الأبطال</h2><div class="tabs"><button data-t="all">الكل</button><button data-t="dw">ديوانيتي</button></div><div class="lb" id="lb"><div class="empty">⏳</div></div></div>`;
@@ -249,8 +243,7 @@ function ask(){
   const c = nextCode(G);
   if (!c) return end(false, true);
   G.code = c; G.n++; ZOOMED = true; zoomLabel();
-  const lv = D[c][4];
-  document.getElementById('qtag').textContent = `#${AR(G.n)} · ${lv === 1 ? 'سهل' : lv === 2 ? 'متوسط' : 'صعب'}`;
+  document.getElementById('qtag').textContent = `#${AR(G.n)}`;
   mark(c); hud();
   requestAnimationFrame(() => focusOn(c, true));
   const inp = document.getElementById('in'); inp.value = ''; document.getElementById('near').textContent = '';
@@ -260,13 +253,18 @@ function answer(){
   const inp = document.getElementById('in'), v = inp.value, r = judge(v, G.code);
   if (r === 'empty'){ inp.focus(); return; }
   if (r === 'near'){ document.getElementById('near').textContent = '🤏 قريب! حدّد أكثر'; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); vib(30); return; }
-  const lv = D[G.code][4];
-  if (r === 'ok'){ G.s += lv; G.ok++; vib(25); result('ok', v); }
-  else { G.lives--; vib([60, 40, 60]); result('bad', v); }
+  if (r === 'ok'){ G.s++; G.ok++; vib(25); return result('ok', v); }
+  G.lives--; vib([60, 40, 60]); hud();
+  inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+  if (G.lives <= 0){ inp.blur(); document.getElementById('near').textContent = '💔 خلصت الأرواح'; return setTimeout(() => end(false), 900); }
+  inp.value = ''; document.getElementById('near').textContent = `❌ غلط، حاول مرة ثانية (باقي ${AR(G.lives)} ❤️)`;
+  try{ inp.focus({ preventScroll: true }); }catch(e){}
 }
 function skip(){
-  if (G.skips > 0){ G.skips--; result('skip', ''); }
-  else { G.lives--; result('skip', ''); }
+  if (G.skips > 0) G.skips--;
+  else { G.lives--; hud(); if (G.lives <= 0){ document.getElementById('near').textContent = '💔 خلصت الأرواح'; return setTimeout(() => end(false), 700); } }
+  ask();
+  document.getElementById('near').textContent = '⏭️ تخطّيت';
 }
 function result(kind, typed){
   const c = G.code, d = D[c];
@@ -274,9 +272,7 @@ function result(kind, typed){
   hud(); mark(c, kind === 'ok' ? 'ok' : 'on');
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
   const last = G.lives <= 0;
-  const v = kind === 'ok' ? `<div class="verdict ok">✅ صح! +${AR(d[4])}</div>`
-    : kind === 'bad' ? `<div class="verdict bad">❌ ما ضبطت${typed ? '' : ''}</div><div class="mine">كتبت: «${esc(typed)}»</div>`
-    : `<div class="verdict sk">⏭️ تخطّيت</div>`;
+  const v = `<div class="verdict ok">✅ صح! +١</div>`;
   const s = document.createElement('div'); s.className = 'sheet';
   s.innerHTML = `<div class="in">${v}
     <div class="flag">${flag(d[5])}</div>
@@ -350,7 +346,7 @@ async function loadLB(){
 }
 
 window.addEventListener('resize', () => { if (svg && G && G.code) focusOn(G.code, ZOOMED); });
-window.__bsl = { force: c => { if (G) G.pools = { 1: [], 2: [], 3: [c] }; } };
+window.__bsl = { force: c => { if (G) G.pools = [c]; } };
 start();
 </script>
 </body>
