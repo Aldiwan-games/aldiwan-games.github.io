@@ -112,7 +112,7 @@
     padding:8px 14px;border-radius:10px;font-family:inherit;font-weight:700;cursor:pointer;
   }
   .shella{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
-  .shella .sh{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:18px;text-decoration:none;color:var(--sand,#f4ecdc);box-shadow:0 6px 16px rgba(59,36,20,.18);position:relative;overflow:hidden}
+  .shella .sh{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:18px;text-decoration:none;color:#f4ecdc;box-shadow:0 6px 16px rgba(59,36,20,.18);position:relative;overflow:hidden}
   .shella .sh.dw{background:linear-gradient(135deg,#5b3a22,#a3211f)}
   .shella .sh.nt{background:linear-gradient(135deg,#1d1530,#3b2b66)}
   .shella .sh .e{font-size:30px;line-height:1.1}
@@ -252,7 +252,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-19d";
+  window.DIWAN_V = "2026-12-19e";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -263,7 +263,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=6"></script>
+<script src="diwan-theme.js?v=7"></script>
 </head>
 <body>
 
@@ -350,8 +350,8 @@
 
     <div class="section-title">الشلة</div>
     <div class="shella">
-      <a class="sh dw" href="dw.html?v=1219d"><span class="e">🏕️</span><b>الديوانية</b><span id="dwAct">سجل شلتكم وبطل الشهر</span></a>
-      <a class="sh nt" href="night.html?v=1219d"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
+      <a class="sh dw" href="dw.html?v=1219e"><span class="e">🏕️</span><b>الديوانية</b><span id="dwAct">سجل شلتكم وبطل الشهر</span></a>
+      <a class="sh nt" href="night.html?v=1219e"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
     </div>
 
     <div class="section-title">الألعاب</div>
