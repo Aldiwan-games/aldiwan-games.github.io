@@ -494,7 +494,7 @@ function hostMain(){
   }
   function freeUsed(){
     app.innerHTML = `<div class="center"><div style="font-size:64px">🎁</div><h2>خلصت لعبتك المجانية</h2>
-      <p class="muted">عجبتكم؟ افتحوا كل أسئلة سباق الحروف (أكثر من ٢٠٠٠ سؤال) والعبوا بلا حدود.</p></div>`;
+      <p class="muted">أعجبتكم؟ افتحوا كل أسئلة سباق الحروف (أكثر من ٢٠٠٠ سؤال) والعبوا بلا حدود.</p></div>`;
     setDock(`<a class="btn" style="text-align:center;text-decoration:none" href="../subscribe.html?g=letters">🔓 اشترك</a><a class="btn ghost small" style="text-align:center;text-decoration:none" href="../">رجوع لديوان</a>`);
   }
   function openRoom(code){
@@ -648,7 +648,7 @@ function hostMain(){
     } else if (st.ph === 'end'){
       { const idx = tm.map((_, i) => i).sort((a, b) => (sc[b] || 0) - (sc[a] || 0)); const tie = idx.length > 1 && (sc[idx[0]] || 0) === (sc[idx[1]] || 0);
         dwEnd({ game: 'letters', id: CODE + ':' + (st.gid || toArr(sc).join('-')), rank: tie ? [] : idx.map(i => tm[i].n) }); }
-      mid = podiumHTML(tm, sc) + (FREE && !OWN ? `<div class="lockbox">عجبتكم؟ 😍 افتحوا كل أسئلة سباق الحروف · <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>` : '');
+      mid = podiumHTML(tm, sc) + (FREE && !OWN ? `<div class="lockbox">أعجبتكم؟ 😍 افتحوا كل أسئلة سباق الحروف · <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>` : '');
       dk = `<button class="btn" id="again">لعبة جديدة 🔁</button><a class="btn ghost small" style="text-align:center;text-decoration:none" href="../">رجوع لديوان</a>`;
     }
     app.innerHTML = `<div class="stack">${st.ph !== 'end' ? miniScore(tm, sc, st.t, st.ph) : ''}${st.ph !== 'end' ? icons() : ''}${mid}</div>`;

@@ -490,7 +490,7 @@ function finish(){
     <div class="cup">${w < 0 ? '🤝' : '🏆'}</div>
     <h2>${w < 0 ? 'تعادل!' : 'الفوز لـ ' + esc(T[w].n) + '!'}</h2>
     <div class="fs">${T.map((t, i) => `<div class="${i === w ? 'w' + i : ''}">${esc(t.n)}<b>${AR(t.s)}</b></div>`).join('')}</div>
-    ${FREE ? `<div class="lockbox">عجبتكم؟ 😍 افتحوا كل أسئلة رتّبها (+٢٠٠ سؤال) · <a href="../subscribe.html?g=rtb">اشترك 🔓</a></div>` : ''}
+    ${FREE ? `<div class="lockbox">أعجبتكم؟ 😍 افتحوا كل أسئلة رتّبها (+٢٠٠ سؤال) · <a href="../subscribe.html?g=rtb">اشترك 🔓</a></div>` : ''}
   </div>`;
   setDock(`<button class="btn" id="again">لعبة جديدة 🔁</button><button class="btn ghost small" id="home">الرئيسية</button>`);
   document.getElementById('again').onclick = renderSetup;
