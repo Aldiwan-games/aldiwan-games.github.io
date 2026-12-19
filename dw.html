@@ -99,11 +99,12 @@
   html[data-theme="dark"] .hero .ic{background:none;box-shadow:none;border:0}
 </style>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=5"></script>
+<script src="diwan-theme.js?v=6"></script>
 </head>
 <body>
 <div class="sadu"></div>
 <main><div id="app"><div class="loading">⏳ جاري التحميل…</div></div></main>
+<script>try{var me=JSON.parse(localStorage.getItem('dw_me')||'null');if(me&&me.uid&&!/^#i=/i.test(location.hash)){var sh=localStorage.getItem('dw_snap_'+me.uid+'_'+(location.hash.replace(/^#/,'')||'list'));if(sh)document.getElementById('app').innerHTML=sh;}}catch(e){}</script>
 <div class="sadu"></div>
 
 <script>
@@ -249,6 +250,7 @@ async function listView(err){
   if (JSON.stringify(fresh) !== JSON.stringify(mine) || !mine) paintList(fresh, err);
 }
 function paintList(mine, err){
+  queueMicrotask(snap);
   const a = Active.get();
   const ids = Object.keys(mine);
   app.innerHTML = `<a class="back" href="./">→ ارجع لديوان</a>
@@ -306,6 +308,7 @@ async function joinView(code){
 /* ---------- صفحة الديوانية ---------- */
 let TAB = 'rank', PER = 'm';
 const MEMG = {};
+function snap(){ if (!USER) return; try{ localStorage.setItem('dw_snap_' + USER.uid + '_' + (location.hash.replace(/^#/, '') || 'list'), app.innerHTML); }catch(e){} }
 async function groupView(g, opt = {}){
   const ck = 'dw_g_' + g;
   const old = MEMG[g] || LSC.get(ck);
@@ -318,6 +321,7 @@ async function groupView(g, opt = {}){
   if (!G || !G.members || !G.members[USER.uid]){
     try{ await remove(ref(db, `udw/${USER.uid}/${g}`)); }catch(e){}
     try{ localStorage.removeItem(ck); }catch(e){}
+    try{ localStorage.removeItem('dw_snap_' + USER.uid + '_g=' + g); }catch(e){}
     delete MEMG[g];
     if (Active.get() && Active.get().g === g) Active.clear();
     app.innerHTML = `<a class="back" href="dw.html">→ ديوانياتي</a><div class="card"><div class="empty">ما لقيت الديوانية، يمكن انحذفت أو انطلعت منها.</div></div>`; return;
@@ -329,6 +333,7 @@ async function groupView(g, opt = {}){
   if (!old) set(ref(db, `udw/${USER.uid}/${g}`), { n: G.n, ...(G.owner === USER.uid ? { o: true } : {}) }).catch(() => {});
 }
 function paintGroup(g, G){
+  queueMicrotask(snap);
   const isOwner = G.owner === USER.uid, a = Active.get(), act = a && a.g === g;
   if (act && a.n !== G.n) Active.set(g, G.n);
   const M = G.members || {}, logs = Object.entries(G.log || {}).map(([id, v]) => ({ id, ...v })).filter(l => l.at).sort((x, y) => y.at - x.at);

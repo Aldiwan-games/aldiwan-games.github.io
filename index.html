@@ -252,7 +252,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-19c";
+  window.DIWAN_V = "2026-12-19d";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -263,7 +263,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=5"></script>
+<script src="diwan-theme.js?v=6"></script>
 </head>
 <body>
 
@@ -350,8 +350,8 @@
 
     <div class="section-title">الشلة</div>
     <div class="shella">
-      <a class="sh dw" href="dw.html"><span class="e">🏕️</span><b>الديوانية</b><span id="dwAct">سجل شلتكم وبطل الشهر</span></a>
-      <a class="sh nt" href="night.html"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
+      <a class="sh dw" href="dw.html?v=1219d"><span class="e">🏕️</span><b>الديوانية</b><span id="dwAct">سجل شلتكم وبطل الشهر</span></a>
+      <a class="sh nt" href="night.html?v=1219d"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
     </div>
 
     <div class="section-title">الألعاب</div>
