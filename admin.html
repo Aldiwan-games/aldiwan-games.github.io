@@ -78,7 +78,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-19e";
+  window.DIWAN_V = "2026-12-20a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -170,6 +170,13 @@
     <section class="card">
       <h2>💡 كلمات مقترحة (حيوان جماد نبات) <span id="sugCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
       <div id="sugs"><div class="empty">⏳ جاري التحميل…</div></div>
+    </section>
+
+    <!-- الضيوف اللي جاو من الألعاب -->
+    <section class="card">
+      <h2>🎯 ضيوف جاو من الألعاب <span id="gcCount" style="margin-inline-start:auto;font-size:14px;color:var(--muted)"></span></h2>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.7;margin:0 0 8px">لما يخلص الضيف اللعبة ويضغط «اكتشف ديوان»: كم واحد جا من كل لعبة، وكم واحد منهم سوّا حساب.</p>
+      <div id="gcta"><div class="empty">⏳ جاري التحميل…</div></div>
     </section>
 
     <!-- المشتركين -->
@@ -645,6 +652,20 @@
     finally { $("backupBtn").disabled = false; }
   };
 
+  async function loadGc(){
+    const v = (await get(ref(db, "gcta"))).val() || {};
+    const N = { wllf:"ولّف", letters:"سباق الحروف", hjn:"حيوان جماد نبات", lbb:"اللبيب", byq:"البيرق", rtb:"رتّبها", ajza:"رحلة الأجزاء" };
+    const wk = Date.now() - 7 * 864e5, R = {};
+    for (const x of Object.values(v)){ if (!x || !N[x.g]) continue; const r = R[x.g] ||= { v:0, s:0, w:0 }; if (x.k === "s") r.s++; else { r.v++; if ((x.at || 0) > wk) r.w++; } }
+    const rows = Object.entries(R).sort((a, b) => b[1].v - a[1].v);
+    const tv = rows.reduce((n, [, r]) => n + r.v, 0), ts = rows.reduce((n, [, r]) => n + r.s, 0);
+    $("gcCount").textContent = tv ? `${tv} زائر · ${ts} حساب` : "";
+    $("gcta").innerHTML = rows.length ? `<table style="width:100%;border-collapse:collapse;font-size:14.5px">
+      <tr style="color:var(--muted);font-size:13px"><th style="text-align:start;padding:6px 4px">اللعبة</th><th>جاو</th><th>هالأسبوع</th><th>سوّوا حساب</th></tr>
+      ${rows.map(([g, r]) => `<tr style="border-top:1px solid var(--stone-dark)"><td style="padding:8px 4px;font-weight:800">${esc(N[g])}</td><td style="text-align:center">${r.v}</td><td style="text-align:center">${r.w}</td><td style="text-align:center">${r.s}</td></tr>`).join("")}
+    </table>` : '<div class="empty">لسا ما جا أحد من الألعاب 👀</div>';
+  }
+
   onAuthStateChanged(auth, async u => {
     if (!u) return location.replace("./");
     $("loading").classList.add("hidden");
@@ -656,6 +677,7 @@
     loadRReps().catch(e => { console.error(e); $("rreps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
     loadG().catch(e => { console.error(e); $("greps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
     loadAj().catch(e => { console.error(e); $("ajreps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
+    loadGc().catch(e => { console.error(e); $("gcta").innerHTML = '<div class="empty">ما قدرت أجيب الأرقام، تأكد إنك حدّثت القواعد.</div>'; });
     loadSugs().catch(e => { console.error(e); $("sugs").innerHTML = '<div class="empty">ما قدرت أجيب الاقتراحات، تأكد إنك حدّثت القواعد.</div>'; });
   });
 </script>

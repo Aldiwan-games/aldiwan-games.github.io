@@ -207,5 +207,30 @@
     requestAnimationFrame(() => { back.classList.add('on'); sheet.classList.add('on'); });
   }
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  window.DiwanHelp = { open, close };
+
+  /* بطاقة «أعجبتك اللعبة؟» للضيوف بعد ما تخلص اللعبة: تحوّلهم لديوان */
+  const gcss = `
+  .dg-card{margin:18px auto 6px;max-width:420px;width:100%;box-sizing:border-box;border-radius:18px;overflow:hidden;direction:rtl;text-align:center;
+    background:#f4ecdc;color:#3b2414;font-family:'Tajawal',system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25);border:2px solid var(--dg-a)}
+  .dg-band{height:18px;background-repeat:repeat-x;background-size:auto 18px}
+  .dg-in{padding:14px 16px 16px}
+  .dg-t{font-size:19px;font-weight:800;margin:0 0 4px;color:#3b2414}
+  .dg-p{font-size:14.5px;line-height:1.7;margin:0 0 12px;color:#5b3a22}
+  .dg-btn{display:block;text-decoration:none;border-radius:14px;padding:13px 10px;font-weight:800;font-size:17px;
+    background:#5b3a22;color:#f4ecdc;box-shadow:0 4px 0 #3b2414}
+  .dg-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #3b2414}`;
+  function guest(id, box){
+    const g = G[id]; if (!g || !box || box.querySelector('.dg-card')) return;
+    if (!document.getElementById('dg-css')){
+      const st = document.createElement('style'); st.id = 'dg-css'; st.textContent = gcss; document.head.appendChild(st);
+    }
+    const c = document.createElement('div'); c.className = 'dg-card'; c.style.setProperty('--dg-a', g.a);
+    c.innerHTML = `<div class="dg-band"></div><div class="dg-in">
+      <p class="dg-t">أعجبتك اللعبة؟ 😍</p>
+      <p class="dg-p">${g.name.replace(/\s*\S+$/u, '')} وحدة من ألعاب كثيرة في ديوان. تعال شوفها، وسوّ غرفتك والعب مع شلتك.</p>
+      <a class="dg-btn" href="../index.html?from=${id}">اكتشف ديوان ☕</a></div>`;
+    c.querySelector('.dg-band').style.backgroundImage = band(g);
+    box.appendChild(c);
+  }
+  window.DiwanHelp = { open, close, guest };
 })();

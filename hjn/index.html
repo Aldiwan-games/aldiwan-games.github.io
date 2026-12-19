@@ -701,6 +701,7 @@ function renderFinal(){
     <div class="podium">${pod(1, 'p2', '🥈')}${pod(0, 'p1', '🥇')}${pod(2, 'p3', '🥉')}</div>
     <div class="plist">${list.slice(3).map((p, i) => `<div class="rank ${p.id === S.pid ? 'me' : ''}"><span class="n">${i + 4}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></div>`).join('')}</div>
   </div>`;
+  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('hjn', app.querySelector('.stack'));
   setDock(host ? `<button class="btn" id="again">لعبة جديدة بنفس اللاعبين 🔁</button><button class="btn ghost small" id="close">أنهِ الغرفة</button>` : `<p class="muted" style="text-align:center">انتظر المنظّم… 👀</p>`);
   if (host){
     document.getElementById('again').onclick = () => update(roomRef(), { status:'lobby' });
@@ -717,7 +718,7 @@ else authReady.then(() => { if (!realUser()) return goLogin(); renderHome(); loa
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('hjn')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:none;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=3"></script>
+<script src="../diwan-help.js?v=4"></script>
 <script>
 (function(){
   var b=document.getElementById('diwanBack'), hb=document.getElementById('diwanHelpBtn');
