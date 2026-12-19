@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>البوصلة · ديوان</title>
+<link rel="icon" type="image/png" href="../favicon-64.png?v=3">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c2233">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+  :root{--sea:#0c2233;--sea2:#123247;--deep:#081a28;--land:#eadfc3;--land2:#d9caa4;--edge:#a8946a;--hot:#e5533d;--gold:#e8b04a;--ink:#f3ead6;--muted:#a9bccb;--ok:#3fb27f;--bad:#e5533d}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:radial-gradient(120% 70% at 50% 0%,#17405a 0%,var(--sea) 55%,var(--deep) 100%) fixed;color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+  .band{height:16px;background:
+    linear-gradient(135deg,transparent 33%,var(--gold) 33% 50%,transparent 50%) 0 0/16px 16px,
+    linear-gradient(225deg,transparent 33%,var(--gold) 33% 50%,transparent 50%) 0 0/16px 16px,
+    #0f5b63;border-bottom:3px solid var(--gold)}
+  main{max-width:520px;margin:0 auto;padding:12px 14px 28px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .back{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;padding:6px 2px}
+  h1{font-family:'Lalezar',sans-serif;font-weight:400;font-size:52px;line-height:1.05;color:var(--gold);text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .sub{text-align:center;color:var(--muted);margin:6px 0 16px;font-size:15px}
+  .card{background:rgba(8,26,40,.72);border:1px solid rgba(232,176,74,.35);border-radius:20px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:16px;color:var(--gold);margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 14px}
+  .chip{background:rgba(255,255,255,.08);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:700 18px 'IBM Plex Sans Arabic',sans-serif;background:var(--hot);color:#fff;cursor:pointer;box-shadow:0 5px 0 #9c2c1d;transition:transform .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #9c2c1d}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid rgba(243,234,214,.35);box-shadow:none}
+  .btn.gold{background:var(--gold);color:#2a1a05;box-shadow:0 5px 0 #a2741f}
+  .btn:disabled{opacity:.5}
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .hearts{font-size:22px;letter-spacing:2px;direction:ltr}
+  .hearts .gone{filter:grayscale(1);opacity:.3}
+  .score{font-weight:700;font-size:15px;background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px}
+  .score b{color:var(--gold);font-size:18px}
+  .mapbox{position:relative;border-radius:20px;overflow:hidden;background:#0e3550;border:2px solid rgba(232,176,74,.4);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+  .mapbox svg{display:block;width:100%;height:46vh;max-height:420px;min-height:260px;touch-action:none}
+  .ld{fill:var(--land);stroke:var(--edge);vector-effect:non-scaling-stroke;stroke-width:.6px;transition:fill .3s}
+  .nx{fill:var(--land2);stroke:var(--edge);vector-effect:non-scaling-stroke;stroke-width:.6px}
+  .ld.on{fill:var(--hot);stroke:#fff;stroke-width:1.4px}
+  .ld.ok{fill:var(--ok)}
+  .ring{fill:none;stroke:var(--hot);vector-effect:non-scaling-stroke;stroke-width:2.5px;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .zoom{position:absolute;bottom:10px;left:10px;border:0;border-radius:12px;background:rgba(8,26,40,.8);color:var(--ink);font:700 13px 'IBM Plex Sans Arabic';padding:8px 11px}
+  .qtag{position:absolute;top:10px;right:10px;background:rgba(8,26,40,.8);border-radius:12px;padding:6px 10px;font-size:12.5px;font-weight:700}
+  .ans{display:flex;gap:8px;margin-top:12px}
+  .ans input{flex:1;min-width:0;border:2px solid rgba(232,176,74,.5);background:#f6efdf;color:#1d1408;border-radius:16px;padding:13px 14px;font:700 18px 'IBM Plex Sans Arabic';outline:none}
+  .ans input:focus{border-color:var(--gold)}
+  .ans .go{width:auto;padding:0 18px;font-size:17px}
+  .row2{display:flex;gap:8px;margin-top:10px}
+  .skip{flex:1;border:0;border-radius:14px;padding:11px;background:rgba(255,255,255,.08);color:var(--ink);font:700 14px 'IBM Plex Sans Arabic'}
+  .near{min-height:22px;text-align:center;color:var(--gold);font-weight:700;font-size:14px;margin-top:8px}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  .sheet{position:fixed;inset:0;background:rgba(3,12,20,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .2s}
+  .sheet .in{width:100%;max-width:520px;background:#f6efdf;color:#20160a;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  @keyframes fade{from{opacity:0}}
+  .verdict{font-weight:700;font-size:20px;text-align:center}
+  .verdict.ok{color:#1f8a5a}.verdict.bad{color:#c23b26}.verdict.sk{color:#8a6a2a}
+  .flag{font-size:64px;text-align:center;line-height:1.15;margin:4px 0}
+  .cname{font-family:'Lalezar',sans-serif;font-size:34px;text-align:center;color:#20160a;line-height:1.2}
+  .facts{background:#efe4cc;border-radius:16px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.7}
+  .facts b{color:#7a4f12}
+  .mine{text-align:center;color:#7d6a4d;font-size:13.5px;margin-top:2px}
+  .rep{display:block;margin:10px auto 0;background:none;border:0;color:#8c7a5c;font:600 12.5px 'IBM Plex Sans Arabic';text-decoration:underline}
+  .big{font-family:'Lalezar',sans-serif;font-size:72px;color:var(--gold);text-align:center;line-height:1}
+  .rec{display:block;width:max-content;margin:8px auto;background:var(--gold);color:#2a1a05;font-weight:700;padding:5px 14px;border-radius:999px;font-size:14px}
+  .stats{display:flex;justify-content:center;gap:16px;color:var(--muted);font-size:14px;margin:6px 0 14px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tabs button{flex:1;border:0;border-radius:12px;padding:9px;background:rgba(255,255,255,.07);color:var(--ink);font:700 14px 'IBM Plex Sans Arabic'}
+  .tabs button.on{background:var(--gold);color:#2a1a05}
+  .lb .r{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px dashed rgba(255,255,255,.1)}
+  .lb .r:last-child{border:0}
+  .lb .n{width:26px;text-align:center;font-weight:700;color:var(--muted)}
+  .lb .t{flex:1;font-weight:700}
+  .lb .s{font-weight:700;color:var(--gold)}
+  .lb .r.me{background:rgba(232,176,74,.12);border-radius:10px}
+  .empty{color:var(--muted);text-align:center;font-size:14px;padding:10px 4px;line-height:1.7}
+  .empty a{color:var(--gold)}
+  .gap{height:10px}
+</style>
+</head>
+<body>
+<div class="band"></div>
+<main id="app"><div class="empty" style="padding-top:40vh">🧭 لحظة…</div></main>
+<script src="map.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script type="module" src="../diwan-dw.js?v=1"></script>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const CFG = {
+  apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
+  authDomain: "wllf-krm.firebaseapp.com",
+  databaseURL: "https://wllf-krm-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "wllf-krm",
+  storageBucket: "wllf-krm.firebasestorage.app",
+  messagingSenderId: "739493483068",
+  appId: "1:739493483068:web:3e2d762044cd4b74bf6939"
+};
+const fbApp = getApps().length ? getApp() : initializeApp(CFG);
+const db = getDatabase(fbApp), auth = getAuth(fbApp);
+let USER = null;
+const authReady = new Promise(res => { let done = false; onAuthStateChanged(auth, u => { USER = u; if (!done){ done = true; res(); } }); });
+const real = () => !!USER && !USER.isAnonymous;
+const myName = () => ((USER && USER.displayName) || '').trim().slice(0, 20) || 'لاعب ديوان';
+
+const app = document.getElementById('app');
+const M = window.BSL_MAP, D = window.BSL_DATA;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const vib = n => { try{ navigator.vibrate && navigator.vibrate(n); }catch(e){} };
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const flag = i2 => i2.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+
+/* ---------- مطابقة الأسماء ---------- */
+function key(s){
+  s = String(s || '').trim()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[^\u0621-\u064Aa-z0-9 ]/gi, ' ').toLowerCase();
+  return s.split(/\s+/).filter(Boolean).map(w => {
+    if (w.length > 4 && w.startsWith('وال')) w = w.slice(3);
+    else if (w.length > 3 && w.startsWith('ال')) w = w.slice(2);
+    else if (w.length > 3 && w.startsWith('و') && w !== 'واشنطن') w = w.slice(1);
+    return w;
+  }).join('');
+}
+const KEYS = {}, ALLK = [];
+for (const c in D){ const ks = new Set([D[c][0], ...D[c][1]].map(key)); KEYS[c] = [...ks]; ks.forEach(k => ALLK.push([k, c])); }
+function lev(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const m = a.length, n = b.length; let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++){ const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+function judge(input, code){
+  const k = key(input); if (!k) return 'empty';
+  if (KEYS[code].includes(k)) return 'ok';
+  if ((D[code][6] || []).map(key).includes(k)) return 'near';
+  const thr = k.length >= 8 ? 2 : k.length >= 4 ? 1 : 0;
+  if (!thr) return 'no';
+  let dt = 9, dot = 9;
+  for (const [kk, c] of ALLK){ const d = lev(k, kk); if (c === code) dt = Math.min(dt, d); else dot = Math.min(dot, d); }
+  return dt <= thr && dt < dot ? 'ok' : 'no';
+}
+
+/* ---------- الخريطة ---------- */
+const VW = M.w, VH = M.h;
+let svg = null, view = [0, 0, VW, VH], anim = 0, ZOOMED = true, CUR = null;
+function mapSvg(){
+  let h = `<svg id="map" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" aria-label="خريطة العالم"><rect x="-2000" y="-2000" width="5000" height="5000" fill="#0e3550"/><g transform="scale(${M.s})">`;
+  h += `<path class="nx" d="${M.p.x}"/>`;
+  for (const c in M.p) if (c !== 'x') h += `<path class="ld" id="c-${c}" d="${M.p[c]}"/>`;
+  return h + `</g><circle class="ring" id="ring" r="0" cx="-99" cy="-99"/></svg>`;
+}
+function setView(v, ms = 650){
+  cancelAnimationFrame(anim);
+  const from = view.slice(), t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    view = from.map((a, i) => a + (v[i] - a) * e);
+    svg && svg.setAttribute('viewBox', view.map(x => x.toFixed(2)).join(' '));
+    if (k < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+function focusOn(code, zoomed){
+  if (!svg) return;
+  const r = svg.getBoundingClientRect(), asp = (r.width || 360) / (r.height || 300);
+  if (!zoomed) return setView(fitAsp([0, 0, VW, VH], asp));
+  const [cx, cy, bw, bh] = M.b[code];
+  let w = Math.max(bw * 3.2, bh * 3.2 * asp, 110), h = w / asp;
+  if (w > VW * .8) return setView(fitAsp([0, 0, VW, VH], asp));
+  let x = cx - w / 2, y = cy - h / 2;
+  x = Math.max(-w * .15, Math.min(VW - w * .85, x));
+  if (h < VH) y = Math.max(-h * .1, Math.min(VH - h * .9, y));
+  setView([x, y, w, h]);
+}
+function fitAsp(b, asp){ let [x, y, w, h] = b; if (w / h > asp){ const nh = w / asp; y -= (nh - h) / 2; h = nh; } else { const nw = h * asp; x -= (nw - w) / 2; w = nw; } return [x, y, w, h]; }
+function mark(code, cls){
+  svg.querySelectorAll('.ld.on,.ld.ok').forEach(p => p.classList.remove('on', 'ok'));
+  const p = document.getElementById('c-' + code); if (p) p.classList.add(cls || 'on');
+  const [cx, cy, bw, bh] = M.b[code], ring = document.getElementById('ring');
+  if (bw < 9 && bh < 9){ ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', Math.max(4, Math.max(bw, bh) * .9 + 3)); }
+  else ring.setAttribute('r', 0);
+}
+
+/* ---------- ترتيب الأسئلة ---------- */
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makePools(){ const P = { 1: [], 2: [], 3: [] }; for (const c in D) P[D[c][4]].push(c); for (const k in P) shuffle(P[k]); return P; }
+function nextCode(G){
+  const i = G.n, P = G.pools;
+  const w = i < 6 ? [1, 0, 0] : i < 14 ? [.55, .45, 0] : i < 26 ? [.2, .55, .25] : i < 45 ? [.1, .4, .5] : [.05, .3, .65];
+  let r = Math.random(), lvl = r < w[0] ? 1 : r < w[0] + w[1] ? 2 : 3;
+  for (const l of [lvl, 2, 1, 3]) if (P[l].length) return P[l].pop();
+  return null;
+}
+
+/* ---------- الشاشات ---------- */
+let G = null, LBT = 'all';
+function start(){
+  const best = LS.get('bsl_best', 0);
+  app.innerHTML = `
+    <div class="top"><a class="back" href="../">→ ديوان</a><span></span></div>
+    <h1>البوصلة</h1>
+    <p class="sub">تطلع لك دولة على الخريطة… وش اسمها؟</p>
+    <div class="chips"><span class="chip">❤️ ٣ أرواح</span><span class="chip">⏭️ ٣ تخطّيات</span><span class="chip">⭐ سهل ١ · متوسط ٢ · صعب ٣</span></div>
+    <button class="btn" id="play">🧭 العب</button>
+    ${best ? `<p class="sub" style="margin-top:12px">أفضل نتيجة لك: <b style="color:var(--gold)">${AR(best)}</b></p>` : '<div class="gap"></div>'}
+    <div class="card" id="lbc"><h2>🏆 لوحة الأبطال</h2><div class="tabs"><button data-t="all">الكل</button><button data-t="dw">ديوانيتي</button></div><div class="lb" id="lb"><div class="empty">⏳</div></div></div>`;
+  document.getElementById('play').onclick = play;
+  lbBind();
+}
+function play(){
+  G = { pools: makePools(), n: 0, s: 0, ok: 0, lives: 3, skips: 3, code: null, seen: [] };
+  app.innerHTML = `
+    <div class="hud"><a class="back" href="#" id="quit">✕</a><div class="hearts" id="hearts"></div><div class="score">⭐ <b id="sc">٠</b></div></div>
+    <div class="mapbox">${mapSvg()}<span class="qtag" id="qtag"></span><button class="zoom" id="zoom">🌍 العالم</button></div>
+    <form class="ans" id="f" autocomplete="off"><input id="in" type="text" placeholder="اكتب اسم الدولة" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn go" type="submit">جاوب</button></form>
+    <div class="near" id="near"></div>
+    <div class="row2"><button class="skip" id="skip"></button></div>`;
+  svg = document.getElementById('map');
+  view = [0, 0, VW, VH];
+  document.getElementById('quit').onclick = e => { e.preventDefault(); if (G.n === 0 || confirm('تطلع من الجولة؟')) end(true); };
+  document.getElementById('zoom').onclick = () => { ZOOMED = !ZOOMED; zoomLabel(); focusOn(G.code, ZOOMED); };
+  document.getElementById('f').onsubmit = e => { e.preventDefault(); answer(); };
+  document.getElementById('skip').onclick = skip;
+  ask();
+}
+function zoomLabel(){ document.getElementById('zoom').textContent = ZOOMED ? '🌍 العالم' : '🔍 قرّب'; }
+function hud(){
+  document.getElementById('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < G.lives ? '' : 'gone'}">❤️</span>`).join('');
+  document.getElementById('sc').textContent = AR(G.s);
+  const sk = document.getElementById('skip');
+  sk.textContent = G.skips > 0 ? `⏭️ تخطّي (${AR(G.skips)})` : '⏭️ تخطّي (−❤️)';
+}
+function ask(){
+  const c = nextCode(G);
+  if (!c) return end(false, true);
+  G.code = c; G.n++; ZOOMED = true; zoomLabel();
+  const lv = D[c][4];
+  document.getElementById('qtag').textContent = `#${AR(G.n)} · ${lv === 1 ? 'سهل' : lv === 2 ? 'متوسط' : 'صعب'}`;
+  mark(c); hud();
+  requestAnimationFrame(() => focusOn(c, true));
+  const inp = document.getElementById('in'); inp.value = ''; document.getElementById('near').textContent = '';
+  setTimeout(() => { try{ inp.focus({ preventScroll: true }); }catch(e){} }, 60);
+}
+function answer(){
+  const inp = document.getElementById('in'), v = inp.value, r = judge(v, G.code);
+  if (r === 'empty'){ inp.focus(); return; }
+  if (r === 'near'){ document.getElementById('near').textContent = '🤏 قريب! حدّد أكثر'; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); vib(30); return; }
+  const lv = D[G.code][4];
+  if (r === 'ok'){ G.s += lv; G.ok++; vib(25); result('ok', v); }
+  else { G.lives--; vib([60, 40, 60]); result('bad', v); }
+}
+function skip(){
+  if (G.skips > 0){ G.skips--; result('skip', ''); }
+  else { G.lives--; result('skip', ''); }
+}
+function result(kind, typed){
+  const c = G.code, d = D[c];
+  G.seen.push([c, kind]);
+  hud(); mark(c, kind === 'ok' ? 'ok' : 'on');
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  const last = G.lives <= 0;
+  const v = kind === 'ok' ? `<div class="verdict ok">✅ صح! +${AR(d[4])}</div>`
+    : kind === 'bad' ? `<div class="verdict bad">❌ ما ضبطت${typed ? '' : ''}</div><div class="mine">كتبت: «${esc(typed)}»</div>`
+    : `<div class="verdict sk">⏭️ تخطّيت</div>`;
+  const s = document.createElement('div'); s.className = 'sheet';
+  s.innerHTML = `<div class="in">${v}
+    <div class="flag">${flag(d[5])}</div>
+    <div class="cname">${esc(d[0])}</div>
+    <div class="facts"><b>🏛️ العاصمة:</b> ${esc(d[2])}<br><b>💡</b> ${esc(d[3])}</div>
+    <button class="btn ${last ? 'gold' : ''}" id="nx">${last ? '🏁 النتيجة' : 'التالي ←'}</button>
+    <button class="rep" id="rp">⚑ فيه خطأ في المعلومة؟</button></div>`;
+  document.body.appendChild(s);
+  s.querySelector('#nx').onclick = () => { s.remove(); last ? end(false) : ask(); };
+  s.querySelector('#rp').onclick = () => { if (window.DW && DW.report) DW.report({ g: 'bsl', q: d[0] + ' · ' + d[3], a: 'العاصمة: ' + d[2], ref: c }); };
+}
+async function end(quit, all){
+  const best = LS.get('bsl_best', 0), rec = G.s > best;
+  if (rec) LS.set('bsl_best', G.s);
+  let saved = false;
+  if (!quit && G.s > 0 && real()){
+    try{
+      const r = ref(db, `bsl/top/${USER.uid}`), old = (await get(r)).val();
+      if (!old || G.s > (old.s || 0)){ await set(r, { n: myName(), s: G.s, c: G.ok, at: serverTimestamp() }); }
+      saved = true;
+    }catch(e){}
+  }
+  if (quit && G.n <= 1) return start();
+  app.innerHTML = `
+    <div class="top"><a class="back" href="../">→ ديوان</a><span></span></div>
+    <h1 style="font-size:40px">${all ? '🌍 خلّصت العالم!' : 'انتهت الجولة'}</h1>
+    <div class="big">${AR(G.s)}</div>
+    ${rec && G.s ? '<span class="rec">🎉 رقم قياسي جديد لك</span>' : ''}
+    <div class="stats"><span>✅ ${AR(G.ok)} دولة</span><span>🧭 ${AR(G.n)} سؤال</span></div>
+    ${!real() && G.s ? '<div class="card empty">سجّل دخولك في ديوان عشان تدخل لوحة الأبطال 🏆<br><a href="../">سجّل من الرئيسية</a></div>' : ''}
+    <button class="btn" id="again">🔁 العب مرة ثانية</button><div class="gap"></div>
+    <div class="card"><h2>🏆 لوحة الأبطال</h2><div class="tabs"><button data-t="all">الكل</button><button data-t="dw">ديوانيتي</button></div><div class="lb" id="lb"><div class="empty">⏳</div></div></div>`;
+  document.getElementById('again').onclick = play;
+  lbBind();
+}
+
+/* ---------- لوحة الأبطال ---------- */
+function lbBind(){
+  const tb = app.querySelectorAll('.tabs button');
+  const paint = () => { tb.forEach(b => b.classList.toggle('on', b.dataset.t === LBT)); loadLB(); };
+  tb.forEach(b => b.onclick = () => { LBT = b.dataset.t; paint(); });
+  paint();
+}
+function rows(list){
+  if (!list.length) return '';
+  const me = USER && USER.uid;
+  return list.map((x, i) => `<div class="r ${x.u === me ? 'me' : ''}"><span class="n">${i < 3 ? ['🥇','🥈','🥉'][i] : AR(i + 1)}</span><span class="t">${esc(x.n || 'لاعب')}</span><span class="s">${AR(x.s)}</span></div>`).join('');
+}
+async function loadLB(){
+  const el = document.getElementById('lb'); if (!el) return;
+  await authReady;
+  if (!USER){ try{ await signInAnonymously(auth); await new Promise(r => setTimeout(r, 50)); }catch(e){} }
+  const t = LBT;
+  try{
+    if (t === 'all'){
+      const v = (await get(query(ref(db, 'bsl/top'), orderByChild('s'), limitToLast(10)))).val() || {};
+      const list = Object.entries(v).map(([u, x]) => ({ u, ...x })).sort((a, b) => b.s - a.s).slice(0, 10);
+      if (LBT !== t) return;
+      el.innerHTML = rows(list) || '<div class="empty">ما فيه أحد للحين… كن أول بطل 🧭</div>';
+    } else {
+      const a = window.DW && DW.Active && DW.Active.get();
+      if (!a){ el.innerHTML = '<div class="empty">فعّل ديوانيتك عشان تشوف ترتيب شلتك.<br><a href="../dw.html">افتح الديوانية</a></div>'; return; }
+      const mem = (await get(ref(db, `dw/${a.g}/members`))).val() || {};
+      const us = Object.keys(mem);
+      const tops = await Promise.all(us.map(u => get(ref(db, `bsl/top/${u}`)).then(s => s.val()).catch(() => null)));
+      const list = us.map((u, i) => tops[i] ? { u, n: (mem[u] && mem[u].n) || tops[i].n, s: tops[i].s } : null).filter(Boolean).sort((a, b) => b.s - a.s);
+      if (LBT !== t) return;
+      el.innerHTML = `<div class="empty" style="padding:0 0 6px">🏕️ ${esc(a.n || 'ديوانيتي')}</div>` + (rows(list) || '<div class="empty">محد من الشلة لعب البوصلة للحين.</div>');
+    }
+  }catch(e){ el.innerHTML = '<div class="empty">ما قدرت أجيب الترتيب 😕</div>'; }
+}
+
+window.addEventListener('resize', () => { if (svg && G && G.code) focusOn(G.code, ZOOMED); });
+window.__bsl = { force: c => { if (G) G.pools = { 1: [], 2: [], 3: [c] }; } };
+start();
+</script>
+</body>
+</html>

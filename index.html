@@ -225,6 +225,10 @@
   .game[data-room="byq"] .game-icon{background:#F6EBD3;font-size:30px;box-shadow:inset 0 0 0 2px #C2531B}
   #roomTrans[data-room="byq"]{background:#C2531B}
   #roomTrans[data-room="byq"] .badge{background:#5B2A12;color:#F6EBD3;border-color:#F6EBD3}
+  .game[data-room="bsl"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%230f5b63'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23e8b04a'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%230c2233'/%3E%3C/svg%3E")}
+  .game[data-room="bsl"] .game-icon{background:#0c2233;font-size:30px}
+  #roomTrans[data-room="bsl"]{background:#0c2233}
+  #roomTrans[data-room="bsl"] .badge{background:#0f5b63;color:#e8b04a;border-color:#e8b04a}
   .game[data-room="hjn"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23F28C28'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%2316291b'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23FFF3DC'/%3E%3C/svg%3E")}
   .game[data-room="hjn"] .game-icon{background:#16291b;font-size:30px}
   .game[data-room="ajza"] .sadu-thin{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%230F5D4A'/%3E%3Cpolygon points='16,2 19,6 24,5 23,10 27,12 23,14 16,15 9,14 5,12 9,10 8,5 13,6' fill='%23C9962E'/%3E%3C/svg%3E")}
@@ -258,7 +262,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-20a";
+  window.DIWAN_V = "2026-12-20b";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -269,7 +273,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=8"></script>
+<script src="diwan-theme.js?v=9"></script>
 </head>
 <body>
 
@@ -359,8 +363,8 @@
 
     <div class="section-title shella-title">الشلة</div>
     <div class="shella">
-      <a class="sh dw" href="dw.html?v=1219e"><span class="e">🏕️</span><b>الديوانية</b><span id="dwAct">سجل شلتكم وبطل الشهر</span></a>
-      <a class="sh nt" href="night.html?v=1219e"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
+      <a class="sh dw" href="dw.html?v=1220b"><span class="e">🏕️</span><b>الديوانية</b><span id="dwAct">سجل شلتكم وبطل الشهر</span></a>
+      <a class="sh nt" href="night.html?v=1220b"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
     </div>
 
     <div class="section-title">الألعاب</div>
@@ -462,6 +466,19 @@
       <button class="how" type="button" onclick="DiwanHelp.open('byq')">❓ كيف تلعب البيرق؟</button>
       <a class="subbtn hidden" data-sub="by" href="subscribe.html?g=by">🔓 افتح كل فئات البيرق · <span class="ptxt">١٣٫٩٩ ريال</span></a>
 
+      <a class="game" href="bsl/" data-room="bsl" data-name="البوصلة">
+        <div class="sadu-thin"></div>
+        <div class="game-body">
+          <div class="game-icon">🧭</div>
+          <div>
+            <h3>البوصلة <span class="gbadge" style="background:#0f5b63;color:#e8b04a">جديدة · مجانية</span></h3>
+            <p>تطلع لك دولة على الخريطة، وش اسمها؟</p>
+          </div>
+          <span class="play">العب</span>
+        </div>
+      </a>
+      <button class="how" type="button" onclick="DiwanHelp.open('bsl')">❓ كيف تلعب البوصلة؟</button>
+
       <div class="game soon">
         <div class="sadu-thin"></div>
         <div class="game-body">
@@ -511,7 +528,7 @@
   });
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
-<script src="diwan-help.js?v=4"></script>
+<script src="diwan-help.js?v=5"></script>
 <script src="shop.js?v=3"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";

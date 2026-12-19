@@ -99,7 +99,7 @@
   html[data-theme="dark"] .hero .ic{background:none;box-shadow:none;border:0}
 </style>
 <link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=8"></script>
+<script src="diwan-theme.js?v=9"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -326,11 +326,20 @@ async function groupView(g, opt = {}){
     if (Active.get() && Active.get().g === g) Active.clear();
     app.innerHTML = `<a class="back" href="dw.html">→ ديوانياتي</a><div class="card"><div class="empty">ما لقيت الديوانية، يمكن انحذفت أو انطلعت منها.</div></div>`; return;
   }
+  if (old && old._bsl) G._bsl = old._bsl;
   MEMG[g] = G; LSC.set(ck, G);
   if (JSON.stringify(G) !== JSON.stringify(old)) paintGroup(g, G);
   const me = G.members[USER.uid];
   if (me.n !== myName()) update(ref(db, `dw/${g}/members/${USER.uid}`), { n: myName() }).catch(() => {});
   if (!old) set(ref(db, `udw/${USER.uid}/${g}`), { n: G.n, ...(G.owner === USER.uid ? { o: true } : {}) }).catch(() => {});
+  try{
+    const us = Object.keys(G.members);
+    const v = await Promise.all(us.map(u => get(ref(db, `bsl/top/${u}`)).then(x => x.val()).catch(() => null)));
+    const B = {}; us.forEach((u, i) => { if (v[i] && v[i].s) B[u] = v[i].s; });
+    const was = JSON.stringify((old && old._bsl) || {});
+    G._bsl = B; LSC.set(ck, G);
+    if (JSON.stringify(B) !== was && TAB === 'titles' && location.hash === '#g=' + g) paintGroup(g, G);
+  }catch(e){}
 }
 function paintGroup(g, G){
   queueMicrotask(snap);
@@ -365,6 +374,8 @@ function paintGroup(g, G){
       const best = all.filter(x => x.gw[gid]).sort((x, y) => y.gw[gid] - x.gw[gid])[0];
       if (best) T.push([GAMES[gid].i, (gid === 'night' ? 'بطل ' : 'ملك ') + GAMES[gid].n, nm(best.u), AR(best.gw[gid]) + ' فوز']);
     });
+    const bs = Object.entries(G._bsl || {}).filter(([u]) => M[u]).sort((x, y) => y[1] - x[1])[0];
+    if (bs) T.push(['🧭', 'ملك البوصلة', nm(bs[0]), AR(bs[1]) + ' نقطة']);
     const most = all.filter(x => x.p).sort((x, y) => y.p - x.p)[0];
     if (most) T.push(['🔥', 'ما يفوّت جلسة', nm(most.u), 'لعب ' + AR(most.p)]);
     const sniper = all.filter(x => x.p >= 5).sort((x, y) => y.w / y.p - x.w / x.p)[0];
@@ -406,6 +417,6 @@ function paintGroup(g, G){
   const lv = document.getElementById('leave'); if (lv) lv.onclick = async () => { if (!confirm('تطلع من الديوانية؟')) return; try{ await remove(ref(db, `dw/${g}/members/${USER.uid}`)); await remove(ref(db, `udw/${USER.uid}/${g}`)); if (act) Active.clear(); location.hash = ''; }catch(e){ toast('ما قدرت'); } };
 }
 </script>
-<script src="diwan-help.js?v=4"></script>
+<script src="diwan-help.js?v=5"></script>
 </body>
 </html>

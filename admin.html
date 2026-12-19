@@ -78,7 +78,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-20a";
+  window.DIWAN_V = "2026-12-20b";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -551,7 +551,7 @@
 
   // ---------- بلاغات سباق الحروف واللبيب والبيرق ----------
   const GWHY = { answer:["الجواب غلط","#a3211f"], question:["السؤال فيه خطأ","#5b3a22"], choice:["الخيارات","#7a3ea3"], other:["شي ثاني","#7a6248"] };
-  const GG = { letters:["🔤 سباق الحروف","#15102f"], lb:["🧠 اللبيب","#5a1016"], by:["🚩 البيرق","#C2531B"] };
+  const GG = { letters:["🔤 سباق الحروف","#15102f"], lb:["🧠 اللبيب","#5a1016"], by:["🚩 البيرق","#C2531B"], bsl:["🧭 البوصلة","#0f5b63"] };
   const BYFREE = ["gen","geo","isl","ksa","ani","riddle"];
   let GREPS = {}, gEdit = null;
   function gGroups(){
@@ -580,7 +580,7 @@
       ${gEdit && gEdit.i === i ? `<div class="edit"><textarea id="gQ">${esc(gEdit.r.q)}</textarea><input id="gA" value="${esc(gEdit.r.a)}" placeholder="الجواب">
         ${x.g === "by" ? `<input id="gW1" value="${esc(gEdit.r.w1)}" placeholder="خيار غلط ١"><input id="gW2" value="${esc(gEdit.r.w2)}" placeholder="خيار غلط ٢">` : '<small>في سباق الحروف افصل بين الأجوبة المقبولة بـ |</small>'}
         <div class="acts"><button class="ok" data-gs="${i}">💾 احفظ</button><button data-gc="1">إلغاء</button></div></div>` : ""}
-      <div class="acts">${x.g !== "lb" ? `<button data-ge="${i}">✏️ عدّل السؤال</button>` : ""}<button data-gd="${i}">✓ تمت المراجعة</button></div></div>`).join("");
+      <div class="acts">${x.g !== "lb" && x.g !== "bsl" ? `<button data-ge="${i}">✏️ عدّل السؤال</button>` : ""}<button data-gd="${i}">✓ تمت المراجعة</button></div></div>`).join("");
     const clear = async x => { const upd = {}; x.items.forEach(y => upd["grep/" + y.rid] = null); await update(ref(db), upd); x.items.forEach(y => delete GREPS[y.rid]); };
     $("greps").querySelectorAll("[data-gd]").forEach(b => b.onclick = async () => { b.disabled = true; try { await clear(list[+b.dataset.gd]); gEdit = null; renderG(); toast("انشالت ✓"); } catch(e){ toast("ما قدرت، تأكد من القواعد"); b.disabled = false; } });
     $("greps").querySelectorAll("[data-gc]").forEach(b => b.onclick = () => { gEdit = null; renderG(); });
