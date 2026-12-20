@@ -26,7 +26,7 @@
     apply(root.getAttribute("data-theme"));
   }
   // رقم إصدار ديوان اللي يطلع تحت — زِده مع كل تحديث
-  var NUM = "1.9";
+  var NUM = "2.0";
   function showVer(){
     var ar = NUM.replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; });
     document.querySelectorAll(".diwan-ver").forEach(function(e){ e.textContent = ar; });
