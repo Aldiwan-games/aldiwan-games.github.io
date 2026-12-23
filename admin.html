@@ -393,7 +393,7 @@
     $("reps").innerHTML = gs.map((g, i) => {
       const b = BANKW && BANKW[g.id];
       const q = b ? b.q : g.q, ans = b ? b.a.join(" | ") : g.a;
-      const whys = [...new Set(g.items.map(x => x.why))].map(w => { const [t, c] = WHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${t}</span>`; }).join("");
+      const whys = [...new Set(g.items.map(x => x.why))].map(w => { const [t, c] = WHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${esc(t)}</span>`; }).join("");
       const typed = [...new Set(g.items.filter(x => x.t).map(x => x.t))];
       const cat = b ? `<span class="why" style="background:#1B1035">${esc(CAT_NAMES[b.c] || b.c)}</span>` : "";
       const ed = editing === i && b ? `<div class="edit">
@@ -479,9 +479,9 @@
     if (!gs.length){ $("rreps").innerHTML = '<div class="empty">ما فيه بلاغات 👌</div>'; return; }
     $("rreps").innerHTML = gs.map((g, gi) => {
       const b = BANKR && BANKR[g.id];
-      const whys = [...new Set(g.items.map(x => x.why))].map(w => { const [t, c] = RWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${t}</span>`; }).join("");
+      const whys = [...new Set(g.items.map(x => x.why))].map(w => { const [t, c] = RWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${esc(t)}</span>`; }).join("");
       const list = b ? `<ol style="margin:6px 0;padding-inline-start:22px;font-size:14px">${b.a.map(a => `<li><b>${esc(a[0])}</b>${a.length > 1 ? ` <span style="color:var(--muted)">(${a.slice(1).map(esc).join("، ")})</span>` : ""}</li>`).join("")}</ol>` : '<div class="a">⚠️ السؤال مو موجود في البنك</div>';
-      const al = g.items.filter(x => x.why === "alias" && x.t && x.s != null);
+      const al = g.items.filter(x => x.why === "alias" && x.t && Number.isInteger(x.s) && (!b || (b.a && b.a[x.s])));
       const notes = g.items.filter(x => x.why !== "alias" && x.t);
       return `<div class="rep">
         <div class="hd">${whys}${g.items.length > 1 ? `<span class="why" style="background:#1b1411">×${g.items.length}</span>` : ""}<span style="font-size:12px;color:var(--muted);margin-inline-start:auto">${fmt(g.last)}</span></div>
@@ -537,7 +537,7 @@
     $("ajCount").textContent = list.length ? `(${list.length})` : "";
     if (!list.length){ $("ajreps").innerHTML = '<div class="empty">ما فيه بلاغات 👌</div>'; return; }
     $("ajreps").innerHTML = list.map((x, i) => `<div class="rep">
-      <div class="hd">${[...new Set(x.items.map(y => y.why))].map(w => { const [t, c] = AWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${t}</span>`; }).join("")}${x.items.length > 1 ? `<span class="why" style="background:#1b1411">×${x.items.length}</span>` : ""}<span style="font-size:12px;color:var(--muted);margin-inline-start:auto">الجزء ${x.j}</span></div>
+      <div class="hd">${[...new Set(x.items.map(y => y.why))].map(w => { const [t, c] = AWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${esc(t)}</span>`; }).join("")}${x.items.length > 1 ? `<span class="why" style="background:#1b1411">×${x.items.length}</span>` : ""}<span style="font-size:12px;color:var(--muted);margin-inline-start:auto">الجزء ${esc(x.j)}</span></div>
       <div class="q">${esc(x.q)}</div><div class="a">✅ ${esc(x.a || "")}</div>
       ${x.items.filter(y => y.t).map(y => `<div class="t">ملاحظة: <b>${esc(y.t)}</b></div>`).join("")}
       <div class="acts"><button data-aj="${i}">✓ تمت المراجعة</button></div></div>`).join("");
@@ -574,7 +574,7 @@
     $("grCount").textContent = list.length ? `(${list.length})` : "";
     if (!list.length){ $("greps").innerHTML = '<div class="empty">ما فيه بلاغات 👌</div>'; return; }
     $("greps").innerHTML = list.map((x, i) => `<div class="rep">
-      <div class="hd"><span class="why" style="background:${(GG[x.g] || ["", "#555"])[1]}">${(GG[x.g] || [x.g])[0]}</span>${[...new Set(x.items.map(y => y.why))].map(w => { const [t, c] = GWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${t}</span>`; }).join("")}${x.items.length > 1 ? `<span class="why" style="background:#1b1411">×${x.items.length}</span>` : ""}</div>
+      <div class="hd"><span class="why" style="background:${(GG[x.g] || ["", "#555"])[1]}">${esc((GG[x.g] || [x.g])[0])}</span>${[...new Set(x.items.map(y => y.why))].map(w => { const [t, c] = GWHY[w] || [w, "#7a6248"]; return `<span class="why" style="background:${c}">${esc(t)}</span>`; }).join("")}${x.items.length > 1 ? `<span class="why" style="background:#1b1411">×${x.items.length}</span>` : ""}</div>
       <div class="q">${esc(x.q)}</div>${x.a ? `<div class="a">✅ ${esc(x.a)}</div>` : ""}
       ${x.items.filter(y => y.t).map(y => `<div class="t">ملاحظة: <b>${esc(y.t)}</b></div>`).join("")}
       ${gEdit && gEdit.i === i ? `<div class="edit"><textarea id="gQ">${esc(gEdit.r.q)}</textarea><input id="gA" value="${esc(gEdit.r.a)}" placeholder="الجواب">
