@@ -475,9 +475,6 @@ function hostMain(){
     document.getElementById('nw').onclick = async () => { try{ await remove(ref(db, 'lt/' + code)); }catch(e){} LS.del('lt_room'); newRoom(); };
   }
   async function newRoom(){
-    if (FREE && !OWN){
-      try{ const s = await get(ref(db, 'ltfree/' + USER.uid)); if (s.exists()) return freeUsed(); }catch(e){}
-    }
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     for (let k = 0; k < 4; k++){
       const code = Array.from({ length:5 }, () => A[Math.floor(Math.random() * A.length)]).join('');
@@ -497,11 +494,6 @@ function hostMain(){
       <p class="muted">كل فريق يختار حرفه، وسؤال سهل ولا صعب. المنظّم يفتح الغرفة، والفرق تدخل بالباركود بدون حساب.</p></div>`;
     setDock(`<button class="btn" id="create">أنشئ غرفة</button>`);
     document.getElementById('create').onclick = () => DiwanHelp.login('letters/');
-  }
-  function freeUsed(){
-    app.innerHTML = `<div class="center"><div style="font-size:64px">🎁</div><h2>خلصت لعبتك المجانية</h2>
-      <p class="muted">أعجبتكم؟ افتحوا كل أسئلة سباق الحروف (أكثر من ٢٠٠٠ سؤال) والعبوا بلا حدود.</p></div>`;
-    setDock(`<a class="btn" style="text-align:center;text-decoration:none" href="../subscribe.html?g=letters">🔓 اشترك</a><a class="btn ghost small" style="text-align:center;text-decoration:none" href="../">رجوع لديوان</a>`);
   }
   function openRoom(code){
     CODE = code; let first = true;
@@ -538,7 +530,6 @@ function hostMain(){
     const b = L.map((_, l) => [0, 1, 2].some(d => avail(l, d)) ? -1 : FREE_B);
     ST = { ph:'pick', t:0, n, sc:Array(n).fill(0), b, x2u:Array(n).fill(0), chu:Array(n).fill(0), l:-1, d:0, x2:0, x2a:0, run:0, to:0, dl:0, rs:1, el:[], bw:-1, pr:{}, msg:'', ri:'' };
     CUR = null; H = []; LS.set('lt_teams', teams().map(t => t.n));
-    if (FREE && !OWN) set(ref(db, 'ltfree/' + USER.uid), serverTimestamp()).catch(() => {});
     push(); render();
   }
   function doPick(l){
@@ -683,7 +674,7 @@ function hostMain(){
     $('undo') && ($('undo').onclick = undo);
     $('newq') && ($('newq').onclick = () => { const nq = pickQ(ST.l, ST.d, CUR && CUR.id); if (!nq) return toast('ما فيه سؤال ثاني لهالحرف'); CUR = nq; held = false; saveLocal(); render(); toast('تغيّر السؤال 🔄', true); });
     $('end') && ($('end').onclick = () => { if (confirm('تنهي اللعبة الحين وتطلع النتيجة؟')){ ST.ph = 'end'; SFX.win(); push(); render(); } });
-    $('again') && ($('again').onclick = () => { if (FREE && !OWN){ remove(ref(db, 'lt/' + CODE)).catch(() => {}); LS.del('lt_room'); return freeUsed(); } ST = { ph:'lobby' }; CUR = null; push(); render(); });
+    $('again') && ($('again').onclick = () => { ST = { ph:'lobby' }; CUR = null; push(); render(); });
     const a = $('ans');
     if (a){
       const show = e => { e.preventDefault(); held = true; a.classList.add('show'); a.textContent = CUR ? CUR.a.split('|').join(' / ') : ''; vib(15); };
@@ -715,7 +706,7 @@ function hostMain(){
       ${tm.length < 4 ? '<button class="btn ghost small" id="add">＋ أضف فريق</button>' : ''}
       <h3>وقت الجواب ⏱️</h3>
       <div class="seg" id="tsec">${[10, 20, 30].map(v => `<button data-v="${v}" class="${v === tsec ? 'on' : ''}">${AR(v)} ثانية</button>`).join('')}</div>
-      ${FREE && !OWN ? '<div class="lockbox">🎁 هذي لعبتك المجانية (لوحة كاملة). تبي كل الأسئلة؟ <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>' : ''}
+      ${FREE && !OWN ? '<div class="lockbox">🎁 النسخة المجانية: العبوا كم ما تبون، بس الأسئلة تتكرر. تبي كل الأسئلة؟ <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>' : ''}
     </div>`;
     setDock(`<button class="btn" id="start" ${tm.length >= 2 ? '' : 'disabled'}>ابدأ اللعبة 🏁</button>`);
     const $ = id => document.getElementById(id);

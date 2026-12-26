@@ -550,6 +550,10 @@ function renderEnd(){
     <div class="board">${tiles}</div><p class="small muted">الباهتة = كلمات ما انكشفت</p>
     <button class="btn ghost small" id="wrep">🚩 فيه كلمة غريبة أو غلط؟</button></div>`;
   if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('lbb', app.querySelector('.final'));
+  if (isHost()){
+    const up = () => { const f = app.querySelector('.final'); if (HSUB === false && f && !f.querySelector('.lockbox')) f.insertAdjacentHTML('beforeend', '<div class="lockbox">🎁 النسخة المجانية كلماتها تتكرر. أعجبتكم؟ افتحوا أكثر من ٥٠٠ كلمة · <a href="../subscribe.html?g=lb">اشترك 🔓</a></div>'); };
+    HSUB === null ? hasSub().then(v => { HSUB = v; up(); }) : up();
+  }
   const wr = document.getElementById('wrep'); if (wr) wr.onclick = () => window.DW && DW.report({ g: 'lb', q: 'كلمات اللبيب: ' + W.join('، '), ref: st.gid, ph: 'اكتب الكلمة الغريبة ووش المشكلة' });
   setDock(host ? `<button class="btn" id="again">🔄 لعبة جديدة</button>` : '');
   const ag = document.getElementById('again'); if (ag) ag.onclick = backToLobby;
@@ -621,6 +625,7 @@ async function hostTick(){
 }
 
 /* ---------- بداية لعبة ---------- */
+let HSUB = null;   // اشتراك المنظّم، لعرض دعوة الاشتراك آخر اللعبة
 async function hasSub(){
   if (USER.email === OWNER) return true;
   try{ return (await get(ref(db, `subs/${uid()}/${GAME}`))).exists(); }catch(e){ return false; }
@@ -629,10 +634,7 @@ async function startGame(){
   const btn = document.getElementById('start'); if (btn) btn.disabled = true;
   try{
     const sub = await hasSub();
-    if (!sub){
-      const fr = await get(ref(db, 'lbfree/' + uid()));
-      if (fr.exists()) return freeUsedScreen();
-    }
+    HSUB = sub;
     const bs = await get(ref(db, `bank/lb/${sub ? 'full' : 'free'}`));
     let bank = toArr(bs.val()).filter(Boolean);
     if (bank.length < 25){ toast('ما قدرت أجيب الكلمات، حدّث الصفحة'); if (btn) btn.disabled = false; return; }
@@ -643,7 +645,6 @@ async function startGame(){
     const first = Math.random() < .5 ? 0 : 1;
     const roles = shuffle([...Array(first === 0 ? 9 : 8).fill('0'), ...Array(first === 1 ? 9 : 8).fill('1'), ...Array(7).fill('n'), 'k']).join('');
     const gid = 'g' + Date.now().toString(36);
-    if (!sub) await set(ref(db, 'lbfree/' + uid()), { at: serverTimestamp(), code: CODE });
     await set(ref(db, 'lbkey/' + CODE), roles);
     KEYH = { gid, k: roles };
     await update(ref(db, `lb/${CODE}`), {
@@ -652,12 +653,6 @@ async function startGame(){
       mk: null, act: null
     });
   }catch(e){ console.error(e); toast('ما قدرت أبدأ، تأكد من النت'); if (btn) btn.disabled = false; }
-}
-function freeUsedScreen(){
-  setDock(`<a class="btn" href="../subscribe.html?g=lb" style="display:block;text-align:center;text-decoration:none">🔓 افتح كل كلمات اللبيب</a><button class="btn ghost small" id="back">رجوع</button>`);
-  app.innerHTML = `<div class="center"><div style="font-size:64px">🧠</div><h2>خلصت لعبتك المجانية</h2>
-    <div class="lockbox">النسخة المجانية فيها لعبة وحدة. اشترك في اللبيب وتفتح لك مئات الكلمات وألعاب بلا حدود.</div></div>`;
-  document.getElementById('back').onclick = render;
 }
 async function backToLobby(){
   try{ await update(ref(db, `lb/${CODE}`), { st: { ph: 'lobby', gid: 'g' + Date.now().toString(36) }, mk: null, act: null }); await remove(ref(db, 'lbkey/' + CODE)); }catch(e){}
