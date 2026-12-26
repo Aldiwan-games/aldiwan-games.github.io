@@ -285,7 +285,7 @@ function result(kind, typed){
   s.querySelector('#rp').onclick = () => { if (window.DW && DW.report) DW.report({ g: 'bsl', q: d[0] + ' · ' + d[3], a: 'العاصمة: ' + d[2], ref: c }); };
 }
 async function end(quit, all){
-  const best = LS.get('bsl_best', 0), rec = G.s > best;
+  const best = LS.get('bsl_best', 0), rec = real() && G.s > best;
   if (rec) LS.set('bsl_best', G.s);
   let saved = false;
   if (!quit && G.s > 0 && real()){
@@ -302,7 +302,7 @@ async function end(quit, all){
     <div class="big">${AR(G.s)}</div>
     ${rec && G.s ? '<span class="rec">🎉 رقم قياسي جديد لك</span>' : ''}
     <div class="stats"><span>✅ ${AR(G.ok)} دولة</span><span>🧭 ${AR(G.n)} سؤال</span></div>
-    ${!real() && G.s ? '<div class="card empty">سجّل دخولك في ديوان عشان تدخل لوحة الأبطال 🏆<br><a href="../">سجّل من الرئيسية</a></div>' : ''}
+    ${!real() && G.s ? '<div class="card empty">سجّل دخولك في ديوان عشان تدخل لوحة الأبطال 🏆<br><a href="../#login">سجّل من هنا</a></div>' : ''}
     <button class="btn" id="again">🔁 العب مرة ثانية</button><div class="gap"></div>
     <div class="card"><h2>🏆 لوحة الأبطال</h2><div class="tabs"><button data-t="all">الكل</button><button data-t="dw">ديوانيتي</button></div><div class="lb" id="lb"><div class="empty">⏳</div></div></div>`;
   document.getElementById('again').onclick = play;

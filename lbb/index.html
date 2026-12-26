@@ -304,12 +304,6 @@ let ROOM, KEY = null, KEYGID = null, pendingName = false, onSet = false;
 })();
 
 function homeScreen(msg){
-  if (!realUser()){
-    setDock('<a class="btn" href="../" style="display:block;text-align:center;text-decoration:none">سجّل دخولك من ديوان</a>');
-    app.innerHTML = `<div class="center">${logoHTML()}<p class="muted">المنظّم لازم يكون داخل بحسابه في ديوان عشان يفتح غرفة.</p><p class="small muted">واللاعبين يدخلون بالباركود بدون حساب.</p></div>`;
-    try{ sessionStorage.setItem('diwan_go', 'lbb/'); }catch(e){}
-    return;
-  }
   setDock('<button class="btn" id="create">🧠 أنشئ غرفة</button>');
   app.innerHTML = `<div class="center">${logoHTML()}
     <div class="card stack" style="text-align:start">
@@ -317,7 +311,7 @@ function homeScreen(msg){
       <p>🧩 الفريق يخمّن كلماته من التلميح، وأول فريق يكشف كلماته كلها يفوز.</p>
       <p>☠️ وانتبهوا من <b>الكلمة القاتلة</b>: اللي يكشفها يخسر على طول!</p>
     </div>${msg ? `<p class="small" style="color:var(--bad)">${esc(msg)}</p>` : ''}</div>`;
-  document.getElementById('create').onclick = () => { pendingName = true; nameScreen(true); };
+  document.getElementById('create').onclick = () => { if (!realUser()) return DiwanHelp.login('lbb/'); pendingName = true; nameScreen(true); };
 }
 function logoHTML(){ return `<div class="logo"><div style="font-size:54px">🧠</div><h1>اللبيب</h1><p class="tag">الجيّد يفهمها وهي طايرة</p></div>`; }
 
@@ -670,7 +664,7 @@ async function backToLobby(){
   KEY = null; KEYGID = null; KEYH = null; lastRv = '';
 }
 </script>
-<script src="../diwan-help.js?v=6"></script>
+<script src="../diwan-help.js?v=7"></script>
 <a id="diwanBack" href="../" style="position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(62,10,15,.92);color:#F6EBD3;font:700 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #E2B655;direction:rtl">ديوان →</a>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };

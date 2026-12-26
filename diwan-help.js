@@ -253,5 +253,20 @@
     c.querySelector('.dg-band').style.backgroundImage = band(g);
     box.appendChild(c);
   }
-  window.DiwanHelp = { open, close, guest };
+  /* الزائر ضغط على شي يحتاج حساب: نقول له سجّل دخول، وبعدها يرجع لنفس اللعبة */
+  function login(path, title){
+    if (document.getElementById('dl-back')) return;
+    const b = document.createElement('div'); b.id = 'dl-back';
+    b.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:'Tajawal',system-ui,sans-serif";
+    b.innerHTML = `<div role="dialog" aria-modal="true" style="background:#f4ecdc;color:#3b2414;border:2px solid #5b3a22;border-radius:20px;max-width:360px;width:100%;padding:22px 18px 16px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.45)">
+      <div style="font-size:42px;line-height:1.2">🔑</div>
+      <p style="font-size:22px;font-weight:800;margin:6px 0 4px;color:#3b2414">سجّل دخول</p>
+      <p style="font-size:15.5px;line-height:1.7;margin:0 0 16px;color:#5b3a22">${title || 'عشان تفتح غرفتك وتلعب مع ربعك. الحساب مجاني وياخذ دقيقة.'}</p>
+      <a data-go href="../#login" style="display:block;text-decoration:none;border-radius:14px;padding:13px 10px;font-weight:800;font-size:18px;background:#5b3a22;color:#f4ecdc;box-shadow:0 4px 0 #3b2414">سجّل دخول</a>
+      <button type="button" data-x style="margin-top:12px;border:none;background:none;color:#5b3a22;font:700 15px 'Tajawal',system-ui,sans-serif;padding:8px 16px;cursor:pointer">رجوع</button></div>`;
+    b.querySelector('[data-go]').onclick = () => { try { sessionStorage.setItem('diwan_go', path); } catch(e){} };
+    b.onclick = e => { if (e.target === b || e.target.closest('[data-x]')) b.remove(); };
+    document.body.appendChild(b);
+  }
+  window.DiwanHelp = { open, close, guest, login };
 })();

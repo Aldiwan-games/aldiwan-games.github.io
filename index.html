@@ -104,8 +104,9 @@
   .hidden{display:none!important}
   .guest-note{text-align:center;font-weight:800;font-size:17px;margin:0 0 12px;line-height:1.7}
   .guest-note small{display:block;font-weight:500;font-size:14px;color:var(--muted)}
-  body.guest #accountBtn,body.guest .shella,body.guest .shella-title,body.guest .gbadge{display:none!important}
-  body.guest #authView{margin-top:22px;scroll-margin-top:16px}
+  .auth-back{display:block;margin:0 auto 14px;border:none;background:none;color:var(--brown);font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+  footer .mail{padding:8px 12px 0;font-size:14px}
+  footer .mail a{color:#1a5fb4;font-weight:700}
   .guest-go{display:none}
   body.guest .guest-go{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:16px;margin:0 0 18px;padding:13px 10px;border-radius:14px;background:var(--brown);color:var(--sand);box-shadow:0 4px 0 var(--brown-dark,#3b2414)}
 
@@ -262,7 +263,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-20d";
+  window.DIWAN_V = "2026-12-27a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -272,8 +273,8 @@
     }).catch(() => {});
   })();
 </script>
-<link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=11"></script>
+<link rel="stylesheet" href="diwan-theme.css?v=3">
+<script src="diwan-theme.js?v=12"></script>
 </head>
 <body>
 
@@ -300,7 +301,7 @@
   (function(){
     const w = document.getElementById("welcome");
     let seen = false; try { seen = !!sessionStorage.getItem("diwan_seen"); } catch(e){}
-    if (seen) { w.remove(); return; }
+    if (seen || location.hash === "#login") { w.remove(); return; }
     document.getElementById("enterBtn").onclick = () => {
       try { sessionStorage.setItem("diwan_seen", "1"); } catch(e){}
       w.classList.add("leave");
@@ -320,10 +321,11 @@
 <main>
 
   <!-- ===== شاشة الدخول ===== -->
-  <section id="authView" class="card">
+  <section id="authView" class="card hidden">
     <div class="sadu-thin"></div>
     <div class="card-body">
-      <p id="guestNote" class="guest-note hidden">تبي تسوي غرفتك وتلعب مع شلتك؟ 🎉<small>سوّ حسابك المجاني بدقيقة</small></p>
+      <button id="authBack" class="auth-back" type="button">→ رجوع للألعاب</button>
+      <p id="guestNote" class="guest-note">سوّ حسابك المجاني بدقيقة 🎉<small>تفتح غرفتك، وتلعب مع شلتك، وتنحفظ نتايجك</small></p>
       <div class="tabs">
         <button class="tab active" data-mode="login">تسجيل دخول</button>
         <button class="tab" data-mode="signup">حساب جديد</button>
@@ -350,16 +352,16 @@
   </section>
 
   <!-- ===== واجهة ديوان بعد الدخول ===== -->
-  <section id="appView" class="hidden">
+  <section id="appView">
     <div class="welcome">
       <div>
         <h2 id="hello">هلا والله</h2>
         <p>اختر لعبة الجمعة</p>
       </div>
-      <a id="accountBtn" class="logout" href="account.html" id="accLink" style="text-decoration:none">👤 حسابي</a>
+      <a id="accountBtn" class="logout" href="account.html" style="text-decoration:none">👤 حسابي</a>
     </div>
 
-    <a class="guest-go" href="#authView">🎉 سوّ حسابك المجاني وابدأ غرفتك ↓</a>
+    <a class="guest-go" href="#login">🎉 سوّ حسابك المجاني وافتح غرفتك</a>
 
     <div class="section-title shella-title">الشلة</div>
     <div class="shella">
@@ -500,15 +502,19 @@
   // لو اللاعب مسجّل دخول من قبل، نعرض الألعاب على طول بدل ما تومض صفحة التسجيل
   (function(){
     let n = null; try { n = localStorage.getItem("diwan_in"); } catch(e){}
-    if (n === null) return;
-    document.getElementById("authView").classList.add("hidden");
-    document.getElementById("appView").classList.remove("hidden");
+    if (n === null) {   // زائر: يشوف الألعاب ويلعب بدون حساب
+      document.body.classList.add("guest");
+      const b = document.getElementById("accountBtn"); b.textContent = "👤 دخول"; b.setAttribute("href", "#login");
+      if (location.hash === "#login") { document.getElementById("authView").classList.remove("hidden"); document.getElementById("appView").classList.add("hidden"); }
+      return;
+    }
     document.getElementById("hello").textContent = n ? `هلا والله يا ${n} 👋` : "هلا والله 👋";
   })();
 </script>
 
 <footer>
   <p class="legal"><a href="policies.html#privacy">سياسة الخصوصية</a> · <a href="policies.html#terms">الشروط والأحكام</a> · <a href="policies.html#refund">سياسة الاسترجاع</a></p>
+  <p class="mail">للتواصل: <a href="mailto:diwan.games.sa@gmail.com">diwan.games.sa@gmail.com</a></p>
   <p>ديوان · الإصدار <span class="diwan-ver"></span></p>
   <div class="sadu"></div>
 </footer>
@@ -518,7 +524,6 @@
   document.querySelectorAll('a.game[data-room]').forEach(a => {
     a.addEventListener('click', e => {
       e.preventDefault();
-      if (document.body.classList.contains('guest')) { if (window.DiwanHelp) DiwanHelp.open(a.dataset.room); return; }
       const t = document.getElementById('roomTrans');
       t.dataset.room = a.dataset.room;
       t.querySelector('.badge').textContent = a.dataset.name;
@@ -528,7 +533,7 @@
   });
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
-<script src="diwan-help.js?v=6"></script>
+<script src="diwan-help.js?v=7"></script>
 <script src="shop.js?v=3"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -564,7 +569,7 @@
   const auth = getAuth(app);
   auth.languageCode = "ar";
 
-  let mode = "login";
+  let mode = "login", signing = false;
   document.querySelectorAll(".tab").forEach(tab => {
     tab.onclick = () => {
       mode = tab.dataset.mode;
@@ -600,15 +605,18 @@
     $("submitBtn").disabled = true;
     try {
       if (mode === "signup") {
+        signing = true;   // ننتظر الاسم ينحفظ قبل ما ننقله
         const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await updateProfile(cred.user, { displayName: name });
-        showApp(cred.user);
+        try { await updateProfile(cred.user, { displayName: name }); } catch(e) { console.warn(e); }
+        signing = false;
+        enter(cred.user);
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
     } catch (e) {
       msg(errText(e));
     } finally {
+      signing = false;
       $("submitBtn").disabled = false;
     }
   };
@@ -628,10 +636,11 @@
       const f = FROM; FROM = null;
       try { sessionStorage.removeItem("diwan_from"); } catch(e){}
       if (mode === "signup") logGuest(f, "s");
-      document.body.classList.remove("guest"); $("guestNote").classList.add("hidden");
       $("hello").nextElementSibling.textContent = "اختر لعبة الجمعة";
-      $("appView").before($("authView"));
     }
+    document.body.classList.remove("guest");
+    $("accountBtn").textContent = "👤 حسابي"; $("accountBtn").setAttribute("href", "account.html");
+    if (location.hash === "#login") history.replaceState(null, "", location.pathname + location.search);
     const name = user.displayName ? user.displayName.split(" ")[0] : "";
     $("hello").textContent = name ? `هلا والله يا ${name} 👋` : "هلا والله 👋";
     try { localStorage.setItem("diwan_in", name); } catch(e){}
@@ -642,9 +651,9 @@
 
   // علامة كل لعبة: مفتوحة ♾️ أو مجانية 🎁
   async function showBadges(user){
-    const owner = (user.email || "").toLowerCase() === "slfz15599@gmail.com";
+    const owner = ((user && user.email) || "").toLowerCase() === "slfz15599@gmail.com";
     let subs = {};
-    if (!owner) { try { subs = (await dbGet(dbRef(getDatabase(app), "subs/" + user.uid))).val() || {}; } catch(e) {} }
+    if (user && !owner) { try { subs = (await dbGet(dbRef(getDatabase(app), "subs/" + user.uid))).val() || {}; } catch(e) {} }
     document.querySelectorAll("[data-sub]").forEach(a => a.classList.toggle("hidden", owner || !!subs[a.dataset.sub]));
     if (window.DIWAN_SHOP) document.querySelectorAll(".ptxt").forEach(x => x.textContent = window.DIWAN_SHOP.priceText);
     document.querySelectorAll("[data-badge]").forEach(b => {
@@ -670,28 +679,38 @@
     try { if (localStorage.getItem(key) === (k === "s" ? "1" : day)) return; localStorage.setItem(key, k === "s" ? "1" : day); } catch(e){}
     dbPush(dbRef(getDatabase(app), "gcta"), { g, k, at: serverTimestamp() }).catch(() => {});
   }
+  // شاشة الدخول ما تطلع إلا لو طلبها الزائر (#login)
+  function authScreen(){
+    const on = document.body.classList.contains("guest") && location.hash === "#login";
+    $("authView").classList.toggle("hidden", !on);
+    $("appView").classList.toggle("hidden", on);
+    if (on) scrollTo(0, 0);
+  }
+  addEventListener("hashchange", authScreen);
+  document.querySelector(".guest-go").addEventListener("click", () => { document.querySelector('.tab[data-mode="signup"]').click(); });
+  $("authBack").onclick = () => {
+    try { sessionStorage.removeItem("diwan_go"); } catch(e){}
+    history.replaceState(null, "", location.pathname + location.search); authScreen();
+  };
   function showGuest(){
     document.body.classList.add("guest");
     $("hello").textContent = "هلا والله! 👋";
-    $("hello").nextElementSibling.textContent = "جيت من " + GNAMES[FROM] + "، وهذي ألعاب ديوان كلها";
-    $("guestNote").classList.remove("hidden");
-    $("appView").after($("authView"));
-    const t = document.querySelector('.tab[data-mode="signup"]'); if (t && mode !== "signup") t.click();
-    $("appView").classList.remove("hidden"); $("authView").classList.remove("hidden");
-    logGuest(FROM, "v");
+    $("hello").nextElementSibling.textContent = FROM ? "جيت من " + GNAMES[FROM] + "، وهذي ألعاب ديوان كلها" : "هذي ألعاب ديوان، اختر وحدة وجرّب";
+    $("accountBtn").textContent = "👤 دخول"; $("accountBtn").setAttribute("href", "#login");
+    showBadges(null); authScreen();
+    if (FROM) logGuest(FROM, "v");
   }
-  if (FROM) { try { localStorage.getItem("diwan_in") === null && showGuest(); } catch(e){ showGuest(); } }
+  function enter(user){
+    let go = null; try{ go = sessionStorage.getItem("diwan_go"); sessionStorage.removeItem("diwan_go"); }catch(e){}
+    if (go && /^([a-z]+\/|dw\.html(#i=[A-Za-z0-9]{6})?|night\.html|subscribe\.html\?g=[a-z]+)$/.test(go)) return location.replace(go);
+    showApp(user);
+  }
+  if (document.body.classList.contains("guest")) showGuest();
   onAuthStateChanged(auth, user => {
-    if (user && !user.isAnonymous){
-      let go = null; try{ go = sessionStorage.getItem("diwan_go"); sessionStorage.removeItem("diwan_go"); }catch(e){}
-      if (go && /^([a-z]+\/|dw\.html(#i=[A-Za-z0-9]{6})?|night\.html)$/.test(go)) return location.replace(go);
-      showApp(user);
-    }
+    if (user && !user.isAnonymous){ if (!signing) enter(user); }
     else {
       try { localStorage.removeItem("diwan_in"); } catch(e){}
-      if (FROM) { if (!document.body.classList.contains("guest")) showGuest(); return; }
-      $("appView").classList.add("hidden");
-      $("authView").classList.remove("hidden");
+      showGuest();
     }
   });
 </script>

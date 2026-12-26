@@ -140,7 +140,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const fbApp = initializeApp({
   apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
@@ -156,7 +156,6 @@ const auth = getAuth(fbApp);
 let USER = null;
 const authReady = new Promise(res => { onAuthStateChanged(auth, u => { USER = u; res(); }); });
 const realUser = () => !!USER && !USER.isAnonymous;
-const goLogin = () => location.replace('../');
 
 /* ---------- أدوات ---------- */
 const app = document.getElementById('app');
@@ -244,7 +243,6 @@ function loadBank(){
   if (bankP) return bankP;
   bankP = (async () => {
     await authReady;
-    if (!realUser()) throw new Error('login');
     let snap, free = false;
     try { snap = await get(ref(db, 'bank/rtb/full')); if (!snap.exists()) throw 0; }
     catch(e){ snap = await get(ref(db, 'bank/rtb/free')); free = true; }
@@ -498,10 +496,15 @@ function finish(){
 }
 
 /* ---------- البداية ---------- */
+function guestHome(){   // لو ما قدر الزائر يوصل للأسئلة المجانية، نطلب منه يسجّل بدل رسالة خطأ
+  app.innerHTML = '<div class="center" style="text-align:center"><div style="font-size:64px">🏆</div><h2>رتّبها</h2><p class="muted">فريقين وسؤال فيه أعلى ٥، مين يكشف أكثر؟</p></div>';
+  setDock('<button class="btn" id="go">لعبة جديدة 🎬</button>');
+  document.getElementById('go').onclick = () => DiwanHelp.login('rtb/', 'عشان تبدأ اللعبة مع ربعك. الحساب مجاني وياخذ دقيقة.');
+}
 authReady.then(async () => {
-  if (!realUser()) return goLogin();
+  if (!USER){ try{ USER = (await signInAnonymously(auth)).user; }catch(e){ app.innerHTML = '<div class="center"><h2>ما قدرت أتصل 😕</h2><p class="muted">تأكد من النت وحدّث الصفحة.</p></div>'; return; } }   // زائر: يلعب بدون حساب
   try { await loadBank(); }
-  catch(e){ app.innerHTML = '<div class="center" style="text-align:center"><h2>ما قدرت أجيب الأسئلة 😕</h2><p class="muted">تأكد من النت وحدّث الصفحة.</p></div>'; setDock('<button class="btn" onclick="location.reload()">حدّث 🔄</button>'); return; }
+  catch(e){ if (!realUser()) return guestHome(); app.innerHTML = '<div class="center" style="text-align:center"><h2>ما قدرت أجيب الأسئلة 😕</h2><p class="muted">تأكد من النت وحدّث الصفحة.</p></div>'; setDock('<button class="btn" onclick="location.reload()">حدّث 🔄</button>'); return; }
   renderHome();
 });
 </script>
@@ -509,7 +512,7 @@ authReady.then(async () => {
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('rtb')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=6"></script>
+<script src="../diwan-help.js?v=7"></script>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 </script>

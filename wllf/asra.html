@@ -175,8 +175,7 @@ const toArr = v => Array.isArray(v) ? v.filter(x => x != null) : Object.values(v
 function loadBank(){
   if (bankP) return bankP;
   bankP = (async () => {
-    await authReady;
-    if (!realUser()) throw new Error('login');
+    await ensureAuth();
     let snap, free = false;
     try { snap = await get(ref(db, 'bank/wllf/full')); }
     catch(e){ snap = await get(ref(db, 'bank/wllf/free')); free = true; }
@@ -187,7 +186,6 @@ function loadBank(){
   bankP.catch(() => { bankP = null; });
   return bankP;
 }
-const goLogin = () => location.replace('../');
 let offset = 0;
 onValue(ref(db, '.info/serverTimeOffset'), s => { offset = s.val() || 0; });
 const now = () => Date.now() + offset;
@@ -334,7 +332,7 @@ function renderHome(msg = ''){
   const go = () => { const v = c.value.trim().toUpperCase(); if (v.length === 4) openRoom(v); else renderHome('الكود ٤ حروف.'); };
   document.getElementById('join').onclick = go;
   c.onkeydown = e => { if (e.key === 'Enter') go(); };
-  document.getElementById('create').onclick = () => { S.pendingCreate = true; S.code = null; renderName(); };
+  document.getElementById('create').onclick = () => { if (!realUser()) return DiwanHelp.login('wllf/'); S.pendingCreate = true; S.code = null; renderName(); };
 }
 
 async function openRoom(code){
@@ -544,7 +542,7 @@ function pickQuestions(cats, count){
 }
 async function startGame(){
   try { await loadBank(); }
-  catch(e){ toast(e.message === 'login' ? 'سجّل دخولك في ديوان أول' : 'ما قدرت أجيب الأسئلة، تأكد من النت'); if (e.message === 'login') setTimeout(goLogin, 1200); return; }
+  catch(e){ toast('ما قدرت أجيب الأسئلة، تأكد من النت'); return; }
   if (!(await claim('lobby', 'q:0'))) return;
   const st = S.room.settings, qs = pickQuestions(st.cats, st.count);
   const upd = { qs, total:qs.length, dur:st.dur, status:'q', qi:0, qStart:serverTimestamp(), step:'q:0', answers:null, res:null };
@@ -858,14 +856,14 @@ async function shareCard(){
 
 /* ---------- البداية ---------- */
 const param = (new URLSearchParams(location.search).get('r') || '').trim().toUpperCase();
-if (param.length === 4){ openRoom(param); loadBank().then(() => { S.lastSettings = ''; }).catch(() => {}); }
-else authReady.then(() => { if (!realUser()) return goLogin(); renderHome(); loadBank().catch(() => {}); });
+if (param.length === 4){ openRoom(param); authReady.then(() => { if (!realUser()) throw 0; return loadBank(); }).then(() => { S.lastSettings = ''; }).catch(() => {}); }
+else authReady.then(() => { renderHome(); if (realUser()) loadBank().catch(() => {}); });
 </script>
 <div class="diwanSadu bottom"></div>
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('wllf')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:none;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=6"></script>
+<script src="../diwan-help.js?v=7"></script>
 <script>
 (function(){
   var b=document.getElementById('diwanBack');

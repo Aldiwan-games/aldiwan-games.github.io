@@ -44,6 +44,7 @@ html[data-theme="dark"] .ok{background:#1f2d17;color:#c3dba6}
 html[data-theme="dark"] .tag.wait,
 html[data-theme="dark"] .state.wait{background:#3a2e10;color:#f1cf74}
 html[data-theme="dark"] footer .legal a,
+html[data-theme="dark"] footer .mail a,
 html[data-theme="dark"] .toc a,
 html[data-theme="dark"] .agree a,
 html[data-theme="dark"] .state a{color:#8cb8ff!important}

@@ -120,7 +120,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const fbApp = initializeApp({
   apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
@@ -165,11 +165,13 @@ let P = LS.get('ajza_p', {});                 // { juz: نجوم }
 const total = () => Object.values(P).reduce((a, b) => a + (b || 0), 0);
 const unlocked = j => { const i = ORDER.indexOf(j); return i === 0 || (P[ORDER[i - 1]] || 0) > 0; };
 const current = () => ORDER.find(j => !(P[j] > 0)) || null;
+const isReal = () => !!USER && !USER.isAnonymous;
+const saveP = () => { if (isReal()) LS.set('ajza_p', P); };   // الزائر ما ينحفظ له شي
 async function syncLoad(){
   try{ const v = (await get(ref(db, 'ajza/' + USER.uid))).val() || {};
     let ch = false; for (const k in v){ if ((v[k] || 0) > (P[k] || 0)){ P[k] = v[k]; ch = true; } }
     for (const k in P){ if ((P[k] || 0) > (v[k] || 0)) ch = true; }
-    LS.set('ajza_p', P); if (ch) syncSave(); }catch(e){ console.warn(e); }
+    saveP(); if (ch) syncSave(); }catch(e){ console.warn(e); }
 }
 function syncSave(){ if (!USER || USER.isAnonymous) return; const o = {}; for (const k in P) if (P[k] > 0) o[k] = P[k]; set(ref(db, 'ajza/' + USER.uid), o).catch(e => console.warn(e)); }
 
@@ -232,7 +234,7 @@ function pick(k){
 function finish(){
   const wrong = G.res.filter(r => !r).length, s = starsFor(wrong), j = G.j, prev = P[j] || 0;
   const nextJ = ORDER[ORDER.indexOf(j) + 1];
-  if (s > prev){ P[j] = s; LS.set('ajza_p', P); syncSave(); }
+  if (s > prev){ P[j] = s; saveP(); syncSave(); }
   if (s){ SFX.win(); burst(s === 3 ? '⭐' : '✨'); } else SFX.no();
   const right = G.res.length - wrong;
   const msg = s === 3 ? 'ما شاء الله! كاملة 🌟' : s === 2 ? 'أحسنت، قريب من الكمال 👏' : s === 1 ? 'عدّيت المرحلة 👍' : 'ما عدّيت هالمرة، حاول مرة ثانية 💪';
@@ -268,7 +270,7 @@ function reportSheet(x){
     const b = e.target.closest('button'); if (!b && e.target !== m) return;
     if (!b || !b.dataset.k){ m.remove(); return; }
     const t = document.getElementById('note').value.trim(); m.remove();
-    try{ await set(ref(db, `ajzarep/${x.id}-${USER.uid.slice(0, 8)}`), { id:x.id, j:x.j, q:x.q.slice(0, 200), a:x.ok.slice(0, 60), why:b.dataset.k, ...(t ? { t:t.slice(0, 80) } : {}), at:serverTimestamp() }); toast('وصل بلاغك، جزاك الله خير 🤍'); }
+    try{ if (!USER) USER = (await signInAnonymously(auth)).user; await set(ref(db, `ajzarep/${x.id}-${USER.uid.slice(0, 8)}`), { id:x.id, j:x.j, q:x.q.slice(0, 200), a:x.ok.slice(0, 60), why:b.dataset.k, ...(t ? { t:t.slice(0, 80) } : {}), at:serverTimestamp() }); toast('وصل بلاغك، جزاك الله خير 🤍'); }
     catch(err){ console.error(err); toast('ما وصل البلاغ، جرّب بعدين'); }
   };
 }
@@ -286,11 +288,12 @@ function renderIntro(){
       <div class="games"><span>ولّف</span><span>سباق الحروف</span><span>حيوان جماد نبات</span><span>رتّبها</span><span>اللبيب</span><span>البيرق</span><span>رحلة الأجزاء</span></div>
       ${INSTALLED ? '' : '<a href="../install.html">📲 حمّل ديوان على جوالك</a>'}
     </div>
-    ${real ? '' : '<p class="small muted">تحتاج حساب في ديوان عشان تنحفظ نجومك وتقدّمك.</p>'}
+    ${real ? '' : '<p class="small muted">العب بدون حساب، بس نجومك وتقدّمك ما تنحفظ إلا إذا سجّلت.</p>'}
   </div>`;
-  setDock(real ? '<button class="btn" id="go">ابدأ الرحلة ←</button>' : '<button class="btn" id="go">سجّل دخول وابدأ ←</button>');
+  setDock(real ? '<button class="btn" id="go">ابدأ الرحلة ←</button>' : '<button class="btn" id="go">العب كزائر ←</button><button class="btn ghost" id="lg">سجّل دخول واحفظ نجومك ⭐</button>');
+  if (!real) document.getElementById('lg').onclick = () => { try{ sessionStorage.setItem('diwan_go', 'ajza/'); }catch(e){} location.href = '../#login'; };
   document.getElementById('go').onclick = () => {
-    if (!real){ try{ sessionStorage.setItem('diwan_go', 'ajza/'); }catch(e){} return location.href = '../'; }
+    if (!real){ P = {}; return renderMap(); }
     try{ sessionStorage.setItem('ajza_intro', '1'); }catch(e){}
     renderMap(); syncLoad().then(() => renderMap(false));
   };
@@ -307,6 +310,6 @@ authReady.then(async () => {
 </script>
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('ajza')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=6"></script>
+<script src="../diwan-help.js?v=7"></script>
 </body>
 </html>

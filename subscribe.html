@@ -79,7 +79,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-20d";
+  window.DIWAN_V = "2026-12-27a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -89,8 +89,8 @@
     }).catch(() => {});
   })();
 </script>
-<link rel="stylesheet" href="diwan-theme.css?v=2">
-<script src="diwan-theme.js?v=11"></script>
+<link rel="stylesheet" href="diwan-theme.css?v=3">
+<script src="diwan-theme.js?v=12"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -191,7 +191,7 @@
   };
 
   onAuthStateChanged(auth, async u => {
-    if (!u || u.isAnonymous) return location.replace("./");
+    if (!u || u.isAnonymous) { try { if (G) sessionStorage.setItem("diwan_go", "subscribe.html?g=" + gid); } catch(e){} return location.replace("./#login"); }
     USER = u;
     $("gic").textContent = G.ic; $("gic").style.background = G.bg; $("gic").style.color = G.fg;
     $("gname").textContent = G.name; $("gsub").textContent = G.sub;
