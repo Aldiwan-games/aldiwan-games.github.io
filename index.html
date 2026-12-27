@@ -263,7 +263,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-27c";
+  window.DIWAN_V = "2026-12-27d";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -274,7 +274,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=14"></script>
+<script src="diwan-theme.js?v=15"></script>
 </head>
 <body>
 
@@ -533,7 +533,7 @@
   });
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
-<script src="diwan-help.js?v=7"></script>
+<script src="diwan-help.js?v=8"></script>
 <script src="shop.js?v=3"></script>
 <script type="module" src="diwan-on.js?g=home&lazy=1&v=1"></script>
 <script type="module">

@@ -104,27 +104,36 @@ button.chip[aria-pressed="true"]{background:var(--cream);color:var(--night)}
 .rank .n{font-family:var(--display);font-size:26px;color:var(--muted);grid-row:span 2}
 .rank .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank .sc{font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
-.rank .quip{font-size:14px;color:var(--muted)}
+.rank .path{grid-column:2/-1}
+.rank .row{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.path .new{transform:rotate(45deg) scale(1.35)}
+#light{height:min(440px,58vh);min-height:360px;margin:0 -6px;border-radius:22px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.after{display:flex;flex-direction:column;gap:14px;transition:opacity .5s,transform .5s}.after.wait{opacity:0;transform:translateY(18px);pointer-events:none}
+.rank .meta,.rank .stats{grid-column:2/-1}
+.rank .meta{justify-content:flex-start;flex-wrap:wrap}
+.rank .n{align-self:start}
+.path{display:flex;flex-wrap:wrap;gap:7px 8px;padding:5px 3px}
+.path i{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;flex:none}
+.path .fast{background:var(--saffron);box-shadow:0 0 0 2px var(--plum),0 0 0 3.5px var(--saffron)}
+.path .ok{background:var(--mint)} .path .no{background:var(--coral)} .path .none{box-shadow:inset 0 0 0 2px var(--muted)}
+.path.key{align-items:center;font-size:13px;color:var(--muted);margin-top:-6px}
+.path.key i:not(:first-child){margin-inline-start:8px}
 .rank .meta{display:flex;gap:6px;justify-content:flex-end;align-items:center}
 .rank.me{box-shadow:inset 0 0 0 2px var(--saffron)}
 .rank.first{background:var(--saffron);color:var(--night)}
-.rank.first .n,.rank.first .quip{color:var(--night)}
+.rank.first .n{color:var(--night)}
+.rank.first .path .fast{background:var(--night);box-shadow:0 0 0 2px var(--saffron),0 0 0 3.5px var(--night)}
+.rank.first .path .ok{background:#0b7a61} .rank.first .path .no{background:#c4213a} .rank.first .path .none{box-shadow:inset 0 0 0 2px rgba(27,16,53,.55)}
 .rank.first .tag{background:rgba(27,16,53,.15);color:var(--night)}
 .mv{font-size:13px;font-weight:700}
 .mv.up{color:var(--mint)} .mv.down{color:var(--coral)}
 .rank.first .mv{color:var(--night)}
-.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:8px 0 4px}
-.pod{background:var(--plum);border-radius:16px 16px 6px 6px;flex:1;max-width:160px;text-align:center;padding:10px 6px}
-.pod .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .sc{font-family:var(--display);font-size:24px}
-.pod .medal{font-size:34px}
-.pod.p1{height:190px;background:var(--saffron);color:var(--night)}
-.pod.p2{height:150px}
-.pod.p3{height:120px}
 .stats{display:flex;gap:10px;font-size:13px;color:var(--muted)}
 .rank.first .stats{color:var(--night)}
 .toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;max-width:90vw;z-index:9}
 @media (prefers-reduced-motion:no-preference){
+  .path.go .new{animation:sadu .6s cubic-bezier(.2,1.6,.4,1) .15s backwards}
+  @keyframes sadu{from{transform:rotate(-135deg) scale(0)}}
   .pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 }
@@ -140,6 +149,7 @@ button.chip[aria-pressed="true"]{background:var(--cream);color:var(--night)}
 <div class="dock" id="dock" hidden><div class="in" id="dockin"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="light.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, update, get, onValue, remove, serverTimestamp, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -277,18 +287,15 @@ function close(k, a){
   }
 }
 
-/* ---------- عبارات الترتيب ---------- */
-const QUIPS = {
-  first:['ملك السرعة 👑 أصابعه أسرع من النت','متصدّر وماخذ راحته 😎','هذا مو إنسان… هذا راوتر 📶','ولّفها صح ✨ والباقي يتفرجون','الكل يطالع فيك… لا تغتر 🦚'],
-  second:['الوصيف 🥈 قريب بس الذهب ما يحب الثاني','وراه بشعرة… حكّ راسك 🤏','ثاني؟ يعني أول الخسرانين 😅','عينه على الكرسي الأول 👀'],
-  third:['ثالث وراضي بالبرونز 🥉','على الحافة… شدّ حيلك 🧗','البرونز حلو… بس مو كثير 🤭','بالكاد طالع بالصورة 📸'],
-  mid:['في النص مثل كاسة الشاهي 🫖','لا حس ولا خبر 🫥','موجود عشان يكمّل العدد 🔢','تفكيرك ممتاز بس الكيبورد بطيء ⌨️','يتابع المنافسة من بعيد 🔭','مستواه ثابت… ثابت تحت 📉'],
-  last:['آخر واحد… بس أول واحد من تحت 🐢','جواله شغّال على الفحم؟ 🔋','ينتظر الإجابة توصله بالبريد 📮','نام وصحى ولقى نفسه الأخير 😴','الصبر مفتاح الفرج… والصدارة بعيدة 🗝️']
-};
-const FINAL_TITLES = { first:'بطل ولّف 🏆', second:'الوصيف المظلوم 🥈', third:'صاحب البرونز 🥉', mid:'المشارك الكريم 🎖️', last:'جائزة الصبر 🐢' };
 function hash(s){ let x = 7; for (const c of s) x = (x * 31 + c.charCodeAt(0)) | 0; return Math.abs(x); }
-function slot(rank, n){ if (n === 1 || rank === 0) return 'first'; if (rank === n - 1) return 'last'; if (rank === 1) return 'second'; if (rank === 2) return 'third'; return 'mid'; }
-const quip = (rank, n, pid, qi) => { const p = QUIPS[slot(rank, n)]; return p[hash(pid + ':' + qi) % p.length]; };
+const pathOf = (k, id) => { const e = resFor(k)[id]; return !e || e.none ? 'none' : !e.ok ? 'no' : fastestOf(k) === id ? 'fast' : 'ok'; };
+const KEY = '<p class="path key"><i class="fast"></i>الأسرع<i class="ok"></i>صح<i class="no"></i>غلط<i class="none"></i>ما جاوب</p>';
+// مسيرة اللاعب: معيّن سدو لكل سؤال
+function pathHtml(id, total, live, move){
+  let h = '', c = { fast:0, ok:0, no:0, none:0 };
+  for (let k = 0; k < total; k++){ const t = pathOf(k, id); c[t]++; h += `<i class="${t}${live && k === total - 1 ? ' new' : ''}"></i>`; }
+  return `<span class="path${move ? ' go' : ''}" role="img" aria-label="الأسرع ${c.fast}، صح ${c.ok}، غلط ${c.no}، بدون جواب ${c.none}">${h}</span>`;
+}
 
 /* ---------- الحالة ---------- */
 const S = { code:null, pid:null, room:null, view:'', unsub:null, ticker:null, claiming:false, pendingCreate:false, sent:{}, cd:{}, tk:{}, reported:{}, card:null };
@@ -354,7 +361,7 @@ const HOWTO = `<div class="card howto">
   <div><span>❓</span><p>عدّ تنازلي 3، 2، 1، وبعدها يطلع سؤال واحد للكل بنفس اللحظة.</p></div>
   <div><span>⌨️</span><p>اكتب إجابتك من جوالك (كلمة أو رقم). الأخطاء الإملائية البسيطة مقبولة.</p></div>
   <div><span>⚡</span><p>الصح الأسرع ياخذ <b>1000</b> نقطة، وتنزل كل ما تأخرت لين <b>200</b>. الغلط صفر.</p></div>
-  <div><span>📊</span><p>بعد كل سؤال يطلع ترتيب الكل مع تعليق على كل واحد، وأسرع واحد جاوب صح ياخذ لقب ⚡ الأسرع.</p></div>
+  <div><span>📊</span><p>بعد كل سؤال يطلع ترتيب الكل، ومعه مسيرة كل لاعب: معيّن سدو لكل سؤال، وأسرع واحد جاوب صح ياخذ لقب ⚡ الأسرع.</p></div>
   <div><span>✋</span><p>اضغط «جاهز»، وأول ما يجهز الكل يبدأ السؤال اللي بعده.</p></div>
   <div><span>🏆</span><p>اللي يجمع أكثر نقاط في النهاية يفوز.</p></div>
 </div>`;
@@ -430,15 +437,16 @@ function route(){
   const me = players()[S.pid];
   if (!me || !me.name){ if (S.view !== 'name') renderName('انطلعت من الغرفة، تقدر تدخل من جديد.'); return; }
   if (me.online === false) set(roomRef(`players/${S.pid}/online`), true);
-  if (r.status === 'lobby'){ S.sent = {}; S.cd = {}; S.tk = {}; S.reported = {}; }
+  if (r.status === 'lobby'){ S.sent = {}; S.cd = {}; S.tk = {}; S.reported = {}; S.raced = null; }
   let key = r.status + ':' + (r.qi ?? '');
   if (r.status === 'q') key += now() < t0(r) ? ':cd' : ':go:' + (answersFor(r.qi)[S.pid] || S.sent[r.qi] ? 1 : 0);
   if (key !== S.view){
-    S.view = key;
+    S.view = key; scrollTo(0, 0);
+    if (r.status === 'res'){ const a = document.activeElement; if (a && a.blur) a.blur(); setTimeout(() => { if (scrollY < 130) scrollTo(0, 0); }, 350); }   // الكيبورد كان يخلي الصفحة نازلة تحت الساعة
     if (r.status === 'lobby') renderLobby();
     else if (r.status === 'q') renderQuestion();
     else if (r.status === 'res'){ renderResults(); const e = resFor(r.qi)[S.pid]; (!e || e.none ? SFX.late : e.ok ? SFX.right : SFX.wrong)(); }
-    else if (r.status === 'final'){ renderFinal(); SFX.win(); }
+    else if (r.status === 'final') renderFinal();
   }
   if (r.status === 'lobby') refreshLobby();
   else if (r.status === 'q') refreshQuestion();
@@ -684,6 +692,7 @@ function renderResults(){
     <div class="answer card"><span class="muted">الإجابة</span><b class="pop">${esc(q.a[0])}</b></div>
     <p class="verdict" id="verdict"></p>
     <div class="set-row"><h3>الترتيب</h3><span class="muted small" id="rc"></span></div>
+    ${KEY}
     <div class="plist" id="board"></div>
     ${isHost() ? '<p class="muted small">إذا الجهاز ظلم أحد، اضغط على اسمه لتغيير الحكم.</p>' : ''}
     <div id="repbox"></div>
@@ -721,13 +730,14 @@ function refreshResults(){
   else if (me.ok) v.innerHTML = `<span style="color:var(--mint)">✅ صح! +${esc(me.pts)} في ${(me.ms / 1000).toFixed(1)} ثانية</span>${fast === S.pid ? '<br><span style="color:var(--saffron)">⚡ أنت الأسرع في هالسؤال!</span>' : ''}`;
   else { v.innerHTML = '<span style="color:var(--coral)">❌ كتبت: <span id="typed"></span></span>'; document.getElementById('typed').textContent = me.t; }
   box.innerHTML = '';
+  const move = S.raced !== r.qi; S.raced = r.qi;
   list.forEach((p, i) => {
     const e = res[p.id], host = isHost();
     const el = document.createElement(host && e && !e.none ? 'button' : 'div');
     el.className = 'rank' + (i === 0 ? ' first' : '') + (p.id === S.pid ? ' me' : '');
     const mv = p.prev == null ? '' : p.prev > i ? `<span class="mv up">▲${p.prev - i}</span>` : p.prev < i ? `<span class="mv down">▼${i - p.prev}</span>` : '';
     el.innerHTML = `<span class="n">${i + 1}</span><span class="nm"></span><span class="sc">${esc(p.score)}</span>
-      <span class="quip">${esc(quip(i, n, p.id, r.qi))}</span><span class="meta">${mv}${p.id === fast ? '<span class="tag fast">⚡ الأسرع</span>' : ''}${roundTag(e)}${p.ready ? '<span class="tag ok">✓</span>' : ''}</span>`;
+      <span class="row">${pathHtml(p.id, r.qi + 1, true, move)}<span class="meta">${mv}${p.id === fast ? '<span class="tag fast">⚡ الأسرع</span>' : ''}${roundTag(e)}${p.ready ? '<span class="tag ok">✓</span>' : ''}</span></span>`;
     el.querySelector('.nm').textContent = p.name + (e && !e.none && !e.ok && e.t ? ` · كتب «${e.t}»` : '');
     if (el.tagName === 'BUTTON') el.onclick = () => toggleVerdict(p.id);
     box.appendChild(el);
@@ -760,22 +770,34 @@ function fastCounts(){
 function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 function renderFinal(){
   const r = S.room, list = ranking(), n = list.length, total = r.total || 0, fc = fastCounts();
-  if (isHost()) dwEnd({ game: 'wllf', id: S.code + ':' + (r.qStart || r.total || '') + ':' + list.map(p => p.score).join('-'), rank: list.map(p => p.name) });
   const meIdx = list.findIndex(p => p.id === S.pid);
-  const pod = [[1,'🥈','p2'],[0,'🥇','p1'],[2,'🥉','p3']].filter(([i]) => list[i]);
   app.innerHTML = `${top()}<div class="stack">
-    <h1 style="text-align:center">${list[0] ? esc(list[0].name) + ' 🏆' : 'انتهت'}</h1>
-    <p class="muted" style="text-align:center">${meIdx === 0 ? 'أنت بطل ولّف! ✨' : `ترتيبك ${meIdx + 1} من ${n}`}</p>
-    <div class="podium">${pod.map(([i, m, cls]) => `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${esc(list[i].score)}</div></div>`).join('')}</div>
+    <div id="light"></div>
+    <div class="after wait" id="after">
+    <p style="text-align:center;font-weight:700;font-size:20px">${meIdx === 0 ? 'أنت بطل ولّف! 🏆' : `🏆 ${list[0] ? esc(list[0].name) : ''} · ترتيبك ${meIdx + 1} من ${n}`}</p>
+    <p class="muted small" style="text-align:center;margin-top:-10px">حرّك إصبعك والضوء يلحقك، واضغط على أي اسم ✨</p>
     <h3>لوحة النتائج</h3>
+    ${KEY}
     <div class="plist">${list.map((p, i) => {
       const avg = p.okc ? (p.okms / p.okc / 1000).toFixed(1) + ' ث' : '—';
       return `<div class="rank${i === 0 ? ' first' : ''}${p.id === S.pid ? ' me' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${esc(p.score)}</span>
-        <span class="quip">${FINAL_TITLES[slot(i, n)]}</span><span class="stats"><span>✅ ${esc(p.okc || 0)}/${esc(total)}</span><span>⚡ الأسرع ×${fc[p.id] || 0}</span><span>⏱️ ${avg}</span></span></div>`;
+        ${pathHtml(p.id, Math.min(40, +total || 0))}<span class="stats"><span>✅ ${esc(p.okc || 0)}/${esc(total)}</span><span>⚡ الأسرع ×${fc[p.id] || 0}</span><span>⏱️ ${avg}</span></span></div>`;
     }).join('')}</div>
     <button class="btn mint" id="sharecard" disabled>📸 جاري تجهيز صورة النتيجة…</button>
+    </div>
   </div>`;
-  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('wllf', app.querySelector('.stack'));
+  let shown = false;
+  const done = () => {   // بعد ما يوصل الضوء للأول
+    if (shown || !S.view.startsWith('final') || !document.getElementById('after')) return; shown = true; SFX.win();
+    const af = document.getElementById('after'); if (af) af.classList.remove('wait');
+    if (isHost()) dwEnd({ game: 'wllf', id: S.code + ':' + (r.qStart || r.total || '') + ':' + list.map(p => p.score).join('-'), rank: list.map(p => p.name) });
+  };
+  try{
+    const lt = document.getElementById('light'), N = Math.min(40, +total || 0);
+    WllfLight(lt, { me:S.pid, onDone:done, onHit:i => { if (i) SFX.tick(); } }).show(list.map(p => ({ id:p.id, name:String(p.name || ''), score:+p.score || 0, from:0, state:'ok', path:Array.from({ length:N }, (_, k) => pathOf(k, p.id)) })));
+  }catch(e){ console.error(e); const l = document.getElementById('light'); if (l) l.remove(); done(); }
+  setTimeout(done, 9000);
+  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('wllf', document.getElementById('after'));
   S.card = null;
   const sb = document.getElementById('sharecard');
   buildCard(list, fc, total).then(f => { S.card = f; sb.disabled = false; sb.textContent = '📸 شارك صورة النتيجة'; })
@@ -863,7 +885,7 @@ else authReady.then(() => { renderHome(); if (realUser()) loadBank().catch(() =>
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('wllf')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:none;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=7"></script>
+<script src="../diwan-help.js?v=8"></script>
 <script>
 (function(){
   var b=document.getElementById('diwanBack');
@@ -881,5 +903,6 @@ else authReady.then(() => { renderHome(); if (realUser()) loadBank().catch(() =>
 </script>
 <script type="module" src="../diwan-dw.js?v=2"></script>
 <script type="module" src="../diwan-on.js?g=wllf&v=1"></script>
+<script src="../diwan-top.js?v=1"></script>
 </body>
 </html>

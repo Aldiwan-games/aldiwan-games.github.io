@@ -99,7 +99,7 @@
   html[data-theme="dark"] .hero .ic{background:none;box-shadow:none;border:0}
 </style>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=14"></script>
+<script src="diwan-theme.js?v=15"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -417,7 +417,8 @@ function paintGroup(g, G){
   const lv = document.getElementById('leave'); if (lv) lv.onclick = async () => { if (!confirm('تطلع من الديوانية؟')) return; try{ await remove(ref(db, `dw/${g}/members/${USER.uid}`)); await remove(ref(db, `udw/${USER.uid}/${g}`)); if (act) Active.clear(); location.hash = ''; }catch(e){ toast('ما قدرت'); } };
 }
 </script>
-<script src="diwan-help.js?v=7"></script>
+<script src="diwan-help.js?v=8"></script>
 <script type="module" src="diwan-on.js?g=dw&v=1"></script>
+<script src="diwan-top.js?v=1"></script>
 </body>
 </html>
