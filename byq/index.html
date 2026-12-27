@@ -253,6 +253,7 @@ window.QR=(function(){
  return {make:make,svg:svg};
 })();
 </script>
+<script src="../diwan-fin.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -441,7 +442,6 @@ function render(){
   const st = ST();
   const prevSc = lastSc.slice(), hadPrev = lastCells != null; watchMoves();
   BUMP = [0, 1].map(t => hadPrev && (st['s' + t] || 0) > (prevSc[t] || 0) ? 1 : 0);
-  if (st.ph === 'end' && lastPh !== 'end'){ SFX.win(); setTimeout(() => burst('🚩'), 150); }
   lastPh = st.ph;
   if (isHost()){
     if (st.ph === 'lobby') return PICKFOR != null ? renderPicker(PICKFOR, true) : renderHostLobby();
@@ -727,16 +727,22 @@ function renderTeamPlay(t){
 
 function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 /* ---------- النهاية ---------- */
+let finKey = '';
 function renderEnd(){
   const st = ST(), s0 = st.s0 || 0, s1 = st.s1 || 0, w = s0 === s1 ? -1 : (s0 > s1 ? 0 : 1);
-  if (isHost()) dwEnd({ game: 'by', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] });
-  app.innerHTML = `<div class="center final">
-    <div><span class="cup">${w < 0 ? '🤝' : '🚩'}</span></div>
+  if (finKey === st.gid && document.getElementById('fin')) return;   // المشهد شغال، ما نعيده مع كل تحديث للغرفة
+  finKey = st.gid;
+  const ended = () => { SFX.win(); burst('🚩'); if (isHost()) dwEnd({ game: 'by', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] }); };
+  app.innerHTML = `<div class="stack final" style="text-align:center">
+    <div id="fin"></div><div id="finA" class="stack">
     ${w < 0 ? '<h2>تعادل!</h2><p class="muted">البيرق بينكم هالمرة</p>'
       : `<h2 style="color:${TC[w]}">${esc(tname(w))}</h2><h3>يرفع البيرق 🚩</h3>`}
     ${scoreHTML({ ...st, ph: 'end' })}
-  </div>`;
-  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('byq', app.querySelector('.final'));
+  </div></div>`;
+  const fe = document.getElementById('fin');
+  if (window.DiwanFin) DiwanFin.mount(fe, 'byq', { teams: [0, 1].map(t => ({ n: tname(t), s: t ? s1 : s0, c: ['#C2531B', '#1F6F8B'][t] })) }, { after: document.getElementById('finA'), onDone: ended, onHit: i => { if (i) SFX.tick(); }, label: w < 0 ? 'تعادل' : 'الفوز لـ' + tname(w) });
+  else { fe.remove(); ended(); }
+  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('byq', document.getElementById('finA'));
   setDock(isHost() ? `<button class="btn" id="again">🔁 لعبة جديدة</button>` : '');
   const ag = document.getElementById('again'); if (ag) ag.onclick = async () => {
     try{ await update(ref(db, `by/${CODE}`), { st: { ph: 'lobby', gid: 'g' + Date.now().toString(36) }, 'pick/0/c': null, 'pick/1/c': null }); }catch(e){ toast('ما قدرت أبدأ من جديد'); }

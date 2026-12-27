@@ -143,6 +143,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
 <script src="dict.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../diwan-fin.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, update, get, onValue, remove, serverTimestamp, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -692,15 +693,16 @@ function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new Cust
 function renderFinal(){
   if (S.view === 'final') return; S.view = 'final';
   const list = ranking(), host = isHost();
-  if (host) dwEnd({ game: 'hjn', id: S.code + ':' + (S.room && S.room.round) + ':' + list.map(p => p.score).join('-') + ':' + Math.floor(Date.now() / 6e5), rank: list.map(p => p.name) });
-  SFX.win();
-  const pod = (i, cls, m) => list[i] ? `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${esc(list[i].score)}</div></div>` : '';
   app.innerHTML = `${top(`<span class="code">${esc(S.code)}</span>`)}<div class="stack">
+    <div id="fin"></div><div id="finA" class="stack">
     <h2 style="text-align:center">🏆 ${list[0] ? esc(list[0].name) : ''} بطل حيوان جماد نبات!</h2>
-    <div class="podium">${pod(1, 'p2', '🥈')}${pod(0, 'p1', '🥇')}${pod(2, 'p3', '🥉')}</div>
-    <div class="plist">${list.slice(3).map((p, i) => `<div class="rank ${p.id === S.pid ? 'me' : ''}"><span class="n">${i + 4}</span><span class="nm">${esc(p.name)}</span><span class="sc">${esc(p.score)}</span></div>`).join('')}</div>
-  </div>`;
-  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('hjn', app.querySelector('.stack'));
+    <div class="plist">${list.map((p, i) => `<div class="rank ${p.id === S.pid ? 'me' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${esc(p.score)}</span></div>`).join('')}</div>
+  </div></div>`;
+  const ended = () => { if (S.view !== 'final') return; SFX.win();
+    if (host) dwEnd({ game: 'hjn', id: S.code + ':' + (S.room && S.room.round) + ':' + list.map(p => p.score).join('-') + ':' + Math.floor(Date.now() / 6e5), rank: list.map(p => p.name) }); }, fe = document.getElementById('fin');
+  if (window.DiwanFin && list.length) DiwanFin.mount(fe, 'hjn', { list: list.map(p => ({ n: String(p.name || ''), s: +p.score || 0 })), me: S.pid && players()[S.pid] ? players()[S.pid].name : '' }, { after: document.getElementById('finA'), onDone: ended, onHit: i => { if (i) SFX.tick(); }, label: 'الفوز لـ ' + list[0].name });
+  else { fe.remove(); ended(); }
+  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('hjn', document.getElementById('finA'));
   setDock(host ? `<button class="btn" id="again">لعبة جديدة بنفس اللاعبين 🔁</button><button class="btn ghost small" id="close">أنهِ الغرفة</button>` : `<p class="muted" style="text-align:center">انتظر المنظّم… 👀</p>`);
   if (host){
     document.getElementById('again').onclick = () => update(roomRef(), { status:'lobby' });

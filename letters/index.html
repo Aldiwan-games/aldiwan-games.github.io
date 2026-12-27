@@ -220,6 +220,7 @@ window.QR=(function(){
 })();
 
 </script>
+<script src="../diwan-fin.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -389,10 +390,11 @@ function teamMain(code){
     } else if (st.ph === 'res'){
       body = `<div class="center"><div style="font-size:64px">${esc(st.ri || '📋')}</div><h2>${esc(st.msg || '')}</h2><p class="muted">ننتظر السؤال الجاي…</p></div>${brd(false)}`;
     } else if (st.ph === 'end'){
-      body = podiumHTML(teams, sc);
+      if (finBusy(st)) return;
+      body = finHTML();
     }
-    app.innerHTML = `<div class="stack" style="flex:1">${head}${miniScore(teams, sc, st.t, st.ph)}${body}</div>`;
-    if (st.ph === 'end') if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('letters', app.querySelector('.stack'));
+    app.innerHTML = `<div class="stack" style="flex:1">${head}${st.ph !== 'end' ? miniScore(teams, sc, st.t, st.ph) : ''}${body}</div>`;
+    if (st.ph === 'end'){ finPlay(teams, st); if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('letters', document.getElementById('finA')); }
     setDock(dk);
     app.querySelectorAll('.tile.tap').forEach(t => t.onclick = () => { vib(20); act('pick', { l: +t.dataset.l }); });
     app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => act('lvl', { d: +b.dataset.d }));
@@ -408,11 +410,15 @@ function miniScore(teams, sc, t, ph){
   return `<div class="score" style="--n:${teams.length}">${teams.map((x, i) => `<div class="tm ${i === t && ph !== 'end' && ph !== 'lobby' ? 'on' : ''}" style="--c:${TC[i]}"><div class="nm">${esc(x.n)}</div><div class="sc">${AR(sc[i] || 0)}</div></div>`).join('')}</div>`;
 }
 function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
-function podiumHTML(teams, sc){
-  const idx = teams.map((_, i) => i).sort((a, b) => (sc[b] || 0) - (sc[a] || 0)), top = sc[idx[0]] || 0, ws = idx.filter(i => (sc[i] || 0) === top);
-  return `<div class="center final"><div class="cup">${ws.length > 1 ? '🤝' : '🏆'}</div>
-    <h2>${ws.length > 1 ? 'تعادل!' : 'الفوز لـ ' + esc(teams[ws[0]].n) + '!'}</h2>
-    <div class="podium">${idx.map((i, r) => `<div class="${ws.includes(i) ? 'w' : ''}" style="--c:${TC[i]}"><span>${['🥇', '🥈', '🥉', '٤'][r]} ${esc(teams[i].n)}</span><b>${AR(sc[i] || 0)}</b></div>`).join('')}</div></div>`;
+// شاشة النتيجة: القمر والكثبان. ما تنعاد مع كل تحديث للغرفة
+let finKey = '';
+function finBusy(st){ return finKey === (st.gid || toArr(st.sc).join('-')) && !!document.getElementById('fin'); }
+function finHTML(extra = ''){ return `<div class="final"><div id="fin"></div><div id="finA" class="stack" style="margin-top:12px">${extra}</div></div>`; }
+function finPlay(teams, st, then){
+  const sc = toArr(st.sc), v = teams.map((_, i) => +sc[i] || 0), top = Math.max(...v), ws = teams.filter((_, i) => v[i] === top), fe = document.getElementById('fin'); finKey = st.gid || toArr(st.sc).join('-');
+  const ended = () => { SFX.win(); then && then(); };
+  if (window.DiwanFin) DiwanFin.mount(fe, 'letters', { teams: teams.map((t, i) => ({ n: String(t.n), s: v[i], c: ['#FF5A5F', '#3BA3FF', '#2ED47A', '#B26BFF'][i] })) }, { after: document.getElementById('finA'), onDone: ended, onHit: i => { if (i) tone(420 + (4 - i) * 90, .09, 'triangle', .1); }, label: ws.length > 1 ? 'تعادل' : 'الفوز لـ ' + ws[0].n });
+  else { fe.outerHTML = `<h2 style="text-align:center">${ws.length > 1 ? 'تعادل!' : 'الفوز لـ ' + esc(ws[0].n)}</h2>${miniScore(teams, sc, 0, 'end')}`; ended(); }
 }
 
 /* ============================================================
@@ -591,7 +597,7 @@ function hostMain(){
   }
   function skipBell(){ if (ST.ph !== 'bell' && ST.ph !== 'steal') return; snap(); clearTimeout(bellTO); bellTO = null; burnLetter('⏭️ تخطّينا السرقة، والحرف انحرق', true); }
   function next(){
-    if (toArr(ST.b).every(v => v !== -1)){ ST.ph = 'end'; ST.msg = ''; SFX.win(); burst('🎉'); push(); render(); return; }
+    if (toArr(ST.b).every(v => v !== -1)){ ST.ph = 'end'; ST.msg = ''; push(); render(); return; }
     ST.ph = 'pick'; ST.t = (ST.t + 1) % ST.n; ST.l = -1; ST.d = 0; ST.x2 = 0; ST.x2a = 0; ST.el = []; ST.bw = -1; ST.pr = {}; ST.msg = ''; ST.run = 0; ST.to = 0;
     CUR = null; H = []; push(); render();
   }
@@ -643,12 +649,13 @@ function hostMain(){
       const left = toArr(st.b).filter(v => v === -1).length;
       dk = `<button class="btn" id="next">${left ? 'التالي ⏭️' : 'النتيجة النهائية 🏆'}</button><div class="tools">${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء اللعبة</button>${CUR ? '<button id="lrep">🚩 فيه خطأ؟</button>' : ''}</div>`;
     } else if (st.ph === 'end'){
-      { const idx = tm.map((_, i) => i).sort((a, b) => (sc[b] || 0) - (sc[a] || 0)); const tie = idx.length > 1 && (sc[idx[0]] || 0) === (sc[idx[1]] || 0);
-        dwEnd({ game: 'letters', id: CODE + ':' + (st.gid || toArr(sc).join('-')), rank: tie ? [] : idx.map(i => tm[i].n) }); }
-      mid = podiumHTML(tm, sc) + (FREE && !OWN ? `<div class="lockbox">أعجبتكم؟ 😍 افتحوا كل أسئلة سباق الحروف · <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>` : '');
+      if (finBusy(st)) return;
+      mid = finHTML(FREE && !OWN ? `<div class="lockbox">أعجبتكم؟ 😍 افتحوا كل أسئلة سباق الحروف · <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>` : '');
       dk = `<button class="btn" id="again">لعبة جديدة 🔁</button><a class="btn ghost small" style="text-align:center;text-decoration:none" href="../">رجوع لديوان</a>`;
     }
     app.innerHTML = `<div class="stack">${st.ph !== 'end' ? miniScore(tm, sc, st.t, st.ph) : ''}${st.ph !== 'end' ? icons() : ''}${mid}</div>`;
+    if (st.ph === 'end') finPlay(tm, st, () => { const v = i => +toArr(sc)[i] || 0, idx = tm.map((_, i) => i).sort((a, b) => v(b) - v(a)), tie = idx.length > 1 && v(idx[0]) === v(idx[1]);
+      dwEnd({ game: 'letters', id: CODE + ':' + (st.gid || toArr(sc).join('-')), rank: tie ? [] : idx.map(i => tm[i].n) }); });
     setDock(dk);
     bind();
     { const lr = document.getElementById('lrep'); if (lr && CUR) lr.onclick = () => window.DW && DW.report({ g: 'letters', q: CUR.q, a: CUR.a.split('|').join(' / '), ref: CUR.id }); }
@@ -673,7 +680,7 @@ function hostMain(){
     $('next') && ($('next').onclick = next);
     $('undo') && ($('undo').onclick = undo);
     $('newq') && ($('newq').onclick = () => { const nq = pickQ(ST.l, ST.d, CUR && CUR.id); if (!nq) return toast('ما فيه سؤال ثاني لهالحرف'); CUR = nq; held = false; saveLocal(); render(); toast('تغيّر السؤال 🔄', true); });
-    $('end') && ($('end').onclick = () => { if (confirm('تنهي اللعبة الحين وتطلع النتيجة؟')){ ST.ph = 'end'; SFX.win(); push(); render(); } });
+    $('end') && ($('end').onclick = () => { if (confirm('تنهي اللعبة الحين وتطلع النتيجة؟')){ ST.ph = 'end'; push(); render(); } });
     $('again') && ($('again').onclick = () => { ST = { ph:'lobby' }; CUR = null; push(); render(); });
     const a = $('ans');
     if (a){

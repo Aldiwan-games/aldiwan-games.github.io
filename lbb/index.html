@@ -214,6 +214,7 @@ window.QR=(function(){
  return {make:make,svg:svg};
 })();
 </script>
+<script src="../diwan-fin.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -536,22 +537,27 @@ function renderPlay(){
 }
 
 /* ---------- النهاية ---------- */
-let celebrated = '';
+let celebrated = '', finKey = '';
 function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 function renderEnd(){
   const st = ST(), W = wordsOf(), key = st.key || '', r = rv(), my = myTeam(), host = isHost();
-  if (host && st.win != null) dwEnd({ game: 'lb', id: CODE + ':' + st.gid, rank: [...teamMembers(st.win), ...teamMembers(1 - st.win)].map(([, p]) => p.n) });
-  if (celebrated !== st.gid){ celebrated = st.gid; if (st.win === my) { SFX.win(); burst('🎉'); } else if (st.why === 'k') SFX.boom(); }
+  if (finKey === st.gid && document.getElementById('fin')) return;   // المشهد شغال، ما نعيده مع كل تحديث للغرفة
+  finKey = st.gid;
+  const ended = () => { if (host && st.win != null) dwEnd({ game: 'lb', id: CODE + ':' + st.gid, rank: [...teamMembers(st.win), ...teamMembers(1 - st.win)].map(([, p]) => p.n) });
+    if (celebrated !== st.gid){ celebrated = st.gid; if (st.win === my) { SFX.win(); burst('🎉'); } else if (st.why === 'k') SFX.boom(); } };
   const why = st.why === 'k' ? `☠️ ${TN[1 - st.win]} كشفوا الكلمة القاتلة!` : '🧩 كشفوا كلماتهم كلها';
   const tiles = W.map((w, i) => `<div class="tile r${esc(key[i] || 'n')}" style="${r[i] === '.' ? 'opacity:.55' : ''}">${key[i] === 'k' ? '<span class="ic">☠️</span>' : ''}<span class="w">${esc(w)}</span></div>`).join('');
   app.innerHTML = `<div class="stack final" style="text-align:center">
-    <div class="cup">${st.win === my ? '🏆' : '🧠'}</div>
+    <div id="fin"></div><div id="finA" class="stack">
     <h2 style="color:${TC[st.win]}">الفوز لـ${TE[st.win]} ${TN[st.win]}!</h2><p class="muted">${why}</p>
     <div class="board">${tiles}</div><p class="small muted">الباهتة = كلمات ما انكشفت</p>
-    <button class="btn ghost small" id="wrep">🚩 فيه كلمة غريبة أو غلط؟</button></div>`;
-  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('lbb', app.querySelector('.final'));
+    <button class="btn ghost small" id="wrep">🚩 فيه كلمة غريبة أو غلط؟</button></div></div>`;
+  const fe = document.getElementById('fin');
+  if (window.DiwanFin && W.length === 25 && String(key).length === 25) DiwanFin.mount(fe, 'lbb', { win: st.win ? 1 : 0, why: st.why, key: String(key), words: W.map(String), names: TN, cols: ['#2F7BF5', '#22A85A'] }, { after: document.getElementById('finA'), onDone: ended, onHit: i => { if (i === 1 && st.why === 'k') SFX.boom(); else if (i) SFX.tick(); }, label: 'الفوز لـ' + TN[st.win] });
+  else { fe.remove(); ended(); }
+  if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('lbb', document.getElementById('finA'));
   if (isHost()){
-    const up = () => { const f = app.querySelector('.final'); if (HSUB === false && f && !f.querySelector('.lockbox')) f.insertAdjacentHTML('beforeend', '<div class="lockbox">🎁 النسخة المجانية كلماتها تتكرر. أعجبتكم؟ افتحوا أكثر من ٥٠٠ كلمة · <a href="../subscribe.html?g=lb">اشترك 🔓</a></div>'); };
+    const up = () => { const f = document.getElementById('finA'); if (HSUB === false && f && !f.querySelector('.lockbox')) f.insertAdjacentHTML('beforeend', '<div class="lockbox">🎁 النسخة المجانية كلماتها تتكرر. أعجبتكم؟ افتحوا أكثر من ٥٠٠ كلمة · <a href="../subscribe.html?g=lb">اشترك 🔓</a></div>'); };
     HSUB === null ? hasSub().then(v => { HSUB = v; up(); }) : up();
   }
   const wr = document.getElementById('wrep'); if (wr) wr.onclick = () => window.DW && DW.report({ g: 'lb', q: 'كلمات اللبيب: ' + W.join('، '), ref: st.gid, ph: 'اكتب الكلمة الغريبة ووش المشكلة' });
