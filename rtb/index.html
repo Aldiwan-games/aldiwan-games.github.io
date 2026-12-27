@@ -164,7 +164,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 function toast(msg, ok){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast' + (ok ? ' ok' : ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 function setDock(html){ dock.hidden = !html; dockin.innerHTML = html || ''; }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/[<>&"']/g, '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const toArr = v => Array.isArray(v) ? v.filter(x => x != null) : Object.values(v || {});
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
 
@@ -516,6 +516,6 @@ authReady.then(async () => {
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 </script>
-<script type="module" src="../diwan-dw.js?v=1"></script>
+<script type="module" src="../diwan-dw.js?v=2"></script>
 </body>
 </html>

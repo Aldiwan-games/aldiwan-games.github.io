@@ -33,7 +33,7 @@ export const NIGHT_GAMES = ['wllf', 'letters', 'rtb', 'hjn', 'lb', 'by'];
 
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/[<>&"']/g, '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 export const norm = s => String(s || '').trim().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').toLowerCase();
 
 /* ---------- ليلة ديوان (على جهاز المقدّم) ---------- */
@@ -170,7 +170,7 @@ export async function openSheet(info, opts = {}){
     if (showDw){
       h += `<div class="dwsec"><b>🏕️ ديوانية ${esc(a.n)}</b>
         <p class="dwhint">اضغط مرة = شارك، مرتين = فاز 🏆. اللي ما لعب خلّه فاضي.</p>
-        ${dwErr ? `<p class="dwhint" style="color:#a3211f">${dwErr}</p>` : `<div class="dwchips">${mem.map(m => `<button class="dwchip ${dwState[m.uid] === 2 ? 'sw' : dwState[m.uid] === 1 ? 'sp' : ''}" data-u="${m.uid}">${dwState[m.uid] === 2 ? '🏆 ' : ''}${esc(m.n)}</button>`).join('')}</div>
+        ${dwErr ? `<p class="dwhint" style="color:#a3211f">${dwErr}</p>` : `<div class="dwchips">${mem.map(m => `<button class="dwchip ${dwState[m.uid] === 2 ? 'sw' : dwState[m.uid] === 1 ? 'sp' : ''}" data-u="${esc(m.uid)}">${dwState[m.uid] === 2 ? '🏆 ' : ''}${esc(m.n)}</button>`).join('')}</div>
         <button class="dwbtn b" id="dwD" ${Object.values(dwState).includes(2) ? '' : 'disabled'}>سجّل في الديوانية ✓</button>`}</div>`;
     }
     if (!showNight && !showDw) h += `<p class="dwok">✅ تسجّلت النتيجة</p>`;

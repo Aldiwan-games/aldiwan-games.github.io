@@ -280,7 +280,7 @@ function renderHome(msg = ''){
 function fieldsHtml(letter, locked){
   return `<div class="fields">${CATS.map(([id, name, em]) => `
     <div class="field"><label for="f_${id}">${em} ${name}</label>
-    <input id="f_${id}" data-cat="${id}" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${letter}…" value="${esc(S.my[id] || '')}" ${locked ? 'disabled' : ''}></div>`).join('')}</div>`;
+    <input id="f_${id}" data-cat="${id}" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(letter)}…" value="${esc(S.my[id] || '')}" ${locked ? 'disabled' : ''}></div>`).join('')}</div>`;
 }
 const filled = () => CATS.every(([id]) => nm(S.my[id]));
 function bindFields(onChange){
@@ -460,8 +460,8 @@ function renderLobby(){
   try{ const qr = qrcode(0, 'M'); qr.addData(joinUrl()); qr.make(); svg = qr.createSvgTag({ cellSize:6, margin:0, scalable:true }); }catch(e){}
   const ids = named();
   const seg = (k, vals, lab) => `<div class="seg" data-k="${k}">${vals.map(v => `<button data-v="${v}" aria-pressed="${r.settings[k] === v}" ${host ? '' : 'disabled'}>${lab(v)}</button>`).join('')}</div>`;
-  app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
-    <div class="card qrbox"><div class="qr">${svg}</div><div><p class="muted small">صوّر الباركود أو اكتب الكود</p><div class="bigcode">${S.code}</div>
+  app.innerHTML = `${top(`<span class="code">${esc(S.code)}</span>`)}<div class="stack">
+    <div class="card qrbox"><div class="qr">${svg}</div><div><p class="muted small">صوّر الباركود أو اكتب الكود</p><div class="bigcode">${esc(S.code)}</div>
       <button class="btn ghost small" id="share" style="margin-top:8px">📤 شارك الرابط</button></div></div>
     <div class="card stack">
       <div class="set-row"><b>عدد الجولات</b>${seg('rounds', [5, 10, 0], v => v ? v : '∞ مفتوح')}</div>
@@ -515,8 +515,8 @@ function renderPlay(){
   const r = R(); S.view = 'play:' + rkey();
   if (S.myKey !== rkey()){ S.my = {}; S.myKey = rkey(); }
   const locked = now() >= lockAt();
-  app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
-    <div class="letterbox"><div class="letter">${r.letter}</div><div><p class="muted">الجولة ${r.round}${r.settings.rounds ? ' من ' + r.settings.rounds : ''}</p><p class="timer" id="tm"></p></div></div>
+  app.innerHTML = `${top(`<span class="code">${esc(S.code)}</span>`)}<div class="stack">
+    <div class="letterbox"><div class="letter">${esc(r.letter)}</div><div><p class="muted">الجولة ${esc(r.round)}${r.settings.rounds ? ' من ' + esc(r.settings.rounds) : ''}</p><p class="timer" id="tm"></p></div></div>
     <div id="bn"></div>
     ${fieldsHtml(r.letter, locked)}
   </div>`;
@@ -568,8 +568,8 @@ function tick(){
 /* ---------- شاشة المنظّم وقت الكتابة ---------- */
 function renderHostPlay(){
   const r = R(); S.view = 'hplay:' + rkey();
-  app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
-    <div class="letterbox"><div class="letter">${r.letter}</div><div><p class="muted">الجولة ${r.round}${r.settings.rounds ? ' من ' + r.settings.rounds : ''}</p><p class="timer" id="tm"></p></div></div>
+  app.innerHTML = `${top(`<span class="code">${esc(S.code)}</span>`)}<div class="stack">
+    <div class="letterbox"><div class="letter">${esc(r.letter)}</div><div><p class="muted">الجولة ${esc(r.round)}${r.settings.rounds ? ' من ' + esc(r.settings.rounds) : ''}</p><p class="timer" id="tm"></p></div></div>
     <div id="bn"></div>
     <h3>اللاعبين يكتبون ✍️</h3>
     <div class="plist" id="prog"></div>
@@ -619,8 +619,8 @@ function renderJudge(){
   const sig = 'judge' + rkey() + JSON.stringify(jud) + JSON.stringify(ansOf()) + JSON.stringify(dupxOf());
   if (S.view === 'judge' && S.lastRender === sig) return;
   S.view = 'judge'; S.lastRender = sig;
-  app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
-    <div class="letterbox"><div class="letter">${R().letter}</div><div><h3>${host ? 'احكم على الأجوبة ⚖️' : 'المنظّم يراجع… ⚖️'}</h3><p class="muted small">${host ? 'حدد كل جواب ✅ أو ❌، والصح حدد هل هو فريد (١٠) أو متكرر (٥). الأصفر ما لقيناه في القاموس، لازم تحكم عليه.' : 'انتظر شوي، المنظّم يحكم على الأجوبة.'}</p></div></div>
+  app.innerHTML = `${top(`<span class="code">${esc(S.code)}</span>`)}<div class="stack">
+    <div class="letterbox"><div class="letter">${esc(R().letter)}</div><div><h3>${host ? 'احكم على الأجوبة ⚖️' : 'المنظّم يراجع… ⚖️'}</h3><p class="muted small">${host ? 'حدد كل جواب ✅ أو ❌، والصح حدد هل هو فريد (١٠) أو متكرر (٥). الأصفر ما لقيناه في القاموس، لازم تحكم عليه.' : 'انتظر شوي، المنظّم يحكم على الأجوبة.'}</p></div></div>
     ${CATS.map(([c, name, em]) => `<div class="catblock"><h3>${em} ${name}</h3>${cellsFor(c).map(x => {
       const pid = esc(x.id);
       const btns = host && x.v !== 'empty' ? `<button class="jbtn ok ${x.v === 'ok' ? 'on' : ''}" data-j="${pid}|${c}|ok">✅</button><button class="jbtn no ${x.v === 'no' ? 'on' : ''}" data-j="${pid}|${c}|no">❌</button>` : (x.v === 'empty' ? '' : VTAG[x.v]);
@@ -669,16 +669,16 @@ function renderRes(){
   const sumOf = id => res[id] ? Object.values(res[id]).reduce((a, b) => a + b, 0) : 0;
   const mine = sumOf(S.pid);
   const byRound = named().slice().sort((a, b) => sumOf(b) - sumOf(a));
-  app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
-    <div class="letterbox"><div class="letter">${r.letter}</div><div class="bigscore">${host ? `<b class="pop">${r.round}</b><p class="muted">نتيجة الجولة</p>` : `<b class="pop">+${mine}</b><p class="muted">نقاطك هالجولة</p>`}</div></div>
+  app.innerHTML = `${top(`<span class="code">${esc(S.code)}</span>`)}<div class="stack">
+    <div class="letterbox"><div class="letter">${esc(r.letter)}</div><div class="bigscore">${host ? `<b class="pop">${esc(r.round)}</b><p class="muted">نتيجة الجولة</p>` : `<b class="pop">+${esc(mine)}</b><p class="muted">نقاطك هالجولة</p>`}</div></div>
     <h3>👀 وش كتب الكل</h3>
-    ${byRound.map(id => `<div class="catblock ${id === S.pid ? 'mecard' : ''}"><h3 style="display:flex;justify-content:space-between"><span>${esc(players()[id].name)}${id === S.pid ? ' (أنت)' : ''}</span><span style="color:var(--mint)">+${sumOf(id)}</span></h3>${CATS.map(([c, name, em]) => {
+    ${byRound.map(id => `<div class="catblock ${id === S.pid ? 'mecard' : ''}"><h3 style="display:flex;justify-content:space-between"><span>${esc(players()[id].name)}${id === S.pid ? ' (أنت)' : ''}</span><span style="color:var(--mint)">+${esc(sumOf(id))}</span></h3>${CATS.map(([c, name, em]) => {
       const p = (res[id] || {})[c] || 0, w = (ans[id] || {})[c] || '';
       const t = !nm(w) ? '' : p === 10 ? '<span class="tag ok">فريدة</span>' : p === 5 ? '<span class="tag dup">مكررة</span>' : '<span class="tag no">✗</span>';
-      return `<div class="arow"><span class="who">${em} ${name}</span><span class="w ${w ? '' : 'empty'}">${esc(w || '—')}</span>${t}<span class="pts">${p}</span></div>`;
+      return `<div class="arow"><span class="who">${em} ${name}</span><span class="w ${w ? '' : 'empty'}">${esc(w || '—')}</span>${t}<span class="pts">${esc(p)}</span></div>`;
     }).join('')}</div>`).join('')}
-    <h3>🏆 الترتيب بعد الجولة ${r.round}</h3>
-    <div class="plist">${list.map((p, i) => `<div class="rank ${i === 0 ? 'first' : ''} ${p.id === S.pid ? 'me' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span><span></span><span class="plus">+${p.last || 0} هالجولة</span></div>`).join('')}</div>
+    <h3>🏆 الترتيب بعد الجولة ${esc(r.round)}</h3>
+    <div class="plist">${list.map((p, i) => `<div class="rank ${i === 0 ? 'first' : ''} ${p.id === S.pid ? 'me' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${esc(p.score)}</span><span></span><span class="plus">+${esc(p.last || 0)} هالجولة</span></div>`).join('')}</div>
   </div>`;
   setDock(host
     ? `${lastRound ? '<button class="btn" id="fin">النتيجة النهائية 🏆</button>' : '<button class="btn" id="nx">الجولة التالية 🎡</button><button class="btn ghost small" id="fin">أنهِ اللعبة 🏁</button>'}`
@@ -694,11 +694,11 @@ function renderFinal(){
   const list = ranking(), host = isHost();
   if (host) dwEnd({ game: 'hjn', id: S.code + ':' + (S.room && S.room.round) + ':' + list.map(p => p.score).join('-') + ':' + Math.floor(Date.now() / 6e5), rank: list.map(p => p.name) });
   SFX.win();
-  const pod = (i, cls, m) => list[i] ? `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${list[i].score}</div></div>` : '';
-  app.innerHTML = `${top(`<span class="code">${S.code}</span>`)}<div class="stack">
+  const pod = (i, cls, m) => list[i] ? `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${esc(list[i].score)}</div></div>` : '';
+  app.innerHTML = `${top(`<span class="code">${esc(S.code)}</span>`)}<div class="stack">
     <h2 style="text-align:center">🏆 ${list[0] ? esc(list[0].name) : ''} بطل حيوان جماد نبات!</h2>
     <div class="podium">${pod(1, 'p2', '🥈')}${pod(0, 'p1', '🥇')}${pod(2, 'p3', '🥉')}</div>
-    <div class="plist">${list.slice(3).map((p, i) => `<div class="rank ${p.id === S.pid ? 'me' : ''}"><span class="n">${i + 4}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></div>`).join('')}</div>
+    <div class="plist">${list.slice(3).map((p, i) => `<div class="rank ${p.id === S.pid ? 'me' : ''}"><span class="n">${i + 4}</span><span class="nm">${esc(p.name)}</span><span class="sc">${esc(p.score)}</span></div>`).join('')}</div>
   </div>`;
   if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('hjn', app.querySelector('.stack'));
   setDock(host ? `<button class="btn" id="again">لعبة جديدة بنفس اللاعبين 🔁</button><button class="btn ghost small" id="close">أنهِ الغرفة</button>` : `<p class="muted" style="text-align:center">انتظر المنظّم… 👀</p>`);
@@ -730,6 +730,6 @@ else authReady.then(() => { renderHome(); loadExtra(); });
   b.onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ اللعبة الحالية بتنقفل.')) e.preventDefault(); };
 })();
 </script>
-<script type="module" src="../diwan-dw.js?v=1"></script>
+<script type="module" src="../diwan-dw.js?v=2"></script>
 </body>
 </html>

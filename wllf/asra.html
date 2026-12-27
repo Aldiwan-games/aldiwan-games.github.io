@@ -451,7 +451,7 @@ function settingsHtml(){
   if (!host) return `<div class="card stack">
     <h3>إعدادات المنظّم</h3>
     <div class="chips">${st.cats.map(c => CAT[c] ? `<span class="chip">${CAT[c].emoji} ${esc(CAT[c].name)}</span>` : '').join('')}</div>
-    <p class="muted">${st.count} سؤال · ${st.dur} ثانية لكل سؤال</p></div>`;
+    <p class="muted">${esc(st.count)} سؤال · ${esc(st.dur)} ثانية لكل سؤال</p></div>`;
   return `<div class="card stack">
     <h3>الإعدادات (يشوفها الكل)</h3>
     <div class="chips" id="cats">${CATS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${st.cats.includes(c.id)}">${c.emoji} ${esc(c.name)}</button>`).join('')}</div>
@@ -609,7 +609,7 @@ function renderQuestion(){
   if (now() < t0(r)){
     setDock('');
     app.innerHTML = `${top()}<div class="cdwrap">
-      <p class="muted" style="font-weight:600">سؤال ${r.qi + 1} من ${r.total}</p>
+      <p class="muted" style="font-weight:600">سؤال ${esc(r.qi + 1)} من ${esc(r.total)}</p>
       <h2>${c.emoji} ${esc(c.name)}</h2>
       <div class="cdnum" id="cd">${Math.max(1, Math.ceil((t0(r) - now()) / 1000))}</div>
       <p class="muted">جهّز أصابعك ✋</p></div>`;
@@ -617,7 +617,7 @@ function renderQuestion(){
   }
   if (!S.cd['go' + r.qi]){ S.cd['go' + r.qi] = 1; if (now() - t0(r) < 1500) SFX.go(); }
   app.innerHTML = `${top()}<div class="stack">
-    <p class="muted" style="font-weight:600">سؤال ${r.qi + 1} من ${r.total} · ${c.emoji} ${esc(c.name)}</p>
+    <p class="muted" style="font-weight:600">سؤال ${esc(r.qi + 1)} من ${esc(r.total)} · ${c.emoji} ${esc(c.name)}</p>
     <p class="q">${esc(q.q)}</p>
     <div class="bar"><i id="bar"></i></div>
     <div id="box"></div>
@@ -679,7 +679,7 @@ function tick(){
 function renderResults(){
   const r = S.room, q = r.qs[r.qi];
   app.innerHTML = `${top()}<div class="stack">
-    <p class="muted" style="font-weight:600">سؤال ${r.qi + 1} من ${r.total}</p>
+    <p class="muted" style="font-weight:600">سؤال ${esc(r.qi + 1)} من ${esc(r.total)}</p>
     <p>${esc(q.q)}</p>
     <div class="answer card"><span class="muted">الإجابة</span><b class="pop">${esc(q.a[0])}</b></div>
     <p class="verdict" id="verdict"></p>
@@ -710,7 +710,7 @@ function renderResults(){
 }
 function roundTag(e){
   if (!e || e.none) return '<span class="tag">⏱️ ما جاوب</span>';
-  return e.ok ? `<span class="tag ok">✅ +${e.pts}</span>` : '<span class="tag no">❌ غلط</span>';
+  return e.ok ? `<span class="tag ok">✅ +${esc(e.pts)}</span>` : '<span class="tag no">❌ غلط</span>';
 }
 function refreshResults(){
   const box = document.getElementById('board'); if (!box) return;
@@ -718,7 +718,7 @@ function refreshResults(){
   const v = document.getElementById('verdict');
   if (!me) v.textContent = '';
   else if (me.none) v.innerHTML = '<span style="color:var(--muted)">⏱️ ما لحقت تجاوب</span>';
-  else if (me.ok) v.innerHTML = `<span style="color:var(--mint)">✅ صح! +${me.pts} في ${(me.ms / 1000).toFixed(1)} ثانية</span>${fast === S.pid ? '<br><span style="color:var(--saffron)">⚡ أنت الأسرع في هالسؤال!</span>' : ''}`;
+  else if (me.ok) v.innerHTML = `<span style="color:var(--mint)">✅ صح! +${esc(me.pts)} في ${(me.ms / 1000).toFixed(1)} ثانية</span>${fast === S.pid ? '<br><span style="color:var(--saffron)">⚡ أنت الأسرع في هالسؤال!</span>' : ''}`;
   else { v.innerHTML = '<span style="color:var(--coral)">❌ كتبت: <span id="typed"></span></span>'; document.getElementById('typed').textContent = me.t; }
   box.innerHTML = '';
   list.forEach((p, i) => {
@@ -726,7 +726,7 @@ function refreshResults(){
     const el = document.createElement(host && e && !e.none ? 'button' : 'div');
     el.className = 'rank' + (i === 0 ? ' first' : '') + (p.id === S.pid ? ' me' : '');
     const mv = p.prev == null ? '' : p.prev > i ? `<span class="mv up">▲${p.prev - i}</span>` : p.prev < i ? `<span class="mv down">▼${i - p.prev}</span>` : '';
-    el.innerHTML = `<span class="n">${i + 1}</span><span class="nm"></span><span class="sc">${p.score}</span>
+    el.innerHTML = `<span class="n">${i + 1}</span><span class="nm"></span><span class="sc">${esc(p.score)}</span>
       <span class="quip">${esc(quip(i, n, p.id, r.qi))}</span><span class="meta">${mv}${p.id === fast ? '<span class="tag fast">⚡ الأسرع</span>' : ''}${roundTag(e)}${p.ready ? '<span class="tag ok">✓</span>' : ''}</span>`;
     el.querySelector('.nm').textContent = p.name + (e && !e.none && !e.ok && e.t ? ` · كتب «${e.t}»` : '');
     if (el.tagName === 'BUTTON') el.onclick = () => toggleVerdict(p.id);
@@ -766,12 +766,12 @@ function renderFinal(){
   app.innerHTML = `${top()}<div class="stack">
     <h1 style="text-align:center">${list[0] ? esc(list[0].name) + ' 🏆' : 'انتهت'}</h1>
     <p class="muted" style="text-align:center">${meIdx === 0 ? 'أنت بطل ولّف! ✨' : `ترتيبك ${meIdx + 1} من ${n}`}</p>
-    <div class="podium">${pod.map(([i, m, cls]) => `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${list[i].score}</div></div>`).join('')}</div>
+    <div class="podium">${pod.map(([i, m, cls]) => `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${esc(list[i].score)}</div></div>`).join('')}</div>
     <h3>لوحة النتائج</h3>
     <div class="plist">${list.map((p, i) => {
       const avg = p.okc ? (p.okms / p.okc / 1000).toFixed(1) + ' ث' : '—';
-      return `<div class="rank${i === 0 ? ' first' : ''}${p.id === S.pid ? ' me' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span>
-        <span class="quip">${FINAL_TITLES[slot(i, n)]}</span><span class="stats"><span>✅ ${p.okc || 0}/${total}</span><span>⚡ الأسرع ×${fc[p.id] || 0}</span><span>⏱️ ${avg}</span></span></div>`;
+      return `<div class="rank${i === 0 ? ' first' : ''}${p.id === S.pid ? ' me' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${esc(p.score)}</span>
+        <span class="quip">${FINAL_TITLES[slot(i, n)]}</span><span class="stats"><span>✅ ${esc(p.okc || 0)}/${esc(total)}</span><span>⚡ الأسرع ×${fc[p.id] || 0}</span><span>⏱️ ${avg}</span></span></div>`;
     }).join('')}</div>
     <button class="btn mint" id="sharecard" disabled>📸 جاري تجهيز صورة النتيجة…</button>
   </div>`;
@@ -879,6 +879,6 @@ else authReady.then(() => { renderHome(); if (realUser()) loadBank().catch(() =>
   };
 })();
 </script>
-<script type="module" src="../diwan-dw.js?v=1"></script>
+<script type="module" src="../diwan-dw.js?v=2"></script>
 </body>
 </html>

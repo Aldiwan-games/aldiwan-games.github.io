@@ -238,7 +238,7 @@ const uid = () => USER && USER.uid;
 /* ---------- أدوات ---------- */
 const app = document.getElementById('app'), dock = document.getElementById('dock'), dockin = document.getElementById('dockin');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/[<>&"']/g, '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const toArr = v => Array.isArray(v) ? v : Object.keys(v || {}).sort((a, b) => a - b).map(k => v[k]);
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 const SS = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
@@ -279,7 +279,7 @@ const SFX = {
 
 /* ---------- المؤقت ---------- */
 let lastBeep = -1;
-function timerHTML(dl, tot){ const ms = Math.max(0, dl - now()); return `<div class="timer" id="timer" data-dl="${dl}" data-tot="${tot}"><b>${AR(Math.ceil(ms / 1000))}</b><div class="bar"><i style="width:${ms / tot * 100}%"></i></div></div>`; }
+function timerHTML(dl, tot){ dl = +dl || 0; tot = +tot || 1; const ms = Math.max(0, dl - now()); return `<div class="timer" id="timer" data-dl="${dl}" data-tot="${tot}"><b>${AR(Math.ceil(ms / 1000))}</b><div class="bar"><i style="width:${ms / tot * 100}%"></i></div></div>`; }
 function paintTimer(){
   const el = document.getElementById('timer'); if (!el) return;
   const dl = +el.dataset.dl, tot = +el.dataset.tot, ms = Math.max(0, dl - now()), sec = Math.ceil(ms / 1000);
@@ -475,7 +475,7 @@ function renderPlay(){
     const rr = r[i];
     let cls = '';
     if (rr !== '.') cls = 'r' + rr;
-    else if (cap && KEY) cls = 'k' + KEY[i];
+    else if (cap && KEY) cls = 'k' + esc(KEY[i]);
     const ms = rr === '.' && st.ph === 'guess' ? marksAt(i) : [];
     const ic = rr === 'k' ? '<span class="ic">☠️</span>' : (rr === '.' && cap && KEY && KEY[i] === 'k' ? '<span class="ic">☠️</span>' : '');
     return `<div class="tile ${cls} ${canGuess && rr === '.' ? 'tap' : ''} ${myMark === i && canGuess ? 'mine' : ''} ${st.last === i ? 'flip' : ''}" data-i="${i}">${ic}<span class="w">${esc(w)}</span>${ms.length ? `<span class="mk">${ms.map(n => `<i>${esc(n.slice(0, 6))}</i>`).join('')}</span>` : ''}</div>`;
@@ -543,7 +543,7 @@ function renderEnd(){
   if (host && st.win != null) dwEnd({ game: 'lb', id: CODE + ':' + st.gid, rank: [...teamMembers(st.win), ...teamMembers(1 - st.win)].map(([, p]) => p.n) });
   if (celebrated !== st.gid){ celebrated = st.gid; if (st.win === my) { SFX.win(); burst('🎉'); } else if (st.why === 'k') SFX.boom(); }
   const why = st.why === 'k' ? `☠️ ${TN[1 - st.win]} كشفوا الكلمة القاتلة!` : '🧩 كشفوا كلماتهم كلها';
-  const tiles = W.map((w, i) => `<div class="tile r${key[i] || 'n'}" style="${r[i] === '.' ? 'opacity:.55' : ''}">${key[i] === 'k' ? '<span class="ic">☠️</span>' : ''}<span class="w">${esc(w)}</span></div>`).join('');
+  const tiles = W.map((w, i) => `<div class="tile r${esc(key[i] || 'n')}" style="${r[i] === '.' ? 'opacity:.55' : ''}">${key[i] === 'k' ? '<span class="ic">☠️</span>' : ''}<span class="w">${esc(w)}</span></div>`).join('');
   app.innerHTML = `<div class="stack final" style="text-align:center">
     <div class="cup">${st.win === my ? '🏆' : '🧠'}</div>
     <h2 style="color:${TC[st.win]}">الفوز لـ${TE[st.win]} ${TN[st.win]}!</h2><p class="muted">${why}</p>
@@ -665,6 +665,6 @@ async function backToLobby(){
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };
 if (/^#j=/i.test(location.hash)) document.getElementById('diwanBack').style.display='none';
 </script>
-<script type="module" src="../diwan-dw.js?v=1"></script>
+<script type="module" src="../diwan-dw.js?v=2"></script>
 </body>
 </html>

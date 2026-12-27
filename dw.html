@@ -99,7 +99,7 @@
   html[data-theme="dark"] .hero .ic{background:none;box-shadow:none;border:0}
 </style>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=12"></script>
+<script src="diwan-theme.js?v=13"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -188,7 +188,7 @@ window.QR=(function(){
 })();
 </script>
 <script type="module">
-import { GAMES, Active } from "./diwan-dw.js?v=1";
+import { GAMES, Active } from "./diwan-dw.js?v=2";
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -198,7 +198,7 @@ let USER = null;
 
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/[<>&"']/g, '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 function toast(m){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
 const myName = () => ((USER.displayName || '').trim() || (USER.email || '').split('@')[0] || 'عضو').slice(0, 20);
@@ -386,13 +386,13 @@ function paintGroup(g, G){
       + (champs.length ? `<h2 style="font-size:16px;margin:14px 0 8px;color:var(--brown)">🗓️ أبطال الشهور</h2>` + champs.map(([k, x]) => `<div class="title"><span class="e">🏆</span><div style="flex:1"><b>${mname(k)}</b><span>${esc(nm(x.u))}</span></div><em>${AR(x.w)} فوز</em></div>`).join('') : '');
   } else if (TAB === 'log'){
     body = logs.length ? `<div class="log">${logs.slice(0, 40).map(l => { const G2 = GAMES[l.g] || { i: '🎲', n: 'لعبة' }; const W = Object.keys(l.w || {}).map(nm); const P = Object.keys(l.p || {}).length;
-      return `<div class="l"><span class="e">${G2.i}</span><div class="t"><b>${esc(G2.n)}</b> · 🏆 ${esc(W.join('، ') || '—')}<br><span>${ago(l.at)}${P ? ' · لعب ' + AR(P) : ''}${l.by ? ' · سجّلها ' + esc(nm(l.by)) : ''}</span></div>${isOwner || l.by === USER.uid ? `<button data-del="${l.id}" aria-label="حذف">🗑️</button>` : ''}</div>`; }).join('')}</div>`
+      return `<div class="l"><span class="e">${G2.i}</span><div class="t"><b>${esc(G2.n)}</b> · 🏆 ${esc(W.join('، ') || '—')}<br><span>${ago(l.at)}${P ? ' · لعب ' + AR(P) : ''}${l.by ? ' · سجّلها ' + esc(nm(l.by)) : ''}</span></div>${isOwner || l.by === USER.uid ? `<button data-del="${esc(l.id)}" aria-label="حذف">🗑️</button>` : ''}</div>`; }).join('')}</div>`
       : '<div class="empty">ما فيه ألعاب مسجّلة للحين.</div>';
   } else {
     const link = location.origin + location.pathname + '#i=' + G.code;
     body = `<div class="inv"><div><p class="hint">رابط الدعوة للشلة</p><div class="code">${esc(G.code)}</div><button class="btn small" id="share">📤 أرسل رابط الدعوة</button></div><div class="q">${window.QR ? QR.svg(link) : ''}</div></div>
       <p class="hint" style="margin:10px 0">اللي يفتح الرابط لازم يسجّل دخول في ديوان، وبعدها ينضم بضغطة.</p>
-      <div>${Object.entries(M).sort((x, y) => (x[1].at || 0) - (y[1].at || 0)).map(([u, m]) => `<div class="mem"><div class="av">${esc((m.n || '؟')[0])}</div><div class="t">${esc(m.n)}${u === G.owner ? '<span>👑 المؤسس</span>' : ''}${u === USER.uid ? '<span>(أنت)</span>' : ''}</div>${isOwner && u !== USER.uid ? `<button data-kick="${u}">إخراج</button>` : ''}</div>`).join('')}</div>
+      <div>${Object.entries(M).sort((x, y) => (x[1].at || 0) - (y[1].at || 0)).map(([u, m]) => `<div class="mem"><div class="av">${esc((m.n || '؟')[0])}</div><div class="t">${esc(m.n)}${u === G.owner ? '<span>👑 المؤسس</span>' : ''}${u === USER.uid ? '<span>(أنت)</span>' : ''}</div>${isOwner && u !== USER.uid ? `<button data-kick="${esc(u)}">إخراج</button>` : ''}</div>`).join('')}</div>
       ${isOwner ? `<div style="margin-top:12px"><input id="rn" maxlength="24" value="${esc(G.n)}"><div class="row2"><button class="btn small" id="rnb">✏️ غيّر الاسم</button><button class="btn small ghost" id="ncode">🔁 رابط دعوة جديد</button></div><button class="btn small ghost" id="delg" style="color:var(--red);border-color:var(--red)">🗑️ احذف الديوانية</button></div>`
         : `<button class="btn small ghost" id="leave" style="margin-top:12px">🚪 اطلع من الديوانية</button>`}`;
   }

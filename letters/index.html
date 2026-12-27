@@ -243,7 +243,7 @@ const realUser = () => !!USER && !USER.isAnonymous;
 /* ---------- أدوات ---------- */
 const app = document.getElementById('app'), dock = document.getElementById('dock'), dockin = document.getElementById('dockin');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/[<>&"']/g, '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const toArr = v => Array.isArray(v) ? v : Object.keys(v || {}).sort((a, b) => a - b).map(k => v[k]);
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
 function toast(msg, ok){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast' + (ok ? ' ok' : ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
@@ -284,7 +284,7 @@ const SFX = {
 
 /* ---------- المؤقت المشترك ---------- */
 let lastBeep = -1;
-function timerHTML(dl, tot){ const ms = Math.max(0, dl - now()); return `<div class="timer" id="timer" data-dl="${dl}" data-tot="${tot}"><b>${AR(Math.ceil(ms / 1000))}</b><div class="bar"><i style="width:${ms / tot * 100}%"></i></div></div>`; }
+function timerHTML(dl, tot){ dl = +dl || 0; tot = +tot || 1; const ms = Math.max(0, dl - now()); return `<div class="timer" id="timer" data-dl="${dl}" data-tot="${tot}"><b>${AR(Math.ceil(ms / 1000))}</b><div class="bar"><i style="width:${ms / tot * 100}%"></i></div></div>`; }
 function paintTimer(){
   const el = document.getElementById('timer'); if (!el) return;
   const dl = +el.dataset.dl, tot = +el.dataset.tot, ms = Math.max(0, dl - now()), sec = Math.ceil(ms / 1000);
@@ -387,7 +387,7 @@ function teamMain(code){
       const w = st.bw;
       body = `<div class="center"><div style="font-size:70px">🔔</div><h2>${w === me ? 'سبقتوا! جاوبوا الحين' : esc((teams[w] || {}).n || '') + ' سبقوا بالجرس'}</h2>${st.run ? `<div class="bigtime" id="bigtime"></div>${timerHTML(st.dl, STEAL_SEC * 1000)}` : ''}</div>`;
     } else if (st.ph === 'res'){
-      body = `<div class="center"><div style="font-size:64px">${st.ri || '📋'}</div><h2>${esc(st.msg || '')}</h2><p class="muted">ننتظر السؤال الجاي…</p></div>${brd(false)}`;
+      body = `<div class="center"><div style="font-size:64px">${esc(st.ri || '📋')}</div><h2>${esc(st.msg || '')}</h2><p class="muted">ننتظر السؤال الجاي…</p></div>${brd(false)}`;
     } else if (st.ph === 'end'){
       body = podiumHTML(teams, sc);
     }
@@ -638,7 +638,7 @@ function hostMain(){
         ${st.run ? timerHTML(st.dl, STEAL_SEC * 1000) : '<div class="banner" style="color:var(--bad)">⏰ خلص الوقت! احكم</div>'}`;
       dk = `<div class="row2"><button class="btn ok" id="sok">✅ صح</button><button class="btn no" id="sno">❌ غلط</button></div><div class="tools"><button id="skip">⏭️ تخطّي</button></div>`;
     } else if (st.ph === 'res'){
-      mid = `<div class="banner" style="font-size:19px">${st.ri || ''} ${esc(st.msg)}</div>${brd}
+      mid = `<div class="banner" style="font-size:19px">${esc(st.ri || '')} ${esc(st.msg)}</div>${brd}
         ${CUR ? `<div class="card small" style="text-align:center"><span class="muted">الجواب:</span> <b style="color:var(--gold)">${esc(CUR.a.split('|').join(' / '))}</b></div>` : ''}`;
       const left = toArr(st.b).filter(v => v === -1).length;
       dk = `<button class="btn" id="next">${left ? 'التالي ⏭️' : 'النتيجة النهائية 🏆'}</button><div class="tools">${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء اللعبة</button>${CUR ? '<button id="lrep">🚩 فيه خطأ؟</button>' : ''}</div>`;
@@ -739,6 +739,6 @@ function hostMain(){
   document.getElementById('diwanBack').onclick = function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 })();
 </script>
-<script type="module" src="../diwan-dw.js?v=1"></script>
+<script type="module" src="../diwan-dw.js?v=2"></script>
 </body>
 </html>
