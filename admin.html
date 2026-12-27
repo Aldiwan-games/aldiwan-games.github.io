@@ -74,11 +74,23 @@
   .edit{margin-top:10px;display:flex;flex-direction:column;gap:8px}
   .edit textarea{width:100%;min-height:70px;padding:11px;border-radius:11px;border:1.5px solid var(--stone-dark);background:#fffaf0;font-family:inherit;font-size:15px;resize:vertical}
   .edit small{color:var(--muted)}
+  .lv-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .lv-top div{background:#fffaf0;border:1.5px solid var(--stone-dark);border-radius:12px;padding:10px 4px;color:var(--brown-dark)}
+  .lv-top b{display:block;font-size:28px;line-height:1.2}
+  .lv-top span{font-size:12.5px;color:var(--muted)}
+  .lv-warn{background:var(--red);color:#fff;border-radius:12px;padding:11px 13px;margin-bottom:10px;font-weight:800;font-size:14.5px;line-height:1.7}
+  .lv-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .lv-g span{background:var(--brown);color:var(--sand);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:800}
+  .lv-d{display:flex;align-items:flex-end;gap:6px;margin-top:14px}
+  .lv-d div{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+  .lv-d b{display:block;font-size:13px;color:var(--brown-dark)}
+  .lv-d i{display:block;background:var(--brown);border-radius:5px 5px 0 0;min-height:3px;margin:3px 0 5px}
+  .lv-d i.hot{background:var(--red)}
   .btn.ghost{background:#fffaf0;color:var(--brown);border:2px solid var(--brown)}
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-27b";
+  window.DIWAN_V = "2026-12-27c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -104,6 +116,12 @@
       <div class="stat"><b id="sNew">0</b><span>كود جديد</span></div>
       <div class="stat"><b id="sUsers">0</b><span>مشترك</span></div>
     </div>
+
+    <!-- المتصلين -->
+    <section class="card" id="liveCard">
+      <h2>📡 المتصلين <span style="margin-inline-start:auto;font-size:13px;color:var(--muted)">يتحدث لحاله</span></h2>
+      <div id="live"><div class="empty">⏳ جاري التحميل…</div></div>
+    </section>
 
     <!-- سوّ كود -->
     <section class="card">
@@ -198,7 +216,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, get, set, remove, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, get, set, remove, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const app = initializeApp({
     apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
@@ -666,12 +684,54 @@
     </table>` : '<div class="empty">لسا ما جا أحد من الألعاب 👀</div>';
   }
 
+  // ---------- المتصلين ----------
+  const LIMIT = 100, WARN = 50;   // سقف خطة Spark، ومتى ننبّه
+  const LN = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", hjn:"حيوان جماد نبات", lb:"اللبيب", by:"البيرق", bsl:"البوصلة", ajza:"رحلة الأجزاء", dw:"الديوانية", home:"الرئيسية" };
+  const DAY = 864e5, KSA = 3 * 36e5, OLD = 12 * 36e5;
+  const dkey = t => new Date(t + KSA).toISOString().slice(0, 10);
+  let LIVE = {};
+  function liveStats(now){
+    const ev = [], open = {}; let cur = 0;
+    for (const d in LIVE) for (const x of Object.values(LIVE[d] || {})){
+      if (!x || typeof x.s !== "number") continue;
+      if (typeof x.e !== "number"){ if (now - x.s > OLD) continue; cur++; const g = LN[x.g] ? x.g : "home"; open[g] = (open[g] || 0) + 1; }
+      ev.push([x.s, 1]); if (typeof x.e === "number") ev.push([x.e, -1]);
+    }
+    const start = Math.floor((now + KSA) / DAY) * DAY - KSA;   // أول اليوم بتوقيت الرياض
+    const days = Array.from({ length: 7 }, (_, i) => ({ t: start - (6 - i) * DAY, m: 0 }));
+    days.forEach(d => ev.push([d.t, 0]));
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    let n = 0;
+    for (const [t, k] of ev){ n += k; const d = days[Math.floor((t - days[0].t) / DAY)]; if (d) d.m = Math.max(d.m, n); }
+    return { cur, open, days, today: days[6].m, week: Math.max(...days.map(d => d.m)) };
+  }
+  function renderLive(){
+    const s = liveStats(Date.now()), top = Math.max(1, s.week);
+    const g = Object.entries(s.open).sort((a, b) => b[1] - a[1]);
+    $("live").innerHTML = `${s.week >= WARN ? `<div class="lv-warn">⚠️ وصل العدد ${s.week} من ${LIMIT}. وقت الترقية لخطة Blaze قرب.</div>` : ""}
+      <div class="lv-top"><div><b>${s.cur}</b><span>🟢 الحين</span></div><div><b>${s.today}</b><span>أعلى عدد اليوم</span></div><div><b>${s.week}</b><span>أعلى عدد في ٧ أيام</span></div></div>
+      ${g.length ? `<div class="lv-g">${g.map(([k, n]) => `<span>${LN[k]} · ${n}</span>`).join("")}</div>` : ""}
+      <div class="lv-d">${s.days.map((d, i) => `<div><b>${d.m}</b><i class="${d.m >= WARN ? "hot" : ""}" style="height:${Math.round(d.m / top * 60)}px"></i>${i === 6 ? "اليوم" : new Date(d.t + DAY / 2).toLocaleDateString("ar-SA-u-ca-gregory", { weekday:"short", timeZone:"Asia/Riyadh" })}</div>`).join("")}</div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7">العدد تقريبي، ويحسب الجوالات المفتوحة. السقف في الخطة المجانية ${LIMIT}.</p>`;
+  }
+  async function loadLive(){
+    LIVE = (await get(ref(db, "live"))).val() || {};
+    const keep = dkey(Date.now() - 8 * DAY), upd = {};
+    for (const d in LIVE) if (d < keep || d > dkey(Date.now() + DAY)){ upd["live/" + d] = null; delete LIVE[d]; }   // ننظف الأيام القديمة
+    if (Object.keys(upd).length) update(ref(db), upd).catch(() => {});
+    renderLive();
+    const seen = {};
+    const watch = () => [dkey(Date.now() - DAY), dkey(Date.now())].forEach(d => { if (seen[d]) return; seen[d] = 1; onValue(ref(db, "live/" + d), s => { LIVE[d] = s.val() || {}; renderLive(); }); });
+    watch(); setInterval(() => { watch(); renderLive(); }, 60000);
+  }
+
   onAuthStateChanged(auth, async u => {
     if (!u) return location.replace("./");
     $("loading").classList.add("hidden");
     if ((u.email || "").toLowerCase() !== OWNER) return $("deny").classList.remove("hidden");
     $("page").classList.remove("hidden");
     try { await loadAll(); } catch(e) { toast("ما قدرت أجيب البيانات، تأكد من القواعد"); }
+    loadLive().catch(e => { console.error(e); $("live").innerHTML = '<div class="empty">العداد ينتظر تحديث القواعد في Firebase.</div>'; });
     loadOrds().catch(e => { console.error(e); $("ords").innerHTML = '<div class="empty">ما قدرت أجيب الطلبات، تأكد إنك حدّثت القواعد.</div>'; });
     loadReps().catch(e => { console.error(e); $("reps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });
     loadRReps().catch(e => { console.error(e); $("rreps").innerHTML = '<div class="empty">ما قدرت أجيب البلاغات، تأكد إنك حدّثت القواعد.</div>'; });

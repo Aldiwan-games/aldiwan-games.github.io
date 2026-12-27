@@ -94,6 +94,7 @@
 <script src="map.js?v=1"></script>
 <script src="data.js?v=1"></script>
 <script type="module" src="../diwan-dw.js?v=2"></script>
+<script type="module" src="../diwan-on.js?g=bsl&lazy=1&v=1"></script>
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -285,6 +286,7 @@ function result(kind, typed){
   s.querySelector('#rp').onclick = () => { if (window.DW && DW.report) DW.report({ g: 'bsl', q: d[0] + ' · ' + d[3], a: 'العاصمة: ' + d[2], ref: c }); };
 }
 async function end(quit, all){
+  window.__diwanOn = 1; if (window.DiwanOn) DiwanOn();
   const best = LS.get('bsl_best', 0), rec = real() && G.s > best;
   if (rec) LS.set('bsl_best', G.s);
   let saved = false;

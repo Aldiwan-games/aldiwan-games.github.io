@@ -263,7 +263,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-27b";
+  window.DIWAN_V = "2026-12-27c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -274,7 +274,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=13"></script>
+<script src="diwan-theme.js?v=14"></script>
 </head>
 <body>
 
@@ -535,6 +535,7 @@
 </script>
 <script src="diwan-help.js?v=7"></script>
 <script src="shop.js?v=3"></script>
+<script type="module" src="diwan-on.js?g=home&lazy=1&v=1"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref as dbRef, get as dbGet, push as dbPush, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -651,6 +652,7 @@
 
   // علامة كل لعبة: مفتوحة ♾️ أو مجانية 🎁
   async function showBadges(user){
+    if (user) { window.__diwanOn = 1; if (window.DiwanOn) DiwanOn(); }
     const owner = ((user && user.email) || "").toLowerCase() === "slfz15599@gmail.com";
     let subs = {};
     if (user && !owner) { try { subs = (await dbGet(dbRef(getDatabase(app), "subs/" + user.uid))).val() || {}; } catch(e) {} }
