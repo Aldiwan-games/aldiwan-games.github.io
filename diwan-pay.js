@@ -8,8 +8,13 @@ export const PAY = {
 const user = () => { const u = getApps().length ? getAuth(getApp()).currentUser : null; return u && !u.isAnonymous ? u : null; };
 export async function payCall(path, body){
   const u = user(); if (!PAY.api || !u) throw new Error("login");
-  const r = await fetch(PAY.api + path, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + await u.getIdToken() }, body: JSON.stringify(body) });
-  const j = await r.json(); if (!r.ok) throw new Error(j.error || "server");
+  const opt = { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await u.getIdToken() }, body: JSON.stringify(body) };
+  let r, j;
+  for (let i = 0; ; i++){       // لو انقطع النت لحظة نعيد المحاولة، والسيرفر يرجّع نفس رابط الدفع
+    try { r = await fetch(PAY.api + path, opt); j = await r.json(); break; }
+    catch(e){ if (i >= 2) throw new Error("net"); await new Promise(z => setTimeout(z, 1500)); }
+  }
+  if (!r.ok) throw new Error(j.error || "server");
   return j;
 }
 // أول لعبة بالنسخة المدفوعة: تنحفظ مرة وحدة بس (سياسة الاسترجاع)

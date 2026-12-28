@@ -79,7 +79,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-29b";
+  window.DIWAN_V = "2026-12-29c";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -90,7 +90,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=20"></script>
+<script src="diwan-theme.js?v=21"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -124,7 +124,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-  import { PAY, payCall } from "./diwan-pay.js?v=2";
+  import { PAY, payCall } from "./diwan-pay.js?v=3";
   const app = initializeApp({
     apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
     authDomain: "wllf-krm.firebaseapp.com",
@@ -158,7 +158,7 @@
   let USER = null;
 
   const OPEN = !!PAY.api && (PAY.on || new URLSearchParams(location.search).has("test"));
-  const ERR = { closed:"الدفع ما انفتح للحين، قريب إن شاء الله.", login:"انتهى دخولك. ارجع لديوان وسجّل دخولك من جديد." };
+  const ERR = { closed:"الدفع ما انفتح للحين، قريب إن شاء الله.", net:"النت انقطع قبل ما تفتح صفحة الدفع، وما انخصم منك شي. تأكد من الشبكة وجرّب مرة ثانية.", login:"انتهى دخولك. ارجع لديوان وسجّل دخولك من جديد." };
   let STATE = "";
   function render(state){
     STATE = state;
@@ -182,7 +182,7 @@
       location.href = r.url;
     } catch(e){
       console.error(e); render(STATE);
-      $("msg").className = "msg err"; $("msg").textContent = ERR[e.message] || "ما قدرت أفتح صفحة الدفع، وما انخصم منك شي. جرّب بعد شوي.";
+      $("msg").className = "msg err"; $("msg").textContent = ERR[e.message] || `ما قدرت أفتح صفحة الدفع، وما انخصم منك شي. جرّب بعد شوي. (${String(e.message).slice(0, 60)})`;
     }
   };
 
