@@ -90,7 +90,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-28a";
+  window.DIWAN_V = "2026-12-29a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -317,12 +317,12 @@
     const rows = [];
     for (const [uid, games] of Object.entries(SUBS))
       for (const [gid, s] of Object.entries(games || {}))
-        rows.push({ email: s.email || uid, gid, at: s.at || 0 });
+        rows.push({ email: s.email || uid, gid, at: s.at || 0, order: s.order || "", first: s.first || 0 });
     rows.sort((a, b) => b.at - a.at);
     $("subs").innerHTML = rows.length ? rows.map(r => {
       const g = GAMES[r.gid] || { name: r.gid, color: "#7a6248" };
       return `<div class="item"><span class="dot" style="background:${g.color}"></span>
-        <div class="t"><b style="letter-spacing:0">${esc(r.email)}</b><span>من ${fmt(r.at)}</span></div>
+        <div class="t"><b style="letter-spacing:0">${esc(r.email)}</b><span>من ${fmt(r.at)}${r.order ? " · " + esc(r.order) : ""}<br>${r.first ? "بدأ اللعب بالمدفوعة: " + fmt(r.first) : "ما بدأ أي لعبة مدفوعة"}</span></div>
         <span class="gtag" style="background:${g.color}">${esc(g.name)} ♾️</span></div>`;
     }).join("") : '<div class="empty">ما فيه مشتركين للحين. أول واحد قريب إن شاء الله 🤲</div>';
     $("sSubs").textContent = rows.length;
@@ -340,18 +340,19 @@
 
   // ---------- طلبات الاشتراك ----------
   const GNAME = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", lb:"اللبيب", by:"البيرق", sf:"صفّها" };
+  const OST = { pending:"ما كمّل الدفع", review:"⚠️ دفع بمبلغ غير متوقع، راجعه في ستريم", double:"⚠️ دفع مرتين، رجّع له هالدفعة من ستريم" };
   let ORDS = [];
   const fmtT = t => t ? new Date(t).toLocaleString("ar-SA-u-ca-gregory", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) : "";
   function renderOrds(){
-    const pend = ORDS.filter(o => o.status === "pending").sort((a, b) => (b.at || 0) - (a.at || 0));
+    const pend = ORDS.filter(o => OST[o.status]).sort((a, b) => (a.status === "pending") - (b.status === "pending") || (b.at || 0) - (a.at || 0));
     const paid = ORDS.filter(o => o.status === "paid").length;
     $("ordCount").textContent = `(${pend.length} معلّق · ${paid} مدفوع)`;
     if (!pend.length){ $("ords").innerHTML = '<div class="empty">ما فيه طلبات معلّقة 👌</div>'; return; }
     $("ords").innerHTML = pend.map((o, i) => `<div class="rep">
       <div class="hd"><span class="why" style="background:#5b3a22">${esc(GNAME[o.game] || o.game)}</span><span class="why" style="background:#a3211f">${esc(o.price)} ريال</span><span style="font-size:12px;color:var(--muted);margin-inline-start:auto">${fmtT(o.at)}</span></div>
       <div class="q" style="direction:ltr;text-align:right">${esc(o.email)}</div>
-      <div class="a">${esc(o.name || "بدون اسم")} · رقم الطلب: <b style="direction:ltr;display:inline-block">${esc(o.ref)}</b></div>
-      <div class="acts"><button class="ok" data-od="pay" data-i="${i}">✅ فعّل الاشتراك</button><button class="bad" data-od="del" data-i="${i}">🗑️ احذف الطلب</button></div>
+      <div class="a">${esc(o.name || "بدون اسم")} · رقم الطلب: <b style="direction:ltr;display:inline-block">${esc(o.ref)}</b><br><b>${OST[o.status]}</b></div>
+      <div class="acts">${o.status === "double" ? "" : `<button class="ok" data-od="pay" data-i="${i}">✅ فعّل الاشتراك</button>`}<button class="bad" data-od="del" data-i="${i}">🗑️ احذف الطلب</button></div>
     </div>`).join("");
     $("ords").dataset.list = JSON.stringify(pend.map(o => [o.uid, o.ref]));
   }

@@ -63,7 +63,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-28a";
+  window.DIWAN_V = "2026-12-29a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -74,7 +74,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=18"></script>
+<script src="diwan-theme.js?v=19"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -181,7 +181,7 @@
       const when = subs[id] && subs[id].at ? " · من " + fmt(subs[id].at) : "";
       html += `<div class="grow"><div class="gic" style="background:${g.bg};color:${g.fg}">${g.ic}</div>
         <div class="t"><b>${g.name}</b><span>${on ? "كل الأسئلة مفتوحة" + when : "الأسئلة المجانية الثابتة"}</span></div>
-        ${on ? '<span class="tag on">♾️ مدى الحياة</span>' : pending(id) ? `<a class="tag wait" href="subscribe.html?g=${id}">⏳ قيد المراجعة</a>` : `<a class="tag buy" href="subscribe.html?g=${id}">🔓 اشترك</a>`}</div>`;
+        ${on ? '<span class="tag on">♾️ مدى الحياة</span>' : pending(id) ? `<a class="tag wait" href="subscribe.html?g=${id}">⏳ كمّل الاشتراك</a>` : `<a class="tag buy" href="subscribe.html?g=${id}">🔓 اشترك</a>`}</div>`;
     }
     if (isOwner()) html += '<a class="admin-link" href="admin.html">🛠️ صفحة الإدارة</a>';
     box.innerHTML = html;

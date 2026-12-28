@@ -572,6 +572,7 @@ async function startGame(){
       st: { ph: 'play', gid: 'g' + Date.now().toString(36), cats, t: first, s0: 0, s1: 0, h0: '', h1: '', cells: '.'.repeat(36), uq: null, cur: null }
     });
     SFX.open();
+    if (SUB && window.DiwanPlayed) DiwanPlayed('by');
   }catch(e){ console.error(e); toast('ما قدرت أبدأ، تأكد من النت'); if (btn) btn.disabled = false; }
 }
 
@@ -756,6 +757,7 @@ document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ت
 if (/^#j=/i.test(location.hash)) document.getElementById('diwanBack').style.display='none';
 </script>
 <script type="module" src="../diwan-dw.js?v=3"></script>
+<script type="module" src="../diwan-pay.js?v=1"></script>
 <script type="module" src="../diwan-on.js?g=by&v=1"></script>
 <script src="../diwan-top.js?v=1"></script>
 </body>

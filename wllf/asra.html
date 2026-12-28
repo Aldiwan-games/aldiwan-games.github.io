@@ -555,6 +555,7 @@ async function startGame(){
   const upd = { qs, total:qs.length, dur:st.dur, status:'q', qi:0, qStart:serverTimestamp(), step:'q:0', answers:null, res:null };
   for (const id of named()) Object.assign(upd, { [`players/${id}/score`]:0, [`players/${id}/last`]:0, [`players/${id}/okc`]:0, [`players/${id}/okms`]:0, [`players/${id}/ready`]:false, [`players/${id}/prev`]:null });
   await update(roomRef(), upd);
+  if (!FREE && window.DiwanPlayed) DiwanPlayed('wllf');
 }
 
 /* ---------- المحرك: أي جهاز يقدر ينقل المرحلة ---------- */
@@ -901,6 +902,7 @@ else authReady.then(() => { renderHome(); if (realUser()) loadBank().catch(() =>
 })();
 </script>
 <script type="module" src="../diwan-dw.js?v=3"></script>
+<script type="module" src="../diwan-pay.js?v=1"></script>
 <script type="module" src="../diwan-on.js?g=wllf&v=1"></script>
 <script src="../diwan-top.js?v=1"></script>
 </body>

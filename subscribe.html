@@ -79,7 +79,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-28a";
+  window.DIWAN_V = "2026-12-29a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -90,7 +90,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=18"></script>
+<script src="diwan-theme.js?v=19"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -112,18 +112,19 @@
         <p class="hint" style="margin-top:0">الاشتراك ينضاف لحسابك: <b id="uemail" style="direction:ltr;display:inline-block"></b></p>
         <label class="agree"><input type="checkbox" id="agree"><span>قرأت وأوافق على <a href="policies.html#terms">الشروط والأحكام</a> و<a href="policies.html#refund">سياسة الاسترجاع</a>.</span></label>
         <button id="payBtn" class="btn red" type="button" disabled></button>
-        <p class="hint">الدفع آمن عن طريق بوابة دفع مرخّصة: مدى، Apple Pay، فيزا وماستركارد.</p>
+        <p class="hint">تنتقل لصفحة دفع آمنة عند ستريم، وديوان ما يشوف بيانات بطاقتك.</p>
       </div>
       <div id="msg" class="msg"></div>
     </section>
   </div>
 </main>
 <footer style="text-align:center"><div class="sadu"></div></footer>
-<script src="shop.js?v=4"></script>
+<script src="shop.js?v=5"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, get, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { PAY, payCall } from "./diwan-pay.js?v=1";
   const app = initializeApp({
     apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
     authDomain: "wllf-krm.firebaseapp.com",
@@ -156,41 +157,48 @@
   if (!G) location.replace("./");
   let USER = null;
 
-  function render(state, order){
-    const link = (SHOP.pay || {})[gid];
-    $("buyBox").classList.toggle("hidden", state !== "buy");
-    let h = "";
-    if (state === "owned") h = `<div class="state ok"><b>أنت مشترك ♾️</b><br>كل أسئلة ${G.name} مفتوحة لك مدى الحياة.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${G.href}">العب الحين 🎮</a>`;
-    if (state === "wait") h = `<div class="state wait"><b>طلبك قيد المراجعة ⏳</b><br>رقم الطلب: <span class="oref">${esc(order.ref)}</span><br>إذا دفعت، بيتفعّل اشتراكك خلال ساعات، وتشوفه في «حسابي».</div>
-      ${link ? `<button class="btn ghost" id="again" type="button">ما كمّلت الدفع؟ ادفع الحين</button>` : ""}`;
-    $("state").innerHTML = h;
-    const again = $("again"); if (again) again.onclick = () => { location.href = link; };
-    if (state === "buy"){
-      if (!link){
-        $("payBtn").textContent = "الدفع الإلكتروني قريبًا 🔜";
-        $("payBtn").disabled = true; $("agree").disabled = true;
-        $("state").innerHTML = `<div class="state soon">الدفع الإلكتروني بيتفعّل قريبًا. تبي تشترك الحين؟ راسلنا على <a href="mailto:${SHOP.contact}?subject=${encodeURIComponent("اشتراك " + G.name)}" style="color:#1a5fb4;font-weight:700">${SHOP.contact}</a> ونرتّب معك 👍</div>`;
-      } else {
-        $("payBtn").textContent = `ادفع ${SHOP.priceText} 🔓`;
-        $("payBtn").disabled = !$("agree").checked;
-      }
-    }
+  const OPEN = !!PAY.api && (PAY.on || new URLSearchParams(location.search).has("test"));
+  const ERR = { closed:"الدفع ما انفتح للحين، قريب إن شاء الله.", login:"انتهى دخولك. ارجع لديوان وسجّل دخولك من جديد." };
+  let STATE = "";
+  function render(state){
+    STATE = state;
+    $("buyBox").classList.toggle("hidden", state === "owned");
+    $("state").innerHTML = state === "owned"
+      ? `<div class="state ok"><b>أنت مشترك ♾️</b><br>كل أسئلة ${G.name} مفتوحة لك مدى الحياة.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${G.href}">العب الحين 🎮</a>`
+      : !OPEN ? `<div class="state soon">الدفع الإلكتروني بيتفعّل قريبًا. عندك سؤال؟ راسلنا على <a href="mailto:${SHOP.contact}?subject=${encodeURIComponent("اشتراك " + G.name)}" style="color:#1a5fb4;font-weight:700">${SHOP.contact}</a></div>`
+      : state === "wait" ? `<div class="state wait" style="margin-bottom:12px"><b>عندك عملية دفع بدأتها ⏳</b><br>إذا دفعت، تنفتح لك اللعبة لحالها خلال دقايق، ولا تدفع مرة ثانية. وإذا ما كمّلت، ادفع من تحت.</div>` : "";
+    $("agree").disabled = !OPEN;
+    $("payBtn").textContent = OPEN ? `ادفع ${SHOP.priceText} 🔓` : "الدفع الإلكتروني قريبًا 🔜";
+    $("payBtn").disabled = !OPEN || !$("agree").checked;
   }
 
-  $("agree").onchange = () => { if ((SHOP.pay || {})[gid]) $("payBtn").disabled = !$("agree").checked; };
+  $("agree").onchange = () => { $("payBtn").disabled = !OPEN || !$("agree").checked; };
   $("payBtn").onclick = async () => {
-    const link = (SHOP.pay || {})[gid]; if (!link || !$("agree").checked) return;
-    $("payBtn").disabled = true;
-    const ref6 = "D-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 31]).join("");
+    if (!OPEN || !$("agree").checked) return;
+    $("payBtn").disabled = true; $("payBtn").textContent = "لحظة، نفتح لك صفحة الدفع…"; $("msg").className = "msg";
     try {
-      await set(ref(db, `orders/${USER.uid}/${ref6}`), { ref:ref6, game:gid, email:USER.email || "", name:USER.displayName || "", price:SHOP.price, at:serverTimestamp(), status:"pending" });
-      location.href = link;
+      const r = await payCall("/checkout", { game: gid });
+      if (r.state === "owned") return render("owned");
+      location.href = r.url;
     } catch(e){
-      console.error(e);
-      $("msg").className = "msg err"; $("msg").textContent = "ما قدرت أسجّل طلبك، تأكد من الاتصال وجرّب مرة ثانية.";
-      $("payBtn").disabled = false;
+      console.error(e); render(STATE);
+      $("msg").className = "msg err"; $("msg").textContent = ERR[e.message] || "ما قدرت أفتح صفحة الدفع، وما انخصم منك شي. جرّب بعد شوي.";
     }
   };
+
+  // يرجع من صفحة الدفع (أو من تطبيق البنك): نشيّك إذا انفتحت اللعبة
+  async function load(){
+    try {
+      if ((USER.email || "").toLowerCase() === "slfz15599@gmail.com" || (await get(ref(db, `subs/${USER.uid}/${gid}`))).exists()) return "owned";
+      const os = (await get(ref(db, `orders/${USER.uid}`))).val() || {};
+      if (Object.values(os).some(o => o.game === gid && o.status === "pending" && Date.now() - (o.at || 0) < 864e5)) return "wait";
+    } catch(e){ console.error(e); }
+    return "buy";
+  }
+  const again = async () => { if (USER && !document.hidden && STATE !== "owned") render(await load()); };
+  document.addEventListener("visibilitychange", again);
+  addEventListener("pageshow", e => { if (e.persisted) again(); });
+  setInterval(() => { if (STATE === "wait") load().then(s => { if (s === "owned") render(s); }); }, 10000);
 
   onAuthStateChanged(auth, async u => {
     if (!u || u.isAnonymous) { try { if (G) sessionStorage.setItem("diwan_go", "subscribe.html?g=" + gid); } catch(e){} return location.replace("./#login"); }
@@ -200,18 +208,7 @@
     $("price").textContent = SHOP.priceText;
     $("perks").innerHTML = G.perks.map(p => `<li>${p}</li>`).join("");
     $("uemail").textContent = u.email || "";
-    let state = "buy", order = null;
-    try {
-      const owner = (u.email || "").toLowerCase() === "slfz15599@gmail.com";
-      const sub = owner || (await get(ref(db, `subs/${u.uid}/${gid}`))).exists();
-      if (sub) state = "owned";
-      else {
-        const os = (await get(ref(db, `orders/${u.uid}`))).val() || {};
-        order = Object.values(os).filter(o => o.game === gid && o.status === "pending").sort((a, b) => (b.at || 0) - (a.at || 0))[0];
-        if (order) state = "wait";
-      }
-    } catch(e){ console.error(e); }
-    render(state, order);
+    render(await load());
     $("loading").classList.add("hidden"); $("page").classList.remove("hidden");
   });
 </script>

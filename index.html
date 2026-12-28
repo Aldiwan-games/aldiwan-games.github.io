@@ -267,7 +267,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-28a";
+  window.DIWAN_V = "2026-12-29a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -278,7 +278,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=18"></script>
+<script src="diwan-theme.js?v=19"></script>
 </head>
 <body>
 
@@ -552,7 +552,7 @@
   addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
 </script>
 <script src="diwan-help.js?v=9"></script>
-<script src="shop.js?v=4"></script>
+<script src="shop.js?v=5"></script>
 <script type="module" src="diwan-on.js?g=home&lazy=1&v=1"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";

@@ -537,6 +537,7 @@ function hostMain(){
     ST = { ph:'pick', t:0, n, sc:Array(n).fill(0), b, x2u:Array(n).fill(0), chu:Array(n).fill(0), l:-1, d:0, x2:0, x2a:0, run:0, to:0, dl:0, rs:1, el:[], bw:-1, pr:{}, msg:'', ri:'' };
     CUR = null; H = []; LS.set('lt_teams', teams().map(t => t.n));
     push(); render();
+    if (!FREE && window.DiwanPlayed) DiwanPlayed('letters');
   }
   function doPick(l){
     if (ST.ph !== 'pick' || toArr(ST.b)[l] !== -1) return;
@@ -747,6 +748,7 @@ function hostMain(){
 })();
 </script>
 <script type="module" src="../diwan-dw.js?v=3"></script>
+<script type="module" src="../diwan-pay.js?v=1"></script>
 <script type="module" src="../diwan-on.js?g=letters&v=1"></script>
 <script src="../diwan-top.js?v=1"></script>
 </body>

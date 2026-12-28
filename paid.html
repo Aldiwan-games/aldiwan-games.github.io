@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حالة الدفع · ديوان</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon-64.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5b3a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--stone:#e9dcc3;--stone-dark:#d6c3a0;--sand:#f4ecdc;--brown:#5b3a22;--brown-dark:#3b2414;--red:#a3211f;--black:#1b1411;--muted:#7a6248}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal',sans-serif;color:var(--brown-dark);min-height:100vh;display:flex;flex-direction:column;
+    background:radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%),var(--stone)}
+  .sadu{height:34px;width:100%;background-repeat:repeat-x;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%231b1411'/%3E%3Crect y='0' width='40' height='3' fill='%23a3211f'/%3E%3Crect y='31' width='40' height='3' fill='%23a3211f'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23a3211f'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23e9dcc3'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23e9dcc3'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%231b1411'/%3E%3Crect y='5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%23e9dcc3'/%3E%3C/svg%3E")}
+  main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:22px 18px 40px}
+  .back{display:inline-block;color:var(--brown);font-weight:800;text-decoration:none;margin-bottom:16px}
+  .hidden{display:none!important}
+  .profile{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .avatar{width:68px;height:68px;border-radius:18px;background:var(--brown);color:var(--sand);display:flex;align-items:center;justify-content:center;
+    font-family:'Reem Kufi',sans-serif;font-size:32px;font-weight:700;box-shadow:inset 0 0 0 3px var(--brown-dark), inset 0 0 0 5px rgba(233,220,195,.35)}
+  .profile h1{font-family:'Reem Kufi',sans-serif;font-size:26px;color:var(--brown);line-height:1.2}
+  .profile .em{color:var(--muted);font-size:14px;direction:ltr;text-align:right}
+  .card{background:var(--sand);border:2px solid var(--brown);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 6px 18px rgba(59,36,20,.12)}
+  .card h2{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;margin-bottom:12px;color:var(--brown)}
+  .card h2::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--red)}
+  .plan{border-radius:12px;padding:14px;font-size:15px;line-height:1.7}
+  .plan b{font-size:18px}
+  .plan.free{background:#fffaf0;border:1.5px dashed var(--stone-dark)}
+  .plan.sub{background:var(--brown);color:var(--sand)}
+  .plan.owner{background:linear-gradient(135deg,#5b3a22,#a3211f);color:var(--sand)}
+  input{width:100%;padding:13px 14px;border-radius:11px;border:1.5px solid var(--stone-dark);background:#fffaf0;font-family:inherit;font-size:16px;color:var(--brown-dark)}
+  input:focus{outline:none;border-color:var(--red)}
+  input.code{direction:ltr;text-align:center;letter-spacing:3px;font-weight:800;text-transform:uppercase}
+  .btn{width:100%;margin-top:10px;padding:13px;border:none;border-radius:12px;background:var(--brown);color:var(--sand);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+  .btn.red{background:var(--red)}
+  .btn.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown)}
+  .btn:disabled{opacity:.6}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.6;display:none}
+  .msg.err{display:block;background:#f6dcd8;color:#7c1614}
+  .msg.ok{display:block;background:#e1ead2;color:#3c5220}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .grow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#fffaf0;border:1.5px solid var(--stone-dark);margin-bottom:10px}
+  .grow:last-child{margin-bottom:0}
+  .gic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0}
+  .grow .t{flex:1}
+  .grow .t b{display:block;font-size:16px}
+  .grow .t span{font-size:13px;color:var(--muted)}
+  .tag{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .tag.on{background:var(--brown);color:var(--sand)}
+  .tag.off{background:var(--stone);color:var(--muted)}
+  .owner-box{border-radius:12px;padding:14px;background:linear-gradient(135deg,#5b3a22,#a3211f);color:var(--sand);line-height:1.7;margin-bottom:12px}
+  .admin-link{display:block;text-align:center;margin-top:12px;padding:13px;border-radius:12px;background:var(--black);color:var(--sand);font-weight:800;text-decoration:none}
+  .loading{text-align:center;padding:60px 0;color:var(--muted);font-weight:700}
+  .gh{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .gh .gic{width:64px;height:64px;border-radius:16px;font-size:28px}
+  .gh h1{font-family:'Reem Kufi',sans-serif;font-size:28px;color:var(--brown);line-height:1.2}
+  .gh p{color:var(--muted);font-size:15px}
+  .price{text-align:center;padding:6px 0 4px}
+  .price b{display:block;font-family:'Reem Kufi',sans-serif;font-size:44px;color:var(--red);line-height:1.2}
+  .price span{color:var(--muted);font-weight:700}
+  .perks{list-style:none;margin:12px 0 4px}
+  .perks li{padding:8px 0;border-bottom:1px dashed var(--stone-dark);font-size:16px;line-height:1.6}
+  .perks li:last-child{border-bottom:none}
+  .agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;line-height:1.7}
+  .agree input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--red)}
+  .agree a{color:#1a5fb4;font-weight:700}
+  .state{border-radius:12px;padding:14px;line-height:1.8;font-size:15px}
+  .state.ok{background:#e1ead2;color:#3c5220}
+  .state.wait{background:#fff4d6;color:#7a5600}
+  .state.soon{background:#fffaf0;border:1.5px dashed var(--stone-dark)}
+  .state b{font-size:17px}
+  .oref{direction:ltr;display:inline-block;font-weight:800;letter-spacing:1px}
+</style>
+<script>
+  // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
+  window.DIWAN_V = "2026-12-29a";
+  (function(){
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
+      if (!j || !j.v || j.v === window.DIWAN_V) return;
+      const u = new URL(location.href);
+      if (u.searchParams.get("v") === j.v) return;
+      u.searchParams.set("v", j.v); location.replace(u.toString());
+    }).catch(() => {});
+  })();
+</script>
+<link rel="stylesheet" href="diwan-theme.css?v=3">
+<script src="diwan-theme.js?v=19"></script>
+</head>
+<body>
+<div class="sadu"></div>
+<main>
+  <a class="back" href="./">→ ارجع لديوان</a>
+  <section class="card"><div id="box"><div class="loading">⏳ نتأكد من عملية الدفع…</div></div></section>
+</main>
+<footer style="text-align:center"><div class="sadu"></div></footer>
+<script src="shop.js?v=5"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { payCall } from "./diwan-pay.js?v=1";
+  const app = initializeApp({
+    apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
+    authDomain: "wllf-krm.firebaseapp.com",
+    databaseURL: "https://wllf-krm-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "wllf-krm",
+    storageBucket: "wllf-krm.firebasestorage.app",
+    messagingSenderId: "739493483068",
+    appId: "1:739493483068:web:3e2d762044cd4b74bf6939"
+  });
+  const GAMES = { wllf:["ولّف","wllf/"], letters:["سباق الحروف","letters/"], rtb:["رتّبها","rtb/"], lb:["اللبيب","lbb/"], by:["البيرق","byq/"], sf:["صفّها","sff/"] };
+  const Q = new URLSearchParams(location.search), inv = Q.get("invoice_id"), mail = window.DIWAN_SHOP.contact;
+  const btn = (t, h, c = "") => `<a class="btn ${c}" style="display:block;text-align:center;text-decoration:none" href="${h}">${t}</a>`;
+  const show = (c, t, p, b = "") => { document.getElementById("box").innerHTML = `<div class="state ${c}"><b>${t}</b><br>${p}</div>${b}`; };
+  const help = `<p class="hint">تحتاج مساعدة؟ راسلنا على <a href="mailto:${mail}" style="color:#1a5fb4;font-weight:700">${mail}</a></p>`;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const failed = () => show("wait", "ما كملت عملية الدفع", "ما انفتحت اللعبة. تقدر تجرّب مرة ثانية أو ببطاقة ثانية.", btn("ارجع لديوان", "./") + help);
+  const later = () => show("wait", "عمليتك تحت التأكيد ⏳", "إذا انخصم المبلغ، تنفتح اللعبة في حسابك لحالها خلال دقايق. لا تدفع مرة ثانية.", btn("شوف حسابي", "account.html") + help);
+
+  onAuthStateChanged(getAuth(app), async u => {
+    if (!inv) return /^failed/.test(Q.get("status") || "") ? failed() : later();
+    if (!u || u.isAnonymous) return show("wait", "ارجع لديوان", "إذا كمّلت الدفع، تنفتح اللعبة في حسابك لحالها خلال دقايق. افتح ديوان من نفس المكان اللي اشتريت منه.", btn("افتح ديوان", "./") + help);
+    for (let i = 0; i < 10; i++){
+      try {
+        const r = await payCall("/confirm", { invoice: inv }), g = Object.hasOwn(GAMES, r.game || "") ? GAMES[r.game] : ["اللعبة", "./"];
+        if (r.state === "owned") return show("ok", `مبروك! انفتحت لك ${g[0]} ♾️`, r.double ? "أنت مشترك فيها من قبل، وهالدفعة زايدة. راسلنا ونرجّعها لك." : "كل الأسئلة مفتوحة لك مدى الحياة.", btn("العب الحين 🎮", g[1], "red") + (r.double ? help : ""));
+        if (r.state === "failed") return failed();
+        if (r.state === "refunded") return show("wait", "هالعملية انرجع مبلغها", "الاشتراك مقفل بعد الاسترجاع.", btn("ارجع لديوان", "./") + help);
+        if (r.state === "review" || r.state === "unknown") return later();
+      } catch(e){ console.error(e); }
+      await wait(3000);
+    }
+    later();
+  });
+</script>
+</body>
+</html>
