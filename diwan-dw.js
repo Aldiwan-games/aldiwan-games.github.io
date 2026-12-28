@@ -27,9 +27,10 @@ export const GAMES = {
   hjn:     { n: 'حيوان جماد نبات', i: '🐪', u: 'hjn/' },
   lb:      { n: 'اللبيب', i: '🧠', u: 'lbb/' },
   by:      { n: 'البيرق', i: '🚩', u: 'byq/' },
+  sf:      { n: 'صفّها', i: '🧵', u: 'sff/' },
   night:   { n: 'ليلة ديوان', i: '🌙', u: 'night.html' }
 };
-export const NIGHT_GAMES = ['wllf', 'letters', 'rtb', 'hjn', 'lb', 'by'];
+export const NIGHT_GAMES = ['wllf', 'letters', 'rtb', 'hjn', 'lb', 'by', 'sf'];
 
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

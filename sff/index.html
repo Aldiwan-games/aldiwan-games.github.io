@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صفّها</title>
+<link rel="icon" type="image/png" href="../favicon-64.png?v=3"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3"><link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="ديوان"><meta name="theme-color" content="#1d120c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1d120c;--bg2:#2a1b12;--panel:#322116;--line:#573c28;--ink:#f5e9d3;--muted:#c2a688;--wood:#6b4426;--wood2:#8f6037;
+  --gold:#e2b04a;--t0:#b3261e;--t1:#efe2c6;--x0:#ff8a7a;--x1:#f6ead0;--ok:#2E9D57;--bad:#d8453a;
+  --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif;--body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color-scheme:dark;
+  --w0:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'%3E%3Crect width='40' height='40' fill='%23a8231c'/%3E%3Cpath d='M0 0h40v3H0zM0 37h40v3H0z' fill='%231b1411'/%3E%3Cpath d='M0 3l5 6 5-6 5 6 5-6 5 6 5-6 5 6 5-6zM0 37l5-6 5 6 5-6 5 6 5-6 5 6 5-6 5 6z' fill='%23efe2c6'/%3E%3Cpath d='M20 10l12 10-12 10L8 20z' fill='%231b1411'/%3E%3Cpath d='M20 14l7 6-7 6-7-6z' fill='%23efe2c6'/%3E%3Cpath d='M20 17.500l3 2.500-3 2.500-3-2.500z' fill='%23a8231c'/%3E%3Cpath d='M1 16l4 4-4 4zM39 16l-4 4 4 4z' fill='%23e2b04a'/%3E%3C/svg%3E");
+  --w1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'%3E%3Crect width='40' height='40' fill='%23efe2c6'/%3E%3Cpath d='M0 0h40v3H0zM0 37h40v3H0z' fill='%231b1411'/%3E%3Cpath d='M0 5h40v2H0zM0 33h40v2H0z' fill='%23a8231c'/%3E%3Cpath d='M8 10h24L20 20zM8 30h24L20 20z' fill='%231b1411'/%3E%3Cpath d='M14 12h12l-6 5zM14 28h12l-6-5z' fill='%23efe2c6'/%3E%3Cpath d='M4 12l9 8-9 8zM36 12l-9 8 9 8z' fill='%23a8231c'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;overflow-x:clip}
+body{background:radial-gradient(ellipse 100% 45% at 50% -5%,#5a351c99,transparent 70%),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 7px),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);-webkit-tap-highlight-color:transparent;}
+main{min-height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:70px 12px 150px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.2}h2{font-size:28px}h3{font-size:21px}p{margin:0}
+.muted{color:var(--muted)}.small{font-size:14px}.stack{display:flex;flex-direction:column;gap:12px}.center{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+input{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink)}input:focus{outline:none;border-color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{cursor:not-allowed}
+.btn{display:block;width:100%;text-align:center;background:var(--gold);color:#2a1808;font-weight:700;font-size:20px;padding:13px;border-radius:16px;box-shadow:0 4px 0 #94691d}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}.btn:disabled{opacity:.4}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.btn.sm{font-size:16px;padding:10px}.btn.ok{background:var(--ok);color:#fff;box-shadow:0 4px 0 #1a6235}.btn.no{background:var(--bad);color:#fff;box-shadow:0 4px 0 #8c2019}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dock{position:fixed;inset:auto 0 0 0;padding:14px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#1d120c00,var(--bg) 26%);z-index:5}.dock .in{max-width:600px;margin:0 auto;display:grid;gap:8px}
+.card{background:var(--panel);border-radius:18px;padding:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.toast{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;max-width:90vw;z-index:40;text-align:center}.toast.ok{background:var(--ok)}
+.seg{display:flex;gap:8px}.seg button{flex:1;background:var(--bg2);border-radius:12px;padding:9px 4px;font-weight:700;box-shadow:inset 0 0 0 2px var(--line)}.seg .on{background:var(--gold);color:#2a1808;box-shadow:none}
+.lockbox{background:#e2b04a14;border:1.5px dashed var(--gold);border-radius:14px;padding:12px;font-size:15px}.lockbox a{color:var(--gold);font-weight:700}
+.logo{text-align:center}.logo h1{font-size:74px;color:var(--ink);text-shadow:0 4px 0 #0007}.logo .tag{font-family:var(--display);font-size:20px;color:var(--gold)}
+.demo4{display:flex;justify-content:center;direction:ltr}.demo4 i{width:58px;height:58px;background:var(--w0) center/100% 100%;animation:wv .5s both}.demo4 i:nth-child(2){animation-delay:.45s}.demo4 i:nth-child(3){animation-delay:.9s}.demo4 i:nth-child(4){animation-delay:1.35s}
+@keyframes wv{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.qrbox{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center}.qrbox .q{width:130px;height:130px;border-radius:10px;overflow:hidden}.code{font-family:var(--display);font-size:40px;letter-spacing:6px;color:var(--gold);direction:ltr;text-align:right}
+.team{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}.team .sw{width:54px;height:54px;border-radius:8px}.sw.s0{background:var(--w0) center/100% 100%}.sw.s1{background:var(--w1) center/100% 100%}
+.team b{font-family:var(--display);font-weight:400;font-size:22px;display:block;line-height:1.2}
+/* النتيجة */
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tm{position:relative;border-radius:14px;padding:7px 10px 7px 12px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);opacity:.62;overflow:hidden;padding-inline-start:20px}.tm::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:11px;background:var(--c)}
+.tm.on{opacity:1;box-shadow:inset 0 0 0 2.5px var(--gold)}.tm .top{display:flex;justify-content:space-between;align-items:center;gap:6px}.tm .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm .pt{font-family:var(--display);font-size:25px;line-height:1.2}.tm .hp{display:flex;gap:9px;font-size:15px}.tm .hp .u{opacity:.22;filter:grayscale(1)}
+.turn{text-align:center;font-weight:700;border-radius:14px;padding:7px 10px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line)}.turn.warn{background:#4b2b0f;box-shadow:inset 0 0 0 2px var(--gold);color:#ffd98a}
+/* النول */
+.loom{position:relative;padding:20px 13px;margin:2px 0}
+.loom::before,.loom::after{content:"";position:absolute;left:-2px;right:-2px;height:17px;border-radius:9px;background:linear-gradient(#a9764a,var(--wood) 45%,#3f2614);box-shadow:0 4px 8px #0008;z-index:2}.loom::before{top:0}.loom::after{bottom:0}
+.post{position:absolute;top:6px;bottom:6px;width:11px;border-radius:6px;background:linear-gradient(90deg,#4a2d18,var(--wood2) 45%,#4a2d18)}.post.l{left:0}.post.r{right:0}
+.grid{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));direction:ltr;background:repeating-linear-gradient(90deg,#d8c39c 0 1.5px,#6d533a 1.500px 2.500px,#2b1c12 2.500px 6px);box-shadow:inset 0 0 22px #000b}
+.cell{position:relative;aspect-ratio:1/1.04;padding:0;min-width:0;display:block;border-radius:0}
+.cell .f{position:absolute;inset:3px;border-radius:9px;background:#2a1a10f0;box-shadow:inset 0 0 0 1.500px #7a5838;display:grid;place-content:center;justify-items:center;line-height:1.15;gap:3px;transition:transform .12s}
+.cell .f .e{font-size:clamp(15px,4.700vw,24px);line-height:1.1}.cell .f b{font-family:var(--display);font-weight:400;font-size:clamp(14px,4.100vw,20px);line-height:.95;color:var(--ink)}
+.cell.l2 .f{background:#40260ff2;box-shadow:inset 0 0 0 1.500px #a97733}.cell.l3 .f{background:#5b3a0ef2;box-shadow:inset 0 0 0 1.500px var(--gold)}.cell.l3 .f b{color:#ffd98a}
+button.cell:active .f{transform:scale(.92)}.cell.pick .f{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold);background:#6b4512;z-index:1}
+.cell.c0{background:var(--w0) center/100% 100%}.cell.c1{background:var(--w1) center/100% 100%}
+.cell.new{animation:wv .75s steps(9) both}.cell.new::after{content:"";position:absolute;inset-inline:-4px;height:4px;background:var(--gold);animation:sh .75s steps(9) both}@keyframes sh{from{top:0}to{top:100%;opacity:0}}
+.cell.lk .f{background:#150d08f2;box-shadow:inset 0 0 0 2px var(--lc)}.cell.lk .f .e{font-size:clamp(20px,6vw,28px)}.cell.lk .f small{font-size:11px;font-weight:700}
+.cell.can .f{animation:can 1s ease-in-out infinite alternate}@keyframes can{to{box-shadow:0 0 0 3px var(--gold)}}
+.won .cell{transition:filter .6s,opacity .6s;filter:brightness(.35)}.won .cell.w{filter:none;z-index:1;animation:lift .5s var(--d) both cubic-bezier(.2,1.7,.4,1)}@keyframes lift{50%{transform:scale(1.18)}to{transform:scale(1.03);box-shadow:0 0 0 3px var(--gold),0 0 26px #e2b04acc}}
+.shout{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none;font-family:var(--display);font-size:min(23vw,120px);color:#ffe3a0;text-shadow:0 5px 0 #5a2a06,0 0 30px #000;animation:shout .6s .9s both cubic-bezier(.2,1.8,.4,1)}@keyframes shout{from{transform:scale(.2) rotate(-14deg);opacity:0}to{transform:rotate(-7deg)}}
+/* السؤال */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.qtag{background:var(--bg);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}.qrep{background:#ffffff18;border-radius:999px;padding:0 6px;font-size:13px}.qpts{font-family:var(--display);font-size:30px;color:var(--gold)}
+.qtext{font-size:23px;font-weight:700;line-height:1.65;text-align:center;padding:16px 6px}.ans{border-radius:16px;padding:12px;text-align:center;background:var(--bg)}.ans b{display:block;font-family:var(--display);font-weight:400;font-size:32px;color:var(--gold);line-height:1.3}
+.hint{display:grid;gap:8px}.hint div{border-radius:12px;padding:10px;text-align:center;font-weight:700;background:var(--bg2);box-shadow:inset 0 0 0 1.5px var(--line)}
+.helps{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:8px}.helps button{border-radius:14px;padding:8px 4px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:14px;line-height:1.3}.helps button:disabled{opacity:.35}.helps .e{display:block;font-size:22px}
+.timer{display:flex;align-items:center;gap:10px}.timer b{font-family:var(--display);font-size:28px;min-width:40px;text-align:center;font-weight:400}.timer .bar{flex:1;height:10px;border-radius:9px;background:var(--bg);overflow:hidden}.timer .bar i{display:block;height:100%;background:var(--gold);transition:width .25s linear}.timer.warn b,.timer.out b{color:var(--x0)}.timer.warn .bar i{background:var(--bad)}
+.big{font-family:var(--display);font-size:38px;text-align:center;line-height:1.25}
+#rug{width:100%;height:min(118vw,64dvh);max-height:620px;touch-action:pan-y}#rug canvas{display:block;width:100%;height:100%}
+#fin2{transition:opacity .6s}
+.sadu{height:26px;width:100%;position:fixed;top:0;left:0;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%231b1411'/%3E%3Crect width='40' height='3' fill='%23b3261e'/%3E%3Crect y='31' width='40' height='3' fill='%23b3261e'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23b3261e'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23efe2c6'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23efe2c6'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%23b3261e'/%3E%3C/svg%3E") repeat-x;background-size:auto 26px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+#fin2 .tm,#wl .tm{opacity:1}
+</style>
+</head>
+<body>
+<div class="sadu"></div>
+<main id="app"><p class="muted">جاري التحميل…</p></main>
+<div class="dock" id="dock" hidden><div class="in" id="dockin"></div></div>
+<script>
+/* مولّد الباركود (بدون مكتبات خارجية) */
+window.QR=(function(){
+ const EXP=new Array(512),LOG=new Array(256);
+ (function(){let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D}for(let i=255;i<512;i++)EXP[i]=EXP[i-255]})();
+ const gm=(a,b)=>(a&&b)?EXP[LOG[a]+LOG[b]]:0;
+ function rsGen(n){let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=gm(g[j],EXP[i])}g=ng}return g}
+ function rsEnc(d,n){const g=rsGen(n),r=new Array(n).fill(0);for(const b of d){const f=b^r[0];r.shift();r.push(0);if(f)for(let i=0;i<n;i++)r[i]^=gm(g[i+1],f)}return r}
+ const T={
+  L:{1:[7,[[1,19]]],2:[10,[[1,34]]],3:[15,[[1,55]]],4:[20,[[1,80]]],5:[26,[[1,108]]],6:[18,[[2,68]]],7:[20,[[2,78]]],8:[24,[[2,97]]],9:[30,[[2,116]]],10:[18,[[2,68],[2,69]]]},
+  M:{1:[10,[[1,16]]],2:[16,[[1,28]]],3:[26,[[1,44]]],4:[18,[[2,32]]],5:[24,[[2,43]]],6:[16,[[4,27]]],7:[18,[[4,31]]],8:[22,[[2,38],[2,39]]],9:[22,[[3,36],[2,37]]],10:[26,[[4,43],[1,44]]]}
+ };
+ const AP={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+ const dig=x=>{let d=0;while(x){d++;x>>>=1}return d};
+ function bchType(data){let d=data<<10;while(dig(d)-dig(0x537)>=0)d^=0x537<<(dig(d)-dig(0x537));return((data<<10)|d)^0x5412}
+ function bchVer(v){let d=v<<12;while(dig(d)-dig(0x1F25)>=0)d^=0x1F25<<(dig(d)-dig(0x1F25));return(v<<12)|d}
+ const MASK=[(r,c)=>(r+c)%2==0,(r,c)=>r%2==0,(r,c)=>c%3==0,(r,c)=>(r+c)%3==0,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2==0,(r,c)=>(r*c)%2+(r*c)%3==0,(r,c)=>((r*c)%2+(r*c)%3)%2==0,(r,c)=>((r+c)%2+(r*c)%3)%2==0];
+ function utf8(s){return Array.from(unescape(encodeURIComponent(s))).map(c=>c.charCodeAt(0))}
+ function codewords(bytes,v,ecl){
+  const [ecn,groups]=T[ecl][v];let total=0;groups.forEach(g=>total+=g[0]*g[1]);
+  const bits=[];const put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+  const cap=total*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8){let x=0;for(let j=0;j<8;j++)x=(x<<1)|bits[i+j];data.push(x)}
+  for(let p=0;data.length<total;p++)data.push(p%2?0x11:0xEC);
+  const blocks=[],ecs=[];let off=0;
+  groups.forEach(g=>{for(let i=0;i<g[0];i++){const b=data.slice(off,off+g[1]);off+=g[1];blocks.push(b);ecs.push(rsEnc(b,ecn))}});
+  const out=[];const mx=Math.max(...blocks.map(b=>b.length));
+  for(let i=0;i<mx;i++)blocks.forEach(b=>{if(i<b.length)out.push(b[i])});
+  for(let i=0;i<ecn;i++)ecs.forEach(e=>out.push(e[i]));
+  return out;
+ }
+ function build(v,ecl,cw,mask){
+  const n=17+4*v,m=[];for(let i=0;i<n;i++)m.push(new Array(n).fill(null));
+  const fin=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const rr=r0+r,cc=c0+c;if(rr<0||cc<0||rr>=n||cc>=n)continue;m[rr][cc]=(r>=0&&r<=6&&(c==0||c==6)||c>=0&&c<=6&&(r==0||r==6)||r>=2&&r<=4&&c>=2&&c<=4)}};
+  fin(0,0);fin(n-7,0);fin(0,n-7);
+  const pos=AP[v];
+  pos.forEach(r=>pos.forEach(c=>{if(m[r][c]!==null)return;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)m[r+i][c+j]=(Math.max(Math.abs(i),Math.abs(j))!=1)}));
+  for(let i=8;i<n-8;i++){if(m[i][6]===null)m[i][6]=i%2==0;if(m[6][i]===null)m[6][i]=i%2==0}
+  const fmt=bchType(((ecl==='L'?1:0)<<3)|mask);
+  for(let i=0;i<15;i++){const b=((fmt>>i)&1)==1;
+   if(i<6)m[i][8]=b;else if(i<8)m[i+1][8]=b;else m[n-15+i][8]=b;
+   if(i<8)m[8][n-i-1]=b;else if(i<9)m[8][15-i-1+1]=b;else m[8][15-i-1]=b}
+  m[n-8][8]=true;
+  if(v>=7){const vb=bchVer(v);for(let i=0;i<18;i++){const b=((vb>>i)&1)==1;m[Math.floor(i/3)][i%3+n-8-3]=b;m[i%3+n-8-3][Math.floor(i/3)]=b}}
+  let inc=-1,row=n-1,bi=7,by=0;
+  for(let col=n-1;col>0;col-=2){if(col==6)col--;
+   while(true){for(let c=0;c<2;c++){if(m[row][col-c]===null){let d=false;if(by<cw.length)d=((cw[by]>>>bi)&1)==1;if(MASK[mask](row,col-c))d=!d;m[row][col-c]=d;bi--;if(bi==-1){by++;bi=7}}}
+    row+=inc;if(row<0||n<=row){row-=inc;inc=-inc;break}}}
+  return m;
+ }
+ function penalty(m){
+  const n=m.length;let p=0;
+  for(let r=0;r<n;r++){let run=1;for(let c=1;c<n;c++){if(m[r][c]===m[r][c-1])run++;else{if(run>=5)p+=3+run-5;run=1}}if(run>=5)p+=3+run-5}
+  for(let c=0;c<n;c++){let run=1;for(let r=1;r<n;r++){if(m[r][c]===m[r-1][c])run++;else{if(run>=5)p+=3+run-5;run=1}}if(run>=5)p+=3+run-5}
+  for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++){const x=m[r][c];if(x===m[r][c+1]&&x===m[r+1][c]&&x===m[r+1][c+1])p+=3}
+  const pa=[1,0,1,1,1,0,1,0,0,0,0],pb=[0,0,0,0,1,0,1,1,1,0,1];
+  for(let r=0;r<n;r++)for(let c=0;c<=n-11;c++){let a=true,b=true;for(let k=0;k<11;k++){const x=m[r][c+k]?1:0;if(x!==pa[k])a=false;if(x!==pb[k])b=false}if(a)p+=40;if(b)p+=40}
+  for(let c=0;c<n;c++)for(let r=0;r<=n-11;r++){let a=true,b=true;for(let k=0;k<11;k++){const x=m[r+k][c]?1:0;if(x!==pa[k])a=false;if(x!==pb[k])b=false}if(a)p+=40;if(b)p+=40}
+  let d=0;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])d++;
+  p+=Math.floor(Math.abs(d*100/(n*n)-50)/5)*10;
+  return p;
+ }
+ function make(text,ecl){
+  ecl=ecl||'M';const bytes=utf8(text);let v=0;
+  for(let k=1;k<=6;k++){let t=0;T[ecl][k][1].forEach(g=>t+=g[0]*g[1]);if(4+(k<10?8:16)+8*bytes.length<=8*t){v=k;break}}
+  if(!v)return null;
+  const cw=codewords(bytes,v,ecl);let best=null,bp=1e9;
+  for(let mk=0;mk<8;mk++){const m=build(v,ecl,cw,mk),pp=penalty(m);if(pp<bp){bp=pp;best=m}}
+  return best;
+ }
+ function svg(text,px,ecl){
+  const m=make(text,ecl);if(!m)return '';
+  const n=m.length,q=4,s=n+2*q;let p='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])p+='M'+(c+q)+' '+(r+q)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" width="100%" height="100%" shape-rendering="crispEdges" style="background:#fff;border-radius:12px"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';
+ }
+ return {make:make,svg:svg};
+})();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const fbApp = initializeApp({
+  apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
+  authDomain: "wllf-krm.firebaseapp.com",
+  databaseURL: "https://wllf-krm-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "wllf-krm",
+  storageBucket: "wllf-krm.firebasestorage.app",
+  messagingSenderId: "739493483068",
+  appId: "1:739493483068:web:3e2d762044cd4b74bf6939"
+});
+const db = getDatabase(fbApp), auth = getAuth(fbApp);
+const OWNER = 'slfz15599@gmail.com';
+let USER = null;
+const authReady = new Promise(res => { let done = false; onAuthStateChanged(auth, u => { USER = u; if (!done){ done = true; res(); } }); });
+const realUser = () => !!USER && !USER.isAnonymous;
+const uid = () => USER && USER.uid;
+
+
+const app = document.getElementById('app'), dock = document.getElementById('dock'), dockin = document.getElementById('dockin');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR = n => String(n).replace(/[<>&"']/g, '').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const toArr = v => Array.isArray(v) ? v : Object.keys(v || {}).sort((a, b) => a - b).map(k => v[k]);
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const SS = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
+function toast(msg, ok){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast' + (ok ? ' ok' : ''); t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function setDock(html){ dock.hidden = !html; if (dockin.innerHTML !== (html || '')) dockin.innerHTML = html || ''; }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const $ = id => document.getElementById(id), on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+
+/* ---------- ثوابت اللعبة ---------- */
+const GAME = 'sf', N = 6, NEED = 4;
+const CATS = [{"id": "gen", "n": "معلومات عامة", "i": "💡"}, {"id": "geo", "n": "جغرافيا", "i": "🌍"}, {"id": "isl", "n": "إسلامية", "i": "🕌"}, {"id": "ksa", "n": "السعودية", "i": "🇸🇦"}, {"id": "ani", "n": "حيوانات", "i": "🐪"}, {"id": "his", "n": "تاريخ", "i": "📜"}, {"id": "sci", "n": "علوم", "i": "🔬"}, {"id": "fb", "n": "كورة", "i": "⚽"}, {"id": "food", "n": "أكل", "i": "🍲"}, {"id": "lang", "n": "لغة وأمثال", "i": "🗣️"}, {"id": "body", "n": "جسم الإنسان", "i": "🫀"}, {"id": "rid", "n": "ألغاز", "i": "🧩"}];
+const PTS = [200, 400, 600], DEF_TN = ['الفريق الأحمر', 'الفريق الأبيض'], TC = ['var(--t0)', 'var(--t1)'], TX = ['var(--x0)', 'var(--x1)'];
+const HELP = { k: ['🔒', 'سكّر عليهم'], s: ['🔄', 'بدّل السؤال'], h: ['💡', 'تلميح'] };
+let OFF = 0; onValue(ref(db, '.info/serverTimeOffset'), s => { OFF = s.val() || 0; });
+const now = () => Date.now() + OFF;
+
+/* ---------- الأصوات ---------- */
+let AC = null;
+function audio(){ if (!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+document.addEventListener('pointerdown', audio, { passive:true });
+function tone(f, d = .12, type = 'square', v = .12, w = 0){ const a = audio(); if (!a) return; const t = a.currentTime + w, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .03); }
+const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+const SFX = {
+  weave: () => { for (let i = 0; i < 9; i++) tone(i % 2 ? 190 : 150, .05, 'triangle', .2, i * .08); tone(784, .2, 'triangle', .18, .74); vib([20, 40, 20, 40, 50]); },
+  no: () => { tone(160, .45, 'sawtooth', .16); vib([120, 60, 120]); }, open: () => { [523, 784].forEach((f, i) => tone(f, .14, 'triangle', .16, i * .08)); vib(30); },
+  help: () => { [880, 1175].forEach((f, i) => tone(f, .12, 'triangle', .15, i * .07)); vib(40); }, lock: () => { tone(220, .09, 'square', .14); tone(120, .16, 'square', .16, .1); vib([50, 30, 80]); },
+  warn: () => { [660, 660].forEach((f, i) => tone(f, .1, 'square', .1, i * .16)); vib([60, 60, 60]); }, tick: hi => tone(hi ? 1046 : 784, .07, 'square', .08), out: () => { tone(220, .6, 'square', .18); vib([200, 80, 200]); },
+  line: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'triangle', .22, i * .14)), loom: i => tone(i % 2 ? 170 : 140, .035, 'triangle', .1)
+};
+/* ---------- المؤقت ---------- */
+let lastBeep = -1, outDl = 0;
+function timerHTML(dl, tot){ dl = +dl || 0; tot = +tot || 1; const ms = Math.max(0, dl - now()); return `<div class="timer" id="timer" data-dl="${dl}" data-tot="${tot}"><b>${AR(Math.ceil(ms / 1000))}</b><div class="bar"><i style="width:${ms / tot * 100}%"></i></div></div>`; }
+function paintTimer(){ const el = $('timer'); if (!el) return; const dl = +el.dataset.dl, tot = +el.dataset.tot, ms = Math.max(0, dl - now()), sec = Math.ceil(ms / 1000); el.querySelector('b').textContent = sec > 0 ? AR(sec) : '⏰'; el.querySelector('i').style.width = (ms / tot * 100) + '%'; el.classList.toggle('warn', sec <= 10 && sec > 0); el.classList.toggle('out', sec <= 0); if (sec <= 5 && sec > 0 && sec !== lastBeep){ lastBeep = sec; SFX.tick(sec <= 2); } if (sec <= 0 && outDl !== dl){ outDl = dl; SFX.out(); } }
+
+/* ---------- منطق الصف ---------- */
+const LINES = (() => { const L = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]){ const e = [r + dr * 3, c + dc * 3]; if (e[0] < N && e[1] >= 0 && e[1] < N) L.push([0, 1, 2, 3].map(i => (r + dr * i) * N + c + dc * i)); } return L; })();
+const wonLine = (cells, t) => { const w = LINES.filter(l => l.every(k => cells[k] === String(t))); return w.length ? [...new Set(w.flat())] : null; };
+const threat = (cells, t) => LINES.some(l => l.filter(k => cells[k] === String(t)).length === 3 && l.some(k => cells[k] === '.'));
+/* كل فئة لها خانة من كل مستوى، والصعب أقرب للوسط لأنه أقوى مكان */
+function newBoard(){
+  const ks = [...Array(N * N).keys()].map(k => [k, Math.hypot(Math.floor(k / N) - 2.5, k % N - 2.5) + Math.random() * 1.3]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  const lv = Array(36), cat = Array(36); [2, 1, 0].forEach((l, i) => { const cs = shuffle([...CATS.keys()]); ks.slice(i * 12, i * 12 + 12).forEach((k, j) => { lv[k] = l; cat[k] = cs[j].toString(36); }); });
+  return { lv: lv.join(''), cat: cat.join('') };
+}
+
+/* ============ البداية ============ */
+const JOIN = (location.hash.match(/^#j=([A-Z0-9]+)/i) || [])[1];
+let CODE = JOIN ? JOIN.toUpperCase() : SS.get('sf_code'), ROOM, SUB = null, BANK = null, BANKSUB = null, subAsk = false, LOCKING = false, PICK = -1;
+(async () => {
+  await authReady;
+  if (!CODE) return homeScreen();
+  if (!USER){ try{ await signInAnonymously(auth); }catch(e){ app.innerHTML = '<div class="center"><h2>ما قدرت أتصل 😕</h2><p class="muted">حدّث الصفحة.</p></div>'; return; } }
+  openRoom(CODE);
+})();
+const logoHTML = () => `<div class="logo"><div class="demo4" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>صفّها</h1><p class="tag">جاوب، وانسج خانتك، وصفّ أربع قبلهم</p></div>`;
+function homeScreen(){
+  setDock('<button class="btn" id="create">أنشئ غرفة</button>');
+  app.innerHTML = `<div class="center">${logoHTML()}<div class="card stack" style="text-align:start">
+    <p>🧵 فريقين على زوليّة وحدة. كل جواب صح ينسج خانة بلونكم.</p>
+    <p>🏆 أول فريق يصفّ <b>أربع خانات</b> جنب بعض يفوز: عرض، طول، أو مايل.</p>
+    <p>🔒 ما يكفي تجاوب. لازم تعرف وين تحط خانتك، ومتى تسكّر على خصمك.</p></div></div>`;
+  on('create', createRoom);
+}
+async function hasSub(){ if (USER.email === OWNER) return true; try{ return (await get(ref(db, `subs/${uid()}/${GAME}`))).exists(); }catch(e){ return false; } }
+async function createRoom(){
+  if (!realUser()) return DiwanHelp.login('sff/');
+  const btn = $('create'); if (btn) btn.disabled = true;
+  try{
+    SUB = await hasSub(); const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let code = '';
+    for (let k = 0; k < 6; k++){ code = Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); if (!(await get(ref(db, 'sf/' + code))).exists()) break; }
+    await set(ref(db, 'sf/' + code), { host: uid(), ts: serverTimestamp(), sub: !!SUB, cfg: { tsec: 60 }, st: { ph: 'lobby', gid: 'g0' } });
+    CODE = code; SS.set('sf_code', code); openRoom(code);
+  }catch(e){ console.error(e); toast('ما قدرت أنشئ الغرفة، تأكد من النت'); if (btn) btn.disabled = false; }
+}
+function openRoom(code){
+  onValue(ref(db, 'sf/' + code), s => { ROOM = s.val();
+    if (ROOM && isHost() && SUB === null && !subAsk){ subAsk = true; hasSub().then(v => { SUB = v; if (ROOM && !!ROOM.sub !== v) update(ref(db, 'sf/' + CODE), { sub: v }).catch(() => {}); render(); }); }
+    render(); if (runsGame()) handleMoves(); }, () => { ROOM = null; render(); });
+  setInterval(paintTimer, 250);
+}
+const isHost = () => !!ROOM && ROOM.host === uid(), runsGame = () => isHost() || !!window.SFF_DEMO;
+const ST = () => (ROOM && ROOM.st) || { ph: 'lobby' }, claimOf = t => ((ROOM && ROOM.claim) || {})[t], myClaim = () => [0, 1].find(t => claimOf(t) === uid()) ?? -1;
+const tname = t => String(((ROOM && ROOM.nm) || {})[t] || '').trim() || DEF_TN[t], usedH = (st, t) => String(st['h' + t] || '');
+const upSt = v => update(ref(db, `sf/${CODE}/st`), v);
+const locked = (st, k, t) => !!st.lk && st.lk[t] === k;   // lk/<الفريق> = الخانة المسكّرة عليه
+
+/* ============ العرض ============ */
+let lastCells = null, NEWK = -1, lastKey = '', warned = '', wonAt = '';
+function render(){
+  if (ROOM === undefined){ app.innerHTML = '<div class="center"><p class="muted">جاري الاتصال…</p></div>'; return; }
+  if (!ROOM){ SS.del('sf_code'); setDock(''); app.innerHTML = '<div class="center"><div style="font-size:60px">🔍</div><h2>ما لقيت الغرفة</h2><p class="muted">تأكدوا من الباركود، أو اطلبوا من المقدّم يفتح غرفة جديدة.</p></div>'; return; }
+  const st = ST(), c = st.ph === 'play' || st.ph === 'end' ? st.cells : null; NEWK = -1;
+  if (c && lastCells && c !== lastCells) for (let i = 0; i < 36; i++) if (lastCells[i] === '.' && c[i] !== '.'){ NEWK = i; SFX.weave(); }
+  lastCells = c; if (st.t !== myClaim() && !isHost()) { PICK = -1; LOCKING = false; }
+  if (st.ph === 'end') return renderEnd(st);
+  if (isHost()) return st.ph === 'lobby' ? renderHostLobby() : renderHost(st);
+  const mt = myClaim(); if (mt < 0) return renderClaim(st);
+  return st.ph === 'lobby' ? renderTeamLobby(mt) : renderTeam(st, mt);
+}
+/* ---------- الانتظار ---------- */
+const teamRow = (t, extra) => `<div class="card team"><span class="sw s${t}"></span><div><b>${esc(tname(t))}</b>${extra}</div></div>`;
+function renderHostLobby(){
+  const link = location.origin + location.pathname + '#j=' + CODE, tsec = (ROOM.cfg || {}).tsec || 0;
+  app.innerHTML = `<div class="stack"><div class="logo"><h1 style="font-size:48px">صفّها</h1></div>
+    <div class="card qrbox"><div><p class="small muted">كل فريق يصوّر الباركود بجواله</p><div class="code">${esc(CODE)}</div><button class="btn ghost sm" id="share">أرسل الرابط</button></div><div class="q">${window.QR ? QR.svg(link) : ''}</div></div>
+    ${[0, 1].map(t => teamRow(t, `<span class="small muted">${claimOf(t) ? '📱 دخل جوالهم' : 'ينتظر جوالهم'}</span>${claimOf(t) ? ` <button class="small" data-kick="${t}" style="text-decoration:underline;min-height:32px">فك الجوال</button>` : ''}`)).join('')}
+    <div class="card stack"><h3>وقت السؤال</h3><div class="seg" id="tm">${[[0, 'بدون'], [30, '٣٠ ثانية'], [60, '٦٠ ثانية']].map(([v, l]) => `<button data-v="${v}" class="${tsec === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    ${ROOM.sub ? '' : `<div class="lockbox">النسخة المجانية تلعبون فيها بلا حدود، بس الأسئلة تتكرر. <a href="../subscribe.html?g=sf">افتح كل الأسئلة</a></div>`}
+    <p class="small muted" style="text-align:center">تقدرون تبدؤون بدون جوالات الفرق، والمقدّم يختار الخانات عنهم.</p></div>`;
+  setDock('<button class="btn" id="start">ابدأ اللعبة</button>');
+  app.querySelectorAll('#tm [data-v]').forEach(b => b.onclick = () => update(ref(db, `sf/${CODE}/cfg`), { tsec: +b.dataset.v }));
+  app.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => remove(ref(db, `sf/${CODE}/claim/${b.dataset.kick}`)).catch(() => {}));
+  on('share', async () => { try{ if (navigator.share) await navigator.share({ title: 'صفّها', text: 'ادخل غرفتنا في صفّها', url: link }); else { await navigator.clipboard.writeText(link); toast('انتسخ الرابط', true); } }catch(e){} });
+  on('start', startGame);
+}
+function renderClaim(st){
+  setDock(''); app.innerHTML = `<div class="center">${logoHTML()}<h3>أنتم أي فريق؟</h3>${[0, 1].map(t => `<button class="card team" data-claim="${t}" ${claimOf(t) ? 'disabled style="opacity:.4"' : ''}><span class="sw s${t}"></span><span style="text-align:start"><b>${esc(tname(t))}</b><span class="small muted">${claimOf(t) ? 'دخل قبلكم جوال' : 'اضغط وادخل'}</span></span></button>`).join('')}<p class="small muted">جوال واحد لكل فريق</p></div>`;
+  app.querySelectorAll('[data-claim]').forEach(x => x.onclick = async () => { x.disabled = true; try{ await set(ref(db, `sf/${CODE}/claim/${x.dataset.claim}`), uid()); vib(40); }catch(e){ toast('سبقكم جوال ثاني على هذا الفريق'); x.disabled = false; } });
+}
+function renderTeamLobby(t){
+  if ($('tn') && document.activeElement === $('tn')) return;
+  app.innerHTML = `<div class="center"><span class="sw s${t}" style="width:110px;height:110px;margin:auto;border-radius:12px"></span><h2 style="color:${TX[t]}">${esc(tname(t))}</h2><div class="card stack"><label for="tn"><b>سمّوا فريقكم</b></label><input id="tn" maxlength="14" placeholder="${DEF_TN[t]}" value="${esc(((ROOM.nm || {})[t]) || '')}" autocomplete="off"></div><p class="muted">انتظروا المقدّم يبدأ</p></div>`;
+  setDock('<button class="btn ghost sm" id="leave">غيّر الفريق</button>');
+  const i = $('tn'); i.onchange = i.onblur = () => { const v = i.value.trim().slice(0, 14); if (v !== (((ROOM.nm || {})[t]) || '')) set(ref(db, `sf/${CODE}/nm/${t}`), v || null).catch(() => toast('ما انحفظ الاسم')); };
+  on('leave', () => remove(ref(db, `sf/${CODE}/claim/${t}`)).catch(() => {}));
+}
+/* ---------- الأسئلة ---------- */
+async function loadBank(){ if (BANK && BANKSUB === SUB) return BANK; BANK = (await get(ref(db, `bank/sf/${SUB ? 'full' : 'free'}`))).val() || {}; BANKSUB = SUB; return BANK; }
+const qList = (c, lv) => BANK && BANK[c] ? toArr(BANK[c]['l' + (lv + 1)]).filter(Boolean) : [];
+function pickQ(st, c, lv, not = -1){
+  const n = qList(c, lv).length, all = [...Array(n).keys()].filter(i => i !== not); if (!all.length) return n ? 0 : -1;
+  const key = c + lv, used = new Set(String((st.uq || {})[key] || '').split(',').filter(Boolean).map(Number)), seen = LS.get('sf_seen', []), a = all.filter(i => !used.has(i)), b = a.filter(i => !seen.includes(key + ':' + i)), p = b.length ? b : a.length ? a : all;
+  return p[Math.floor(Math.random() * p.length)];
+}
+function useQ(st, c, lv, qi){ const key = c + lv, cur = String((st.uq || {})[key] || ''), k = key + ':' + qi; LS.set('sf_seen', LS.get('sf_seen', []).filter(x => x !== k).concat(k).slice(-650)); return { ['uq/' + key]: cur ? cur + ',' + qi : String(qi) }; }
+const dl = () => { const s = (ROOM.cfg && ROOM.cfg.tsec) || 0; return { dl: s ? now() + s * 1000 : 0, tot: s * 1000 }; };
+async function startGame(){
+  const btn = $('start'); if (btn) btn.disabled = true;
+  try{ if (SUB === null) SUB = await hasSub(); await loadBank();
+    if (CATS.some(c => [0, 1, 2].some(l => !qList(c.id, l).length))){ BANK = null; toast('ما قدرت أجيب الأسئلة، حدّث الصفحة'); if (btn) btn.disabled = false; return; }
+    PREV = null; await update(ref(db, 'sf/' + CODE), { mv: null, st: { ph: 'play', gid: 'g' + Date.now().toString(36), n: 1, t: Math.random() < .5 ? 0 : 1, s0: 0, s1: 0, h0: '', h1: '', cells: '.'.repeat(36), ...newBoard(), uq: null, cur: null, lk: null } }); SFX.open();
+  }catch(e){ console.error(e); toast('ما قدرت أبدأ، تأكد من النت'); if (btn) btn.disabled = false; }
+}
+/* ---------- اللوحة ---------- */
+function scoreHTML(st){ return `<div class="score">${[0, 1].map(t => `<div class="tm ${st.ph === 'play' && st.t === t ? 'on' : ''}" style="--c:${TC[t]}"><div class="top"><span class="nm">${esc(tname(t))}</span><span class="pt">${AR(st['s' + t] || 0)}</span></div>${st.ph === 'play' ? `<div class="hp">${Object.keys(HELP).map(k => `<span class="${usedH(st, t).includes(k) ? 'u' : ''}" title="${HELP[k][1]}">${HELP[k][0]}</span>`).join('')}</div>` : ''}</div>`).join('')}</div>`; }
+function boardHTML(st, can, win){
+  const lv = String(st.lv), cat = String(st.cat);
+  return `<div class="loom ${win ? 'won' : ''}"><span class="post l"></span><span class="post r"></span><div class="grid">${[...st.cells].map((v, k) => {
+    const wi = win ? win.indexOf(k) : -1;
+    if (v !== '.') return `<div class="cell c${v} ${k === NEWK ? 'new' : ''} ${wi >= 0 ? 'w' : ''}" style="--d:${.15 + wi * .14}s" role="img" aria-label="${esc(tname(+v))}"></div>`;
+    const c = CATS[parseInt(cat[k], 36)] || CATS[0], l = +lv[k], lk = [0, 1].find(t => locked(st, k, t)) ?? -1;
+    if (lk >= 0) return `<div class="cell lk" style="--lc:${TX[1 - lk]}"><span class="f"><span class="e">🔒</span><small>مسكّرة</small></span></div>`;
+    const inner = `<span class="f"><span class="e">${c.i}</span><b>${AR(PTS[l])}</b></span>`;
+    return can ? `<button class="cell l${l + 1} ${LOCKING ? 'can' : ''} ${PICK === k ? 'pick' : ''}" data-k="${k}" aria-label="${esc(c.n)} ${AR(PTS[l])}">${inner}</button>` : `<div class="cell l${l + 1}">${inner}</div>`; }).join('')}</div>${win ? '<div class="shout">صفّوها!</div>' : ''}</div>`;
+}
+function turnHTML(st, me){
+  const foe = 1 - st.t, hot = threat(st.cells, foe), own = threat(st.cells, st.t), key = st.gid + st.n;
+  if ((hot || own) && warned !== key){ warned = key; SFX.warn(); }
+  if (LOCKING) return `<div class="turn warn">🔒 اختاروا خانة تتسكّر على ${esc(tname(foe))} دور واحد</div>`;
+  if (hot) return `<div class="turn warn">⚠️ ${me === foe ? 'باقي لكم خانة وتصفّونها!' : `${esc(tname(foe))} باقي لهم خانة! سكّروا عليهم`}</div>`;
+  if (own) return `<div class="turn warn">🔥 ${me === st.t ? 'باقي لكم خانة وتصفّونها!' : `${esc(tname(st.t))} باقي لهم خانة ويصفّونها`}</div>`;
+  return `<div class="turn">الدور على <span style="color:${TX[st.t]}">${esc(tname(st.t))}</span></div>`;
+}
+/* ---------- المقدّم ---------- */
+let busy = false, PREV = null;
+function renderHost(st){
+  if (SUB === null || !BANK || BANKSUB !== SUB){ app.innerHTML = '<div class="center"><p class="muted">جاري تحميل الأسئلة…</p></div>'; setDock(''); if (SUB !== null) loadBank().then(render).catch(() => toast('ما قدرت أجيب الأسئلة، حدّث الصفحة')); return; }
+  if (st.cur) return renderQuestion(st);
+  const canLock = !usedH(st, st.t).includes('k') && st.cells.split('.').length > 3;
+  app.innerHTML = `<div class="stack">${scoreHTML(st)}${turnHTML(st, -1)}${boardHTML(st, true)}</div>`;
+  setDock(`<div class="helps" style="--n:3"><button id="lock" ${canLock || LOCKING ? '' : 'disabled'}><span class="e">🔒</span>${LOCKING ? 'إلغاء' : 'سكّر عليهم'}</button><button id="undo" ${PREV && PREV.gid === st.gid ? '' : 'disabled'}><span class="e">↩️</span>تراجع عن الحكم</button><button id="endnow"><span class="e">🏁</span>إنهاء اللعبة</button></div>`);
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => LOCKING ? doLock(st.t, +b.dataset.k) : openCell(+b.dataset.k));
+  on('lock', () => { LOCKING = !LOCKING; render(); });
+  on('undo', async () => { const p = PREV; PREV = null; if (p) await set(ref(db, `sf/${CODE}/st`), { ...p, n: (ST().n || 1) + 1 }).catch(() => toast('ما قدرت أتراجع')); });
+  on('endnow', () => { const b = $('endnow'); if (b.dataset.y) return upSt({ ph: 'end', cur: null, win: null }); b.dataset.y = 1; b.innerHTML = '<span class="e">🏁</span>متأكد؟'; setTimeout(() => { if (b.isConnected){ delete b.dataset.y; b.innerHTML = '<span class="e">🏁</span>إنهاء اللعبة'; } }, 3000); });
+}
+async function handleMoves(){
+  const st = ST(), m = ((ROOM && ROOM.mv) || {})[st.t]; if (st.ph !== 'play' || st.cur || !m || m.n !== st.n) return;
+  if (m.a === 'k') await doLock(st.t, +m.k, true); else await openCell(+m.k);
+}
+async function doLock(t, k, remote){
+  const st = ST(); if (busy || st.cur || st.t !== t || st.cells[k] !== '.' || locked(st, k, 0) || locked(st, k, 1) || usedH(st, t).includes('k')) return; busy = true;
+  if (!remote) LOCKING = false;
+  try{ await upSt({ ['lk/' + (1 - t)]: k, ['h' + t]: usedH(st, t) + 'k', n: (st.n || 1) + 1 }); SFX.lock(); }catch(e){ toast('ما قدرت أسكّر الخانة'); } busy = false;
+}
+async function openCell(k){
+  const st = ST(); if (busy || st.ph !== 'play' || st.cur || st.cells[k] !== '.' || !(k >= 0 && k < 36)) return; if (locked(st, k, st.t)){ toast('هالخانة مسكّرة عليكم هالدور'); return; } busy = true;
+  try{ if (SUB === null) SUB = await hasSub(); await loadBank(); const c = CATS[parseInt(st.cat[k], 36)].id, l = +st.lv[k], qi = pickQ(st, c, l); if (qi < 0) throw 0;
+    await upSt({ cur: { k, c, l, qi, rv: false, hint: null, ...dl() }, ...useQ(st, c, l, qi) }); SFX.open(); }catch(e){ toast('ما قدرت أفتح السؤال'); } busy = false;
+}
+function renderQuestion(st){
+  const cur = st.cur, q = qList(cur.c, cur.l)[cur.qi], c = CATS.find(x => x.id === cur.c) || CATS[0], t = st.t, uh = usedH(st, t);
+  if (!q){ upSt({ cur: null }); return; }
+  app.innerHTML = `<div class="stack">${scoreHTML(st)}<div class="card stack">
+      <div class="qhead"><span class="qtag">${c.i} ${esc(c.n)} <button id="qrep" class="qrep" aria-label="بلّغ عن خطأ">🚩</button></span><span class="qpts">${AR(PTS[cur.l])}</span></div>
+      <p class="small" style="text-align:center;color:${TX[t]};font-weight:700">سؤال ${esc(tname(t))}</p>${cur.dl && !cur.rv ? timerHTML(cur.dl, cur.tot) : ''}
+      <div class="qtext">${esc(q[0])}</div>${cur.hint && !cur.rv ? `<div class="hint">${toArr(cur.hint).map(i => `<div>${esc(q[1 + i])}</div>`).join('')}</div>` : ''}
+      ${cur.rv ? `<div class="ans"><span class="small muted">الجواب</span><b>${esc(q[1])}</b></div>` : ''}</div>
+    ${cur.rv ? '' : `<div class="helps"><button data-h="s" ${uh.includes('s') ? 'disabled' : ''}><span class="e">🔄</span>بدّل السؤال</button><button data-h="h" ${uh.includes('h') ? 'disabled' : ''}><span class="e">💡</span>تلميح</button></div>`}</div>`;
+  setDock(cur.rv ? '<div class="row2"><button class="btn ok" id="yes">صح</button><button class="btn no" id="no">غلط</button></div>' : '<button class="btn" id="rv">اكشف الجواب</button>');
+  on('rv', () => update(ref(db, `sf/${CODE}/st/cur`), { rv: true })); on('yes', () => judge(true)); on('no', () => judge(false));
+  on('qrep', () => window.DW && DW.report({ g: 'sf', q: q[0], a: q[1], ref: `${cur.c}/l${cur.l + 1}/${cur.qi}`, choices: true }));
+  app.querySelectorAll('[data-h]').forEach(b => b.onclick = () => useHelp(b.dataset.h));
+}
+async function useHelp(k){
+  const st = ST(), cur = st.cur, t = st.t, uh = usedH(st, t); if (busy || !cur || cur.rv || uh.includes(k)) return; busy = true;
+  try{ if (k === 's'){ const qi = pickQ(st, cur.c, cur.l, cur.qi), d = dl(); await upSt({ 'cur/qi': qi, 'cur/hint': null, 'cur/dl': d.dl, ['h' + t]: uh + 's', ...useQ(st, cur.c, cur.l, qi) }); } else await upSt({ 'cur/hint': shuffle([0, 1, 2]), ['h' + t]: uh + 'h' }); SFX.help(); }catch(e){ toast('ما قدرت أكمل، تأكد من النت'); } busy = false;
+}
+async function judge(ok){
+  const st = ST(), cur = st.cur; if (busy || !cur) return; busy = true; const t = st.t, u = { cur: null, t: 1 - t, n: (st.n || 1) + 1 };
+  PREV = JSON.parse(JSON.stringify({ ...st, cur: { ...cur, rv: true } })); u['lk/' + t] = null;
+  if (ok){ const cells = [...st.cells]; cells[cur.k] = String(t); u.cells = cells.join(''); u['s' + t] = (st['s' + t] || 0) + PTS[cur.l]; const w = wonLine(cells, t); if (w){ u.win = w; u.ph = 'end'; } else if (!cells.includes('.')){ u.win = null; u.ph = 'end'; } }
+  try{ await upSt(u); if (!ok) SFX.no(); }catch(e){ toast('ما قدرت أحفظ، تأكد من النت'); } busy = false;
+}
+/* ---------- جوال الفريق ---------- */
+function renderTeam(st, t){
+  const cur = st.cur, mine = st.t === t, c = cur && (CATS.find(x => x.id === cur.c) || CATS[0]);
+  if (cur){ PICK = -1; app.innerHTML = `<div class="stack">${scoreHTML(st)}<div class="card center" style="min-height:300px"><div style="font-size:56px;line-height:1.1">${c.i}</div><h3>${esc(c.n)}</h3><div class="big" style="color:var(--gold)">${AR(PTS[cur.l])}</div>${cur.dl && !cur.rv ? timerHTML(cur.dl, cur.tot) : ''}<p style="font-weight:700">${cur.rv ? 'انكشف الجواب…' : mine ? 'اسمعوا السؤال من المقدّم وجاوبوا!' : `السؤال على ${esc(tname(st.t))}`}</p></div></div>`; setDock(''); return; }
+  const sent = ((ROOM.mv || {})[t] || {}).n === st.n, canLock = !usedH(st, t).includes('k') && st.cells.split('.').length > 3;
+  app.innerHTML = `<div class="stack">${scoreHTML(st)}${turnHTML(st, t)}${boardHTML(st, mine && !sent)}</div>`;
+  if (!mine) return setDock(`<p style="text-align:center;font-weight:700" class="muted">فكّروا وين خانتكم الجاية</p>`);
+  const pc = PICK >= 0 && CATS[parseInt(st.cat[PICK], 36)];
+  setDock(PICK >= 0 ? `<button class="btn" id="go">${LOCKING ? '🔒 سكّر هالخانة عليهم' : `ناخذ ${pc.i} ${esc(pc.n)} ${AR(PTS[+st.lv[PICK]])}`}</button>` : `<div class="row2" style="align-items:center"><b style="text-align:center">${LOCKING ? 'اختاروا الخانة' : 'دوركم! اختاروا خانة'}</b><button class="btn ghost sm" id="lock" ${canLock ? '' : 'disabled'}>${LOCKING ? 'إلغاء' : '🔒 سكّر عليهم'}</button></div>`);
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!LOCKING && locked(st, k, t)) return toast('هالخانة مسكّرة عليكم هالدور'); PICK = PICK === k ? -1 : k; vib(20); render(); });
+  on('lock', () => { LOCKING = !LOCKING; render(); });
+  on('go', async () => { const k = PICK, a = LOCKING ? 'k' : 'o'; PICK = -1; LOCKING = false; try{ await set(ref(db, `sf/${CODE}/mv/${t}`), { n: st.n, a, k }); }catch(e){ toast('ما وصل اختياركم، جربوا مرة ثانية'); } });
+}
+/* ============ النهاية: السجادة تنحاك ============ */
+let finKey = '', finT = 0;
+const dwEnd = info => { try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} };
+function renderEnd(st){
+  const key = st.gid + CODE + uid(); if (finKey === key && ($('rug') || $('wl'))) return; finKey = key; clearTimeout(finT);
+  const s = [st.s0 || 0, st.s1 || 0], win = st.win ? toArr(st.win) : null, w = win ? +st.cells[win[0]] : s[0] === s[1] ? -1 : s[0] > s[1] ? 0 : 1;
+  const rug = () => {
+    if (finKey !== key) return;
+    app.innerHTML = `<div class="stack" style="text-align:center"><div id="rug" role="img" aria-label="${w < 0 ? 'تعادل' : 'الفوز لـ' + esc(tname(w))}"></div><div id="fin2" class="stack" style="opacity:0"><h2 style="color:${w < 0 ? 'var(--gold)' : TX[w]}">${w < 0 ? 'تعادل! الزوليّة بينكم' : `${esc(tname(w))} ${win ? 'صفّوها!' : 'فازوا بالنقاط!'}`}</h2>${scoreHTML(st)}</div></div>`;
+    carpet($('rug'), w, w < 0 ? 'تعادل' : tname(w).replace(/^(ال)?فريق /, ''), () => { const f = $('fin2'); if (f) f.style.opacity = 1; SFX.line(); if (isHost()) dwEnd({ game: 'sf', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] }); });
+    if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('sff', $('fin2'));
+    setDock(isHost() ? '<button class="btn" id="again">لعبة جديدة</button>' : ''); on('again', () => { finKey = ''; update(ref(db, 'sf/' + CODE), { mv: null, st: { ph: 'lobby', gid: 'g' + Date.now().toString(36) } }).catch(() => toast('ما قدرت أبدأ من جديد')); });
+  };
+  if (!win) return rug();
+  setDock(''); app.innerHTML = `<div class="stack" id="wl">${scoreHTML(st)}${boardHTML(st, false, win)}</div>`; SFX.line(); vib([60, 40, 60, 40, 160]); finT = setTimeout(rug, 3600);
+}
+function carpet(root, w, name, done){
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'); root.innerHTML = ''; root.appendChild(cv);
+  const D = Math.min(2, devicePixelRatio || 1), W = root.clientWidth, H = root.clientHeight, C = 76, M = 12, px = (W - M * 2) / C, R = Math.floor((H - 62) / px), top = 28, still = matchMedia('(prefers-reduced-motion:reduce)').matches; cv.width = W * D; cv.height = H * D;
+  const red = '#b3261e', cream = '#efe2c6', blk = '#1b1411', gold = '#e2b04a', half = j => w < 0 ? (j < R / 2 ? 0 : 1) : w, B = j => half(j) ? cream : red, A = j => half(j) ? red : cream;
+  /* الاسم ينكتب غرز على السجادة */
+  const word = (s, max, cols) => { const c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }), K = 4; let f = max * K; const F = "'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif"; q.font = `${f}px ${F}`; const m = q.measureText(s).width; if (m > cols * K) f *= cols * K / m; const h = Math.ceil(f / K * 1.5); c.width = cols * K; c.height = h * K; q.font = `${f}px ${F}`; q.fillStyle = '#000'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.direction = 'rtl'; q.fillText(s, c.width / 2, c.height / 2); const d = q.getImageData(0, 0, c.width, c.height).data, g = []; for (let j = 0; j < h; j++){ g.push([]); for (let i = 0; i < cols; i++){ let n = 0; for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) n += d[((j * K + b) * c.width + i * K + a) * 4 + 3]; g[j].push(n / (K * K * 255) > .45); } } while (g.length && !g[0].some(Boolean)) g.shift(); while (g.length && !g[g.length - 1].some(Boolean)) g.pop(); return g; };
+  const nm = word(name, 30, C - 12), nt = Math.round((R - nm.length) / 2), band = 15;
+  const tri = (i, j, n) => Math.abs((i % (n * 2)) - n + .5) < j;   /* مثلثات السدو */
+  const mot = (i, j, r) => { const e = Math.min(j, R - 1 - j), ed = Math.min(i, C - 1 - i);
+    if (e < 2) return blk; if (e < 3) return gold; if (e < 10) return tri(i, e - 2.5, 7) ? A(j) : blk; if (e < 11) return gold; if (e < 13) return blk;
+    if (ed < 1) return blk; if (ed < 4) return (j + ed) % 6 < 3 ? blk : A(j); if (ed < 5) return blk;
+    const y = j - nt; if (y >= 0 && y < nm.length && nm[y][i - 6]) return half(j) ? blk : cream;
+    for (const cy of [Math.round((band + nt) / 2), R - 1 - Math.round((band + nt) / 2)]){ const s = Math.min(8, (nt - band) / 2 - 1); if (s < 3) break; const u = Math.abs(((i - C / 2 + 100 * 19 + 9.5) % 19) - 9), v = Math.abs(j - cy), d = u + v; if (i > 8 && i < C - 9 && d <= s) return d > s - 2 ? blk : d > s - 4 ? A(j) : d < 2 ? gold : B(j); }
+    return B(j); };
+  const cl = document.createElement('canvas'), q = cl.getContext('2d'); cl.width = W * D; cl.height = H * D; q.scale(D, D);
+  const stitch = (i, j) => { const X = M + i * px, Y = top + j * px; q.fillStyle = mot(i, j); q.fillRect(X, Y, px + .4, px + .4); q.fillStyle = (i + j) % 2 ? 'rgba(0,0,0,.17)' : 'rgba(255,255,255,.09)'; q.fillRect(X, Y, px, px * .5); q.fillStyle = 'rgba(0,0,0,.2)'; q.fillRect(X, Y + px * .82, px, px * .2); };
+  let j = 0, t0 = 0, end = 0, ptr = null, amp = 0, cx = W / 2, fired = false; const DUR = still ? 1 : 3800;
+  const beam = (y, h) => { const g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#b27f50'); g.addColorStop(.45, '#6b4426'); g.addColorStop(1, '#3f2614'); x.fillStyle = g; x.beginPath(); x.roundRect ? x.roundRect(0, y, W, h, h / 2) : x.rect(0, y, W, h); x.fill(); };
+  const fr = now => { if (!cv.isConnected) return; requestAnimationFrame(fr); if (!t0) t0 = now; const p = Math.min(1, (now - t0) / DUR), goal = Math.floor(p * R); while (j < goal){ for (let i = 0; i < C; i++) stitch(i, j); if (j % 5 === 0) SFX.loom(j / 5); j++; }
+    x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); const bot = top + R * px;
+    if (p < 1){ x.strokeStyle = '#cdb68e88'; x.lineWidth = 1; x.beginPath(); for (let i = 0; i <= C; i += 1.5){ x.moveTo(M + i * px, top + j * px); x.lineTo(M + i * px, H - 14); } x.stroke(); x.drawImage(cl, 0, 0, W, H); const k = (now - t0) / 130 % 2, sx = M + (k < 1 ? k : 2 - k) * (W - M * 2), sy = top + j * px; x.fillStyle = '#8f6037'; x.fillRect(4, sy + 2, W - 8, 5); x.fillStyle = gold; x.beginPath(); x.ellipse(sx, sy + 4, 24, 6, 0, 0, 7); x.fill(); x.fillStyle = blk; x.beginPath(); x.ellipse(sx, sy + 4, 11, 2.5, 0, 0, 7); x.fill(); beam(8, 17); beam(H - 17, 17); return; }
+    if (!fired){ fired = true; end = now; amp = still ? 0 : 7; done(); }
+    /* خلصت: ترفرف، وتتموج مع إصبعك */
+    const t = (now - end) / 1000, base = still ? 0 : 1.6; amp += ((ptr ? 9 : base) - amp) * .05; if (ptr) cx += (ptr - cx) * .2;
+    for (let X = 0; X < W; X += 3){ const f = ptr ? Math.exp(-Math.pow((X - cx) / (W * .22), 2)) : 1, y = Math.sin(X * .028 - t * 2.6) * amp * f, s = Math.cos(X * .028 - t * 2.6) * amp * f; x.drawImage(cl, X * D, 0, 3 * D, H * D, X, y, 3.4, H); x.fillStyle = s > 0 ? `rgba(255,240,210,${Math.min(.2, s * .02)})` : `rgba(0,0,0,${Math.min(.32, -s * .032)})`; if (X >= M && X < W - M) x.fillRect(X, top + y, 3.4, R * px);
+      if (X >= M && X < W - M && X % 6 < 3){ x.strokeStyle = X % 12 < 6 ? cream : red; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 1, bot + y); x.quadraticCurveTo(X + Math.sin(t * 2 + X) * 2, bot + y + 9, X + 1 + Math.sin(t * 1.7 + X * .1) * 4, bot + y + 17); x.stroke(); } }
+    beam(8, 17); };
+  requestAnimationFrame(fr); const mv = e => { ptr = e.clientX - cv.getBoundingClientRect().left; }; cv.onpointerdown = cv.onpointermove = e => { if (e.pointerType !== 'mouse' || e.buttons) mv(e); }; cv.onpointerup = cv.onpointercancel = cv.onpointerleave = () => { ptr = null; };
+}
+</script>
+<script src="../diwan-help.js?v=9"></script>
+<a id="diwanBack" href="../" style="position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(29,18,12,.94);color:#F6EBD3;font:700 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #e2b04a;direction:rtl">ديوان →</a>
+<script>
+document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };
+if (/^#j=/i.test(location.hash)) document.getElementById('diwanBack').style.display='none';
+</script>
+<script type="module" src="../diwan-dw.js?v=3"></script>
+<script type="module" src="../diwan-on.js?g=sf&v=1"></script>
+<script src="../diwan-top.js?v=1"></script>
+</body>
+</html>

@@ -63,7 +63,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-27f";
+  window.DIWAN_V = "2026-12-28a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -74,7 +74,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=17"></script>
+<script src="diwan-theme.js?v=18"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -149,7 +149,8 @@
     letters: { name: "سباق الحروف", sub: "سهل ولا صعب؟", bg: "#15102f", fg: "#FFC94A", ic: "أب" },
     rtb:     { name: "رتّبها", sub: "أعلى ٥", bg: "#0d1b33", fg: "#F5C542", ic: "🏆" },
     lb:      { name: "اللبيب", sub: "لمّح بكلمة", bg: "#5a1016", fg: "#E2B655", ic: "🧠" },
-    by:      { name: "البيرق", sub: "٦ فئات وارفع بيرقك", bg: "#C2531B", fg: "#F6EBD3", ic: "🚩" }
+    by:      { name: "البيرق", sub: "٦ فئات وارفع بيرقك", bg: "#C2531B", fg: "#F6EBD3", ic: "🚩" },
+    sf:      { name: "صفّها", sub: "صفّ أربع قبلهم", bg: "#1d120c", fg: "#e2b04a", ic: "🧵" }
   };
   const $ = id => document.getElementById(id);
   const say = (id, text, type = "err") => { $(id).className = "msg " + type; $(id).textContent = text; };

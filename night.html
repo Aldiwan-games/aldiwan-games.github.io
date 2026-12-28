@@ -83,7 +83,7 @@
 </main>
 <div class="dock" id="dock" hidden><div class="in" id="dockin"></div></div>
 <script type="module">
-import { Night, Active, GAMES, NIGHT_GAMES, members, logGame, openSheet } from "./diwan-dw.js?v=2";
+import { Night, Active, GAMES, NIGHT_GAMES, members, logGame, openSheet } from "./diwan-dw.js?v=3";
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const auth = getAuth(getApps().length ? getApp() : initializeApp({}));
@@ -195,7 +195,7 @@ function finished(n){
 function render(){ const n = Night.get(); if (!n) return setup(); if (n.idx >= n.games.length) return finished(n); running(n); }
 await ready; render();
 </script>
-<script src="diwan-help.js?v=8"></script>
+<script src="diwan-help.js?v=9"></script>
 <script src="diwan-top.js?v=1"></script>
 </body>
 </html>

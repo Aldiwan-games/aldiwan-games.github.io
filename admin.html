@@ -90,7 +90,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-27f";
+  window.DIWAN_V = "2026-12-28a";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -235,7 +235,8 @@
     letters: { name: "سباق الحروف", color: "#0f766e" },
     rtb:     { name: "رتّبها", color: "#0d1b33" },
     lb:      { name: "اللبيب", color: "#5a1016" },
-    by:      { name: "البيرق", color: "#C2531B" }
+    by:      { name: "البيرق", color: "#C2531B" },
+    sf:      { name: "صفّها", color: "#8f2019" }
   };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -338,7 +339,7 @@
 
 
   // ---------- طلبات الاشتراك ----------
-  const GNAME = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", lb:"اللبيب", by:"البيرق" };
+  const GNAME = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", lb:"اللبيب", by:"البيرق", sf:"صفّها" };
   let ORDS = [];
   const fmtT = t => t ? new Date(t).toLocaleString("ar-SA-u-ca-gregory", { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) : "";
   function renderOrds(){
@@ -569,7 +570,7 @@
 
   // ---------- بلاغات سباق الحروف واللبيب والبيرق ----------
   const GWHY = { answer:["الجواب غلط","#a3211f"], question:["السؤال فيه خطأ","#5b3a22"], choice:["الخيارات","#7a3ea3"], other:["شي ثاني","#7a6248"] };
-  const GG = { letters:["🔤 سباق الحروف","#15102f"], lb:["🧠 اللبيب","#5a1016"], by:["🚩 البيرق","#C2531B"], bsl:["🧭 البوصلة","#0f5b63"] };
+  const GG = { letters:["🔤 سباق الحروف","#15102f"], lb:["🧠 اللبيب","#5a1016"], by:["🚩 البيرق","#C2531B"], sf:["🧵 صفّها","#8f2019"], bsl:["🧭 البوصلة","#0f5b63"] };
   const BYFREE = ["gen","geo","isl","ksa","ani","riddle"];
   let GREPS = {}, gEdit = null;
   function gGroups(){
@@ -578,6 +579,7 @@
     return Object.values(g).sort((a, b) => b.items.length - a.items.length);
   }
   async function gRow(x){
+    if (x.g === "sf"){ const [c, l, i] = String(x.ref || "").split("/"); if (!/^[a-z]+$/.test(c) || !/^l[123]$/.test(l) || !/^\d+$/.test(i)) return null; const f = `bank/sf/free/${c}/${l}/${i}`, u = `bank/sf/full/${c}/${l}/${i}`, v = (await get(ref(db, u))).val(), w = (await get(ref(db, f))).val(); return v ? { path: w && w[0] === v[0] ? [u, f] : [u], q: v[0], a: v[1], w1: v[2], w2: v[3] } : null; }
     if (x.g === "by"){ const [c, l, i] = String(x.ref || "").split("/"); const v = (await get(ref(db, `bank/by/full/${c}/${l}/${i}`))).val(); return v ? { path: [`bank/by/full/${c}/${l}/${i}`, ...(BYFREE.includes(c) ? [`bank/by/free/${c}/${l}/${i}`] : [])], q: v[0], a: v[1], w1: v[2], w2: v[3] } : null; }
     if (x.g === "letters"){
       const paths = [];
@@ -596,7 +598,7 @@
       <div class="q">${esc(x.q)}</div>${x.a ? `<div class="a">✅ ${esc(x.a)}</div>` : ""}
       ${x.items.filter(y => y.t).map(y => `<div class="t">ملاحظة: <b>${esc(y.t)}</b></div>`).join("")}
       ${gEdit && gEdit.i === i ? `<div class="edit"><textarea id="gQ">${esc(gEdit.r.q)}</textarea><input id="gA" value="${esc(gEdit.r.a)}" placeholder="الجواب">
-        ${x.g === "by" ? `<input id="gW1" value="${esc(gEdit.r.w1)}" placeholder="خيار غلط ١"><input id="gW2" value="${esc(gEdit.r.w2)}" placeholder="خيار غلط ٢">` : '<small>في سباق الحروف افصل بين الأجوبة المقبولة بـ |</small>'}
+        ${x.g === "by" || x.g === "sf" ? `<input id="gW1" value="${esc(gEdit.r.w1)}" placeholder="خيار غلط ١"><input id="gW2" value="${esc(gEdit.r.w2)}" placeholder="خيار غلط ٢">` : '<small>في سباق الحروف افصل بين الأجوبة المقبولة بـ |</small>'}
         <div class="acts"><button class="ok" data-gs="${i}">💾 احفظ</button><button data-gc="1">إلغاء</button></div></div>` : ""}
       <div class="acts">${x.g !== "lb" && x.g !== "bsl" ? `<button data-ge="${i}">✏️ عدّل السؤال</button>` : ""}<button data-gd="${i}">✓ تمت المراجعة</button></div></div>`).join("");
     const clear = async x => { const upd = {}; x.items.forEach(y => upd["grep/" + y.rid] = null); await update(ref(db), upd); x.items.forEach(y => delete GREPS[y.rid]); };
@@ -610,7 +612,7 @@
       if (!q || !a){ toast("اكتب السؤال والجواب"); return; }
       b.disabled = true; const upd = {};
       try {
-        if (x.g === "by"){ const w1 = $("gW1").value.trim(), w2 = $("gW2").value.trim(); if (!w1 || !w2){ toast("اكتب الخيارين"); b.disabled = false; return; } r.path.forEach(p => upd[p] = [q, a, w1, w2]); }
+        if (x.g === "by" || x.g === "sf"){ const w1 = $("gW1").value.trim(), w2 = $("gW2").value.trim(); if (!w1 || !w2){ toast("اكتب الخيارين"); b.disabled = false; return; } r.path.forEach(p => upd[p] = [q, a, w1, w2]); }
         else r.path.forEach(p => { upd[p + "/q"] = q; upd[p + "/a"] = a; });
         await update(ref(db), upd); await clear(x); gEdit = null; renderG(); toast("انحفظ التعديل ✓");
       } catch(e){ console.error(e); toast("ما قدرت أحفظ"); b.disabled = false; }
@@ -661,6 +663,7 @@
       for (const gm in out) for (const k in out[gm]) { const v = out[gm][k]; if (v && !Array.isArray(v)) out[gm][k] = Object.values(v); else if (v) out[gm][k] = v.filter(x => x != null); }
       if (hx) out.hjn = { extra: hx };
       out.by = { free: (await get(ref(db, "bank/by/free"))).val(), full: (await get(ref(db, "bank/by/full"))).val() };
+      out.sf = { free: (await get(ref(db, "bank/sf/free"))).val(), full: (await get(ref(db, "bank/sf/full"))).val() };
       const blob = new Blob([JSON.stringify(out)], { type:"application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "diwan-bank.json";
       document.body.appendChild(a); a.click(); a.remove();
@@ -672,7 +675,7 @@
 
   async function loadGc(){
     const v = (await get(ref(db, "gcta"))).val() || {};
-    const N = { wllf:"ولّف", letters:"سباق الحروف", hjn:"حيوان جماد نبات", lbb:"اللبيب", byq:"البيرق", rtb:"رتّبها", ajza:"رحلة الأجزاء" };
+    const N = { wllf:"ولّف", letters:"سباق الحروف", hjn:"حيوان جماد نبات", lbb:"اللبيب", byq:"البيرق", sff:"صفّها", rtb:"رتّبها", ajza:"رحلة الأجزاء" };
     const wk = Date.now() - 7 * 864e5, R = {};
     for (const x of Object.values(v)){ if (!x || !N[x.g]) continue; const r = R[x.g] ||= { v:0, s:0, w:0 }; if (x.k === "s") r.s++; else { r.v++; if ((x.at || 0) > wk) r.w++; } }
     const rows = Object.entries(R).sort((a, b) => b[1].v - a[1].v);
@@ -686,7 +689,7 @@
 
   // ---------- المتصلين ----------
   const LIMIT = 100, WARN = 50;   // سقف خطة Spark، ومتى ننبّه
-  const LN = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", hjn:"حيوان جماد نبات", lb:"اللبيب", by:"البيرق", bsl:"البوصلة", ajza:"رحلة الأجزاء", dw:"الديوانية", home:"الرئيسية" };
+  const LN = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", hjn:"حيوان جماد نبات", lb:"اللبيب", by:"البيرق", sf:"صفّها", bsl:"البوصلة", ajza:"رحلة الأجزاء", dw:"الديوانية", home:"الرئيسية" };
   const DAY = 864e5, KSA = 3 * 36e5, OLD = 12 * 36e5;
   const dkey = t => new Date(t + KSA).toISOString().slice(0, 10);
   let LIVE = {};
