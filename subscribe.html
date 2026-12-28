@@ -79,7 +79,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-29c";
+  window.DIWAN_V = "2026-12-29d";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -90,7 +90,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=21"></script>
+<script src="diwan-theme.js?v=22"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -124,7 +124,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-  import { PAY, payCall } from "./diwan-pay.js?v=3";
+  import { PAY, payCall } from "./diwan-pay.js?v=4";
   const app = initializeApp({
     apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
     authDomain: "wllf-krm.firebaseapp.com",

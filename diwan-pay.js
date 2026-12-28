@@ -3,7 +3,7 @@ import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/fire
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 export const PAY = {
   api: "https://diwan-pay.aldiwan-games.workers.dev",      // رابط السيرفر في Cloudflare
-  on: false     // true = الاشتراك مفتوح للكل. قبلها التجربة عن طريق ‎subscribe.html?g=wllf&test=1
+  on: true      // true = الاشتراك مفتوح للكل، false = يقفله
 };
 const user = () => { const u = getApps().length ? getAuth(getApp()).currentUser : null; return u && !u.isAnonymous ? u : null; };
 export async function payCall(path, body){
