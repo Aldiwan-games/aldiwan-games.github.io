@@ -264,10 +264,51 @@
   .subbtn{margin-top:-10px;justify-self:center;font-size:14px;font-weight:800;color:var(--red);text-decoration:none;padding:6px 14px;border:1.5px solid var(--red);border-radius:999px;background:#fffaf0}
   .gbadge.on{background:var(--brown);color:var(--sand)}
   .gbadge.off{background:var(--stone);color:var(--muted)}
+  /* الصفحة الرئيسية: لعبة الليلة ومجالس الألعاب */
+  .section-title small{font-size:13px;font-weight:500;color:var(--muted)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+  .tile .tb{padding:14px 10px 13px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+  .tile h3{font-size:21px;line-height:1.3}
+  .tile .bd{display:flex;gap:6px;justify-content:center;margin-top:5px}
+  .tile .bd:not(:has(.gbadge:not(:empty))){display:none}
+  .tile.wide{grid-column:1/-1}
+  .tile.wide .tb{flex-direction:row;text-align:start;padding:14px 16px;gap:14px}
+  .tile.wide .bd{justify-content:flex-start}
+  .gbadge.new{background:var(--red);color:#fff}
+  .more{text-align:center;color:var(--muted);font-weight:700;font-size:14.5px;margin:-4px 0 4px}
+  .tn{display:block;width:100%;position:relative;overflow:hidden;border-radius:20px;margin-bottom:26px;background:var(--gb);color:var(--gf);box-shadow:0 10px 26px rgba(27,20,17,.32);cursor:pointer}
+  .tn .sadu-thin{height:16px}
+  .tn .in{padding:15px 16px 17px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+  .tn .lab{grid-column:1/-1;font-size:14px;font-weight:800;color:var(--gf);display:flex;justify-content:space-between;margin-bottom:6px}
+  .tn .game-icon{width:76px;height:76px;font-size:42px!important;border-radius:18px}
+  .tn .game-icon svg{width:50px;height:50px}
+  .tn h3{font-family:'Reem Kufi',sans-serif;font-size:32px;line-height:1.25;color:var(--gf)}
+  .tn p{color:inherit;font-size:15px;line-height:1.5;opacity:.88}
+  .tn .go,.sheet .go{border:none;font-family:inherit;font-weight:800;cursor:pointer;border-radius:13px;background:var(--ga);color:var(--gk)}
+  .tn .go{grid-column:1/-1;margin-top:13px;padding:12px;font-size:18px}
+  #sheet{position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,10,8,.62);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+  #sheet.on{opacity:1;visibility:visible}
+  .sheet{position:relative;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;background:var(--gb);color:var(--gf);transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+  #sheet.on .sheet{transform:none}
+  .sheet .sadu-thin{height:16px}
+  .sheet .in{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+  .sheet .hd{display:flex;gap:14px;align-items:center;padding-inline-end:40px}
+  .sheet h3{font-family:'Reem Kufi',sans-serif;font-size:28px;line-height:1.3;color:var(--gf)}
+  .sheet p{color:inherit;font-size:15.5px;line-height:1.6;opacity:.9}
+  .sheet .chips{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 17px}
+  .sheet .chips span{font-size:13.5px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--gl)}
+  .sheet .go{display:block;width:100%;padding:15px;font-size:20px}
+  .sheet .row{display:flex;gap:10px;margin-top:10px}
+  .sheet .row>*{flex:1;text-align:center;text-decoration:none;font-family:inherit;font-weight:800;font-size:15px;line-height:1.45;padding:12px 8px;border-radius:13px;border:1.5px solid var(--gl);background:none;color:var(--gf);cursor:pointer}
+  .sheet .row .buy{border-color:var(--ga)}
+  .sheet .tip{font-size:13.5px;margin-top:12px;text-align:center;opacity:.8}
+  .sheet .x{position:absolute;top:28px;inset-inline-end:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--gl);background:none;color:var(--gf);font-size:18px;cursor:pointer}
+  @media (max-width:340px){.tile h3{font-size:18px}}
+  @media (prefers-reduced-motion:reduce){#sheet,.sheet{transition:none}}
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-29d";
+  window.DIWAN_V = "2026-12-29e";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -278,7 +319,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=22"></script>
+<script src="diwan-theme.js?v=23"></script>
 </head>
 <body>
 
@@ -373,145 +414,53 @@
       <a class="sh nt" href="night.html?v=1220b"><span class="e">🌙</span><b>ليلة ديوان</b><span id="ntAct">كذا لعبة ونقاط وكأس</span></a>
     </div>
 
-    <div class="section-title">الألعاب</div>
-    <div class="games">
-
-      <a class="game" href="wllf/" data-room="wllf" data-name="ولّف ✨">
+    <div id="tonight"></div>
+    <div class="section-title">فريقين <small>قسّموا الجمعة نصين</small></div>
+    <div class="tiles">
+      <a class="game tile" href="letters/" data-room="letters">
         <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon"><svg viewBox="0 0 24 24"><polygon points="13.5,2 5,13.5 11,13.5 10,22 19,10 13,10" fill="#F5B83D" stroke="#FFF3DC" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
-          <div>
-            <h3>ولّف <span class="gbadge" data-badge="wllf"></span></h3>
-            <p>الكل ضد الكل، الأسرع يكسب</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
+        <div class="tb"><div class="game-icon"><span class="letters">أ<b>ب</b></span></div><div><h3>سباق الحروف</h3><div class="bd"><span class="gbadge" data-badge="letters"></span></div></div></div>
       </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('wllf')">❓ كيف تلعب ولّف؟</button>
-      <a class="subbtn hidden" data-sub="wllf" href="subscribe.html?g=wllf">🔓 افتح كل أسئلة ولّف · <span class="ptxt">١٣٫٩٩ ريال</span></a>
-
-      <a class="game" href="letters/" data-room="letters" data-name="سباق الحروف">
+      <a class="game tile" href="byq/" data-room="byq">
         <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon"><span class="letters">أ<b>ب</b></span></div>
-          <div>
-            <h3>سباق الحروف <span class="gbadge" data-badge="letters"></span></h3>
-            <p>اختر حرفك، سهل ولا صعب؟</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
+        <div class="tb"><div class="game-icon">🚩</div><div><h3>البيرق</h3><div class="bd"><span class="gbadge" data-badge="by"></span></div></div></div>
       </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('letters')">❓ كيف تلعب سباق الحروف؟</button>
-      <a class="subbtn hidden" data-sub="letters" href="subscribe.html?g=letters">🔓 افتح كل أسئلة سباق الحروف · <span class="ptxt">١٣٫٩٩ ريال</span></a>
-
-      <a class="game" href="hjn/" data-room="hjn" data-name="حيوان جماد نبات">
+      <a class="game tile" href="lbb/" data-room="lbb">
         <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon">🐪</div>
-          <div>
-            <h3>حيوان جماد نبات <span class="gbadge free">🆓 مجانية</span></h3>
-            <p>العجلة تختار الحرف، وأسرع واحد يقول وقّف!</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
+        <div class="tb"><div class="game-icon">🧠</div><div><h3>اللبيب</h3><div class="bd"><span class="gbadge" data-badge="lb"></span></div></div></div>
       </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('hjn')">❓ كيف تلعب حيوان جماد نبات؟</button>
-
-      <a class="game" href="ajza/" data-room="ajza" data-name="رحلة الأجزاء">
+      <a class="game tile" href="rtb/" data-room="rtb">
         <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon">📖</div>
-          <div>
-            <h3>رحلة الأجزاء <span class="gbadge free">🆓 مجانية</span></h3>
-            <p>من «عمّ» إلى «الم»: ٣٠ مرحلة أسئلة قرآنية واجمع النجوم ⭐</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
+        <div class="tb"><div class="game-icon">🏆</div><div><h3>رتّبها</h3><div class="bd"><span class="gbadge" data-badge="rtb"></span></div></div></div>
       </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('ajza')">❓ كيف تلعب رحلة الأجزاء؟</button>
-
-      <a class="game" href="rtb/" data-room="rtb" data-name="رتّبها">
+      <a class="game tile wide" href="sff/" data-room="sff">
         <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon">🏆</div>
-          <div>
-            <h3>رتّبها <span class="gbadge" data-badge="rtb"></span></h3>
-            <p>فريقين وسؤال فيه أعلى ٥، مين يكشف أكثر؟</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
+        <div class="tb"><div class="game-icon"><svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="2" fill="#efe2c6"/><g fill="#1b1411"><rect x="2.500" y="2.500" width="4" height="4"/><rect x="12.500" y="2.500" width="4" height="4"/><rect x="2.500" y="12.500" width="4" height="4"/><rect x="17.500" y="7.500" width="4" height="4"/></g><g fill="#b3261e"><rect x="2.500" y="17.500" width="4" height="4"/><rect x="7.500" y="12.500" width="4" height="4"/><rect x="12.500" y="7.500" width="4" height="4"/><rect x="17.500" y="2.500" width="4" height="4"/></g></svg></div><div><h3>صفّها</h3><p>جاوب، وصفّ أربع قبلهم</p><div class="bd"><span class="gbadge new">جديدة</span><span class="gbadge" data-badge="sf"></span></div></div></div>
       </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('rtb')">❓ كيف تلعب رتّبها؟</button>
-      <a class="subbtn hidden" data-sub="rtb" href="subscribe.html?g=rtb">🔓 افتح كل أسئلة رتّبها · <span class="ptxt">١٣٫٩٩ ريال</span></a>
-
-      <a class="game" href="lbb/" data-room="lbb" data-name="اللبيب">
-        <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon">🧠</div>
-          <div>
-            <h3>اللبيب <span class="gbadge" data-badge="lb"></span></h3>
-            <p>القائد يلمّح بكلمة، والجيّد يفهمها وهي طايرة</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
-      </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('lbb')">❓ كيف تلعب اللبيب؟</button>
-      <a class="subbtn hidden" data-sub="lb" href="subscribe.html?g=lb">🔓 افتح كل كلمات اللبيب · <span class="ptxt">١٣٫٩٩ ريال</span></a>
-
-      <a class="game" href="byq/" data-room="byq" data-name="البيرق">
-        <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon">🚩</div>
-          <div>
-            <h3>البيرق <span class="gbadge" data-badge="by"></span></h3>
-            <p>فريقين و٦ فئات، جاوب صح وارفع بيرقك</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
-      </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('byq')">❓ كيف تلعب البيرق؟</button>
-      <a class="subbtn hidden" data-sub="by" href="subscribe.html?g=by">🔓 افتح كل فئات البيرق · <span class="ptxt">١٣٫٩٩ ريال</span></a>
-
-      <a class="game" href="sff/" data-room="sff" data-name="صفّها">
-        <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon"><svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="2" fill="#efe2c6"/><g fill="#1b1411"><rect x="2.500" y="2.500" width="4" height="4"/><rect x="12.500" y="2.500" width="4" height="4"/><rect x="2.500" y="12.500" width="4" height="4"/><rect x="17.500" y="7.500" width="4" height="4"/></g><g fill="#b3261e"><rect x="2.500" y="17.500" width="4" height="4"/><rect x="7.500" y="12.500" width="4" height="4"/><rect x="12.500" y="7.500" width="4" height="4"/><rect x="17.500" y="2.500" width="4" height="4"/></g></svg></div>
-          <div>
-            <h3>صفّها <span class="gbadge" data-badge="sf"></span></h3>
-            <p>جاوب، وانسج خانتك، وصفّ أربع قبلهم</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
-      </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('sff')">❓ كيف تلعب صفّها؟</button>
-      <a class="subbtn hidden" data-sub="sf" href="subscribe.html?g=sf">🔓 افتح كل أسئلة صفّها · <span class="ptxt">١٣٫٩٩ ريال</span></a>
-
-      <a class="game" href="bsl/" data-room="bsl" data-name="البوصلة">
-        <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon">🧭</div>
-          <div>
-            <h3>البوصلة <span class="gbadge" style="background:#0f5b63;color:#e8b04a">جديدة · مجانية</span></h3>
-            <p>تطلع لك دولة على الخريطة، وش اسمها؟</p>
-          </div>
-          <span class="play">العب</span>
-        </div>
-      </a>
-      <button class="how" type="button" onclick="DiwanHelp.open('bsl')">❓ كيف تلعب البوصلة؟</button>
-
-      <div class="game soon">
-        <div class="sadu-thin"></div>
-        <div class="game-body">
-          <div class="game-icon"><svg viewBox="0 0 24 24"><polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="#e9dcc3" stroke-width="1.8"/><polygon points="12,7 17,12 12,17 7,12" fill="#a3211f"/><polygon points="12,10 14,12 12,14 10,12" fill="#e9dcc3"/></svg></div>
-          <div>
-            <h3>ألعاب جديدة</h3>
-            <p>قريبًا في ديوان</p>
-          </div>
-          <span class="play">قريبًا</span>
-        </div>
-      </div>
-
     </div>
+    <div class="section-title">الكل ضد الكل <small>كل واحد من جواله</small></div>
+    <div class="tiles">
+      <a class="game tile" href="wllf/" data-room="wllf">
+        <div class="sadu-thin"></div>
+        <div class="tb"><div class="game-icon"><svg viewBox="0 0 24 24"><polygon points="13.5,2 5,13.5 11,13.5 10,22 19,10 13,10" fill="#F5B83D" stroke="#FFF3DC" stroke-width="1.2" stroke-linejoin="round"/></svg></div><div><h3>ولّف</h3><div class="bd"><span class="gbadge" data-badge="wllf"></span></div></div></div>
+      </a>
+      <a class="game tile" href="hjn/" data-room="hjn">
+        <div class="sadu-thin"></div>
+        <div class="tb"><div class="game-icon">🐪</div><div><h3>حيوان جماد نبات</h3><div class="bd"><span class="gbadge free">مجانية</span></div></div></div>
+      </a>
+    </div>
+    <div class="section-title">لحالك <small>العب وأنت منسدح</small></div>
+    <div class="tiles">
+      <a class="game tile" href="ajza/" data-room="ajza">
+        <div class="sadu-thin"></div>
+        <div class="tb"><div class="game-icon">📖</div><div><h3>رحلة الأجزاء</h3><div class="bd"><span class="gbadge free">مجانية</span></div></div></div>
+      </a>
+      <a class="game tile" href="bsl/" data-room="bsl">
+        <div class="sadu-thin"></div>
+        <div class="tb"><div class="game-icon">🧭</div><div><h3>البوصلة</h3><div class="bd"><span class="gbadge free">مجانية</span></div></div></div>
+      </a>
+    </div>
+    <p class="more">🔜 ألعاب جديدة قريبًا في ديوان</p>
     <a id="installLink" class="install-link" href="install.html">📲 أضف ديوان لشاشة جوالك</a>
   </section>
 
@@ -537,19 +486,66 @@
   <div class="sadu"></div>
 </footer>
 
+<div id="sheet" aria-hidden="true"><div class="sheet game" role="dialog" aria-modal="true" aria-labelledby="shT"></div></div>
 <div id="roomTrans"><div class="badge"></div></div>
 <script>
-  document.querySelectorAll('a.game[data-room]').forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      const t = document.getElementById('roomTrans');
-      t.dataset.room = a.dataset.room;
-      t.querySelector('.badge').textContent = a.dataset.name;
-      requestAnimationFrame(() => t.classList.add('on'));
-      setTimeout(() => { location.href = a.getAttribute('href') + '?v=' + encodeURIComponent(window.DIWAN_V || ''); }, 1100);
-    });
-  });
-  addEventListener('pageshow', () => document.getElementById('roomTrans').classList.remove('on'));
+  // k: مفتاح الاشتراك (بدونه اللعبة مجانية كاملة) · c: الخلفية، النص، اللون البارز، نص الزر
+  const ROOMS = {
+    letters:{ n:"سباق الحروف", p:"اختر حرفك، سهل ولا صعب؟", c:["#15102f","#f6f3ec","#FFC94A","#15102f"], k:"letters", t:["👥 ٢ إلى ٤ فرق","🎤 مقدّم يدير اللعبة"] },
+    byq:{ n:"البيرق", p:"فريقين و٦ فئات، جاوب صح وارفع بيرقك", c:["#7d3310","#F6EBD3","#F6EBD3","#5B2A12"], k:"by", t:["👥 فريقين","🎤 مقدّم يدير اللعبة"] },
+    lbb:{ n:"اللبيب", p:"القائد يلمّح بكلمة، والجيّد يفهمها وهي طايرة", c:["#5a1016","#fbeeda","#E2B655","#3b0a0e"], k:"lb", t:["👥 فريقين","📱 كل واحد بجواله"] },
+    rtb:{ n:"رتّبها", p:"فريقين وسؤال فيه أعلى ٥، مين يكشف أكثر؟", c:["#0d1b33","#f3efe4","#F5C542","#0d1b33"], k:"rtb", t:["👥 فريقين","📱 جوال واحد يكفي"] },
+    sff:{ n:"صفّها", p:"جاوب، وانسج خانتك، وصفّ أربع قبلهم", c:["#1d120c","#efe2c6","#c9352b","#ffffff"], k:"sf", t:["👥 فريقين","🎤 مقدّم يدير اللعبة"] },
+    wllf:{ n:"ولّف", b:"ولّف ✨", p:"الكل ضد الكل، الأسرع يكسب", c:["#1B1035","#FFF3DC","#F5B83D","#1B1035"], k:"wllf", t:["⚡ الكل ضد الكل","📱 كل واحد بجواله"] },
+    hjn:{ n:"حيوان جماد نبات", p:"العجلة تختار الحرف، وأسرع واحد يقول وقّف!", c:["#16291b","#FFF3DC","#F28C28","#16291b"], t:["⚡ الكل ضد الكل","📱 كل واحد بجواله"] },
+    ajza:{ n:"رحلة الأجزاء", p:"من «عمّ» إلى «الم»: ٣٠ مرحلة أسئلة قرآنية واجمع النجوم ⭐", c:["#0F5D4A","#FBF6EA","#E0B04C","#0b3f33"], t:["👤 لحالك","🌙 لكل الأعمار"] },
+    bsl:{ n:"البوصلة", p:"تطلع لك دولة على الخريطة، وش اسمها؟", c:["#0c2233","#f3efe4","#e8b04a","#0c2233"], t:["👤 لحالك","❤️ ٣ محاولات"] }
+  };
+  const iconOf = id => document.querySelector(`.tile[data-room="${id}"] .game-icon`).innerHTML;
+  const paint = (el, id) => { const c = ROOMS[id].c; ["--gb","--gf","--ga","--gk"].forEach((k, i) => el.style.setProperty(k, c[i])); el.style.setProperty("--gl", c[1] + "55"); el.dataset.room = id; };
+  function enter(id){
+    const t = document.getElementById('roomTrans');
+    t.dataset.room = id; t.querySelector('.badge').textContent = ROOMS[id].b || ROOMS[id].n;
+    requestAnimationFrame(() => t.classList.add('on'));
+    setTimeout(() => { location.href = id + '/?v=' + encodeURIComponent(window.DIWAN_V || ''); }, 1100);
+  }
+
+  /* بطاقة اللعبة من تحت */
+  const sheet = document.getElementById('sheet'), box = sheet.querySelector('.sheet');
+  let openId = null, lastEl = null;
+  window.DIWAN_OWN = null;
+  function drawSheet(){
+    if (!openId) return;
+    const r = ROOMS[openId], own = r.k && window.DIWAN_OWN && window.DIWAN_OWN(r.k);
+    const price = (window.DIWAN_SHOP || {}).priceText || "١٣٫٩٩ ريال";
+    paint(box, openId);
+    box.innerHTML = `<div class="sadu-thin"></div><button class="x" type="button" aria-label="إغلاق">✕</button><div class="in">
+      <div class="hd"><div class="game-icon">${iconOf(openId)}</div><div><h3 id="shT">${r.n}</h3><p>${r.p}</p></div></div>
+      <div class="chips">${r.t.map(x => `<span>${x}</span>`).join("")}${!r.k ? "<span>🆓 مجانية بالكامل</span>" : own ? "<span>♾️ مفتوحة لك</span>" : ""}</div>
+      <button class="go" type="button">العب</button>
+      <div class="row"><button class="hw" type="button">❓ كيف تلعب؟</button>${r.k && !own ? `<a class="buy" href="subscribe.html?g=${r.k}">🔓 افتح الكل<br>${price}</a>` : ""}</div>
+      ${r.k && !own ? '<div class="tip">جرّبها مجانًا قد ما تبي، بس الأسئلة تتكرر</div>' : ""}</div>`;
+    box.querySelector('.x').onclick = closeSheet;
+    box.querySelector('.go').onclick = () => enter(openId);
+    box.querySelector('.hw').onclick = () => { const id = openId; closeSheet(); DiwanHelp.open(id); };
+  }
+  function openSheet(id, el){ openId = id; lastEl = el || null; drawSheet(); box.scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; box.querySelector('.go').focus({ preventScroll: true }); }
+  function closeSheet(){ sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; openId = null; if (lastEl) lastEl.focus({ preventScroll: true }); }
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) closeSheet(); });
+  document.querySelectorAll('a.tile').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openSheet(a.dataset.room, a); }));
+  document.addEventListener('diwan-own', drawSheet);
+
+  /* لعبة الليلة: تتغير كل يوم الساعة ٦ الصبح بتوقيت الرياض، عشان ما تتبدل عليكم نص السهرة */
+  (function(){
+    const order = ["wllf","byq","bsl","lbb","hjn","letters","ajza","sff","rtb"];
+    const id = order[Math.floor((Date.now() - 3 * 36e5) / 864e5) % order.length], r = ROOMS[id], t = document.getElementById('tonight');
+    t.innerHTML = `<div class="tn game"><div class="sadu-thin"></div><div class="in"><div class="lab"><span>🌙 لعبة الليلة</span></div>
+      <div class="game-icon">${iconOf(id)}</div><div><h3>${r.n}</h3><p>${r.p}</p></div><button class="go" type="button">العب</button></div></div>`;
+    const card = t.firstChild; paint(card, id);
+    card.onclick = e => e.target.closest('.go') ? enter(id) : openSheet(id, card.querySelector('.go'));
+  })();
+  addEventListener('pageshow', () => { document.getElementById('roomTrans').classList.remove('on'); if (openId) closeSheet(); });
 </script>
 <script src="diwan-help.js?v=9"></script>
 <script src="shop.js?v=5"></script>
@@ -674,12 +670,11 @@
     const owner = ((user && user.email) || "").toLowerCase() === "slfz15599@gmail.com";
     let subs = {};
     if (user && !owner) { try { subs = (await dbGet(dbRef(getDatabase(app), "subs/" + user.uid))).val() || {}; } catch(e) {} }
-    document.querySelectorAll("[data-sub]").forEach(a => a.classList.toggle("hidden", owner || !!subs[a.dataset.sub]));
-    if (window.DIWAN_SHOP) document.querySelectorAll(".ptxt").forEach(x => x.textContent = window.DIWAN_SHOP.priceText);
+    window.DIWAN_OWN = k => owner || !!subs[k]; document.dispatchEvent(new Event("diwan-own"));
     document.querySelectorAll("[data-badge]").forEach(b => {
       const on = owner || !!subs[b.dataset.badge];
       b.className = "gbadge " + (on ? "on" : "off");
-      b.textContent = on ? "♾️ مفتوحة" : "🎁 مجانية";
+      b.textContent = on ? "♾️ مفتوحة" : "";
     });
   }
 
