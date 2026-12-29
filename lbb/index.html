@@ -380,7 +380,7 @@ const revealedCount = (r, t) => r.filter(x => x === String(t)).length;
 /* ============================================================
    العرض
    ============================================================ */
-let lastSig = '', lastRv = '';
+let lastSig = '', lastRv = '', lastClue = '';
 function render(){
   if (ROOM === undefined){ app.innerHTML = '<div class="center"><p class="muted">⏳ جاري الاتصال…</p></div>'; return; }
   if (!ROOM){
@@ -397,7 +397,7 @@ function render(){
 }
 
 async function loadKey(gid){
-  KEYGID = gid;
+  KEYGID = gid; KEY = null;   // ألوان اللعبة السابقة ما تبان في الجديدة
   try{ const s = await get(ref(db, 'lbkey/' + CODE)); KEY = s.val(); render(); }catch(e){ KEYGID = null; }
 }
 
@@ -462,6 +462,10 @@ async function takeCap(){
 function renderPlay(){
   const st = ST(), r = rv(), W = wordsOf(), my = myTeam(), cap = isCap(), cfg = ROOM.cfg || {};
   const myTurn = st.t === my, tName = TN[st.t];
+  // القائد يكتب تلميحه: إذا ما تغيّر شي يخصه ما نعيد رسم الشاشة، عشان ما ينمسح اللي كتبه
+  const clueSig = st.ph === 'clue' && myTurn && cap ? JSON.stringify([st, my, KEY]) : '';
+  if (clueSig && clueSig === lastClue && document.getElementById('cw')) return;
+  lastClue = clueSig;
   const totals = totalsOf(st);
   const mk = (ROOM.mk) || {};
   const myMark = mk[uid()];
