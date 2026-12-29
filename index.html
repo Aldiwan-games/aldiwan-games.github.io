@@ -308,7 +308,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-29e";
+  window.DIWAN_V = "2026-12-29f";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -319,7 +319,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=23"></script>
+<script src="diwan-theme.js?v=24"></script>
 </head>
 <body>
 
@@ -549,7 +549,7 @@
 </script>
 <script src="diwan-help.js?v=9"></script>
 <script src="shop.js?v=5"></script>
-<script type="module" src="diwan-on.js?g=home&lazy=1&v=1"></script>
+<script type="module" src="diwan-on.js?g=home&lazy=1&v=2"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref as dbRef, get as dbGet, push as dbPush, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";

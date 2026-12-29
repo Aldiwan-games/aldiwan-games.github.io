@@ -90,7 +90,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-29e";
+  window.DIWAN_V = "2026-12-29f";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -691,15 +691,16 @@
   // ---------- المتصلين ----------
   const LIMIT = 100, WARN = 50;   // سقف خطة Spark، ومتى ننبّه
   const LN = { wllf:"ولّف", letters:"سباق الحروف", rtb:"رتّبها", hjn:"حيوان جماد نبات", lb:"اللبيب", by:"البيرق", sf:"صفّها", bsl:"البوصلة", ajza:"رحلة الأجزاء", dw:"الديوانية", home:"الرئيسية" };
-  const DAY = 864e5, KSA = 3 * 36e5, OLD = 12 * 36e5;
+  const DAY = 864e5, KSA = 3 * 36e5, OLD = 6.5 * 6e4;   // التسجيل يتجدد كل ٥ دقايق، واللي ما تجدد نعتبره طلع
   const dkey = t => new Date(t + KSA).toISOString().slice(0, 10);
   let LIVE = {};
   function liveStats(now){
     const ev = [], open = {}; let cur = 0;
     for (const d in LIVE) for (const x of Object.values(LIVE[d] || {})){
       if (!x || typeof x.s !== "number") continue;
-      if (typeof x.e !== "number"){ if (now - x.s > OLD) continue; cur++; const g = LN[x.g] ? x.g : "home"; open[g] = (open[g] || 0) + 1; }
-      ev.push([x.s, 1]); if (typeof x.e === "number") ev.push([x.e, -1]);
+      let end = x.e;
+      if (typeof end !== "number"){ if (now - x.s > OLD) end = x.s + OLD; else { cur++; const g = LN[x.g] ? x.g : "home"; open[g] = (open[g] || 0) + 1; } }
+      ev.push([x.s, 1]); if (typeof end === "number") ev.push([end, -1]);
     }
     const start = Math.floor((now + KSA) / DAY) * DAY - KSA;   // أول اليوم بتوقيت الرياض
     const days = Array.from({ length: 7 }, (_, i) => ({ t: start - (6 - i) * DAY, m: 0 }));
@@ -716,7 +717,7 @@
       <div class="lv-top"><div><b>${s.cur}</b><span>🟢 الحين</span></div><div><b>${s.today}</b><span>أعلى عدد اليوم</span></div><div><b>${s.week}</b><span>أعلى عدد في ٧ أيام</span></div></div>
       ${g.length ? `<div class="lv-g">${g.map(([k, n]) => `<span>${LN[k]} · ${n}</span>`).join("")}</div>` : ""}
       <div class="lv-d">${s.days.map((d, i) => `<div><b>${d.m}</b><i class="${d.m >= WARN ? "hot" : ""}" style="height:${Math.round(d.m / top * 60)}px"></i>${i === 6 ? "اليوم" : new Date(d.t + DAY / 2).toLocaleDateString("ar-SA-u-ca-gregory", { weekday:"short", timeZone:"Asia/Riyadh" })}</div>`).join("")}</div>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7">العدد تقريبي، ويحسب الجوالات المفتوحة. السقف في الخطة المجانية ${LIMIT}.</p>`;
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7">العدد تقريبي، ويحسب الجوالات اللي ديوان مفتوح قدامها الحين. السقف في الخطة المجانية ${LIMIT}.</p>`;
   }
   async function loadLive(){
     LIVE = (await get(ref(db, "live"))).val() || {};
