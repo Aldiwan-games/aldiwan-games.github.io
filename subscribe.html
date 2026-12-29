@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--stone:#e9dcc3;--stone-dark:#d6c3a0;--sand:#f4ecdc;--brown:#5b3a22;--brown-dark:#3b2414;--red:#a3211f;--black:#1b1411;--muted:#7a6248}
+  :root{--stone:#e9dcc3;--stone-dark:#d6c3a0;--sand:#f4ecdc;--brown:#5b3a22;--brown-dark:#3b2414;--red:#a3211f;--black:#1b1411;--muted:#6b5238}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Tajawal',sans-serif;color:var(--brown-dark);min-height:100vh;display:flex;flex-direction:column;
     background:radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%),var(--stone)}
@@ -76,10 +76,26 @@
   .state.soon{background:#fffaf0;border:1.5px dashed var(--stone-dark)}
   .state b{font-size:17px}
   .oref{direction:ltr;display:inline-block;font-weight:800;letter-spacing:1px}
+
+  .band{height:16px;margin:-18px -18px 16px;border-radius:14px 14px 0 0;background-repeat:repeat-x}
+  .band[data-g="wllf"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%237B5BC4'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%231B1035'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23F5B83D'/%3E%3C/svg%3E")}
+  .band[data-g="letters"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23e9b949'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%230b4f4a'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23f6f3ec'/%3E%3C/svg%3E")}
+  .band[data-g="rtb"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%23F5C542'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%230d1b33'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23E5484D'/%3E%3C/svg%3E")}
+  .band[data-g="lb"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%235a1016'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23E2B655'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%232F7BF5'/%3E%3C/svg%3E")}
+  .band[data-g="by"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%235B2A12'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23C2531B'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23F6EBD3'/%3E%3C/svg%3E")}
+  .band[data-g="sf"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%231d120c'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23b3261e'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23efe2c6'/%3E%3C/svg%3E")}
+  .gh .gic{box-shadow:0 0 0 3px var(--brown),inset 0 0 0 2px rgba(255,255,255,.25)}
+  .perks li{display:flex;gap:10px;align-items:baseline}
+  .perks li::before{content:"";flex:none;width:9px;height:9px;transform:rotate(45deg) translateY(-1px);background:var(--red)}
+  .agree{align-items:center;font-size:15px;padding:10px 12px;border:1.5px solid var(--stone-dark);border-radius:12px;min-height:52px;cursor:pointer}
+  .agree input{width:26px;height:26px;margin:0}
+  .agree.need{border-color:var(--red);background:rgba(163,33,31,.08)}
+  .btn.red{color:#fff;min-height:52px;font-size:18px}
+  .back{min-height:44px;display:inline-flex;align-items:center;margin-bottom:6px}
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-29h";
+  window.DIWAN_V = "2026-12-29i";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -89,8 +105,8 @@
     }).catch(() => {});
   })();
 </script>
-<link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=26"></script>
+<link rel="stylesheet" href="diwan-theme.css?v=4">
+<script src="diwan-theme.js?v=27"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -101,6 +117,7 @@
     <div class="gh"><div class="gic" id="gic"></div><div><h1 id="gname"></h1><p id="gsub"></p></div></div>
 
     <section class="card">
+      <div class="band" id="band"></div>
       <h2>اشتراك مدى الحياة ♾️</h2>
       <div class="price"><b id="price"></b><span>دفعة وحدة · بدون تجديد</span></div>
       <ul class="perks" id="perks"></ul>
@@ -159,29 +176,32 @@
 
   const OPEN = !!PAY.api && (PAY.on || new URLSearchParams(location.search).has("test"));
   const ERR = { closed:"الدفع ما انفتح للحين، قريب إن شاء الله.", net:"النت انقطع قبل ما تفتح صفحة الدفع، وما انخصم منك شي. تأكد من الشبكة وجرّب مرة ثانية.", login:"انتهى دخولك. ارجع لديوان وسجّل دخولك من جديد." };
-  let STATE = "";
+  let STATE = "", BUSY = false;   // BUSY: طلب صفحة الدفع شغّال، ما نرسل ثاني
   function render(state){
     STATE = state;
+    if (state === "owned") $("msg").className = "msg";
     $("buyBox").classList.toggle("hidden", state === "owned");
     $("state").innerHTML = state === "owned"
       ? `<div class="state ok"><b>أنت مشترك ♾️</b><br>كل أسئلة ${G.name} مفتوحة لك مدى الحياة.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${G.href}">العب الحين 🎮</a>`
       : !OPEN ? `<div class="state soon">الدفع الإلكتروني بيتفعّل قريبًا. عندك سؤال؟ راسلنا على <a href="mailto:${SHOP.contact}?subject=${encodeURIComponent("اشتراك " + G.name)}" style="color:#1a5fb4;font-weight:700">${SHOP.contact}</a></div>`
       : state === "wait" ? `<div class="state wait" style="margin-bottom:12px"><b>عندك عملية دفع بدأتها ⏳</b><br>إذا دفعت، تنفتح لك اللعبة لحالها خلال دقايق، ولا تدفع مرة ثانية. وإذا ما كمّلت، ادفع من تحت.</div>` : "";
     $("agree").disabled = !OPEN;
-    $("payBtn").textContent = OPEN ? `ادفع ${SHOP.priceText} 🔓` : "الدفع الإلكتروني قريبًا 🔜";
-    $("payBtn").disabled = !OPEN || !$("agree").checked;
+    $("payBtn").textContent = BUSY ? "لحظة، نفتح لك صفحة الدفع…" : OPEN ? `ادفع ${SHOP.priceText} 🔓` : "الدفع الإلكتروني قريبًا 🔜";
+    $("payBtn").disabled = !OPEN || BUSY;
   }
 
-  $("agree").onchange = () => { $("payBtn").disabled = !OPEN || !$("agree").checked; };
+  $("agree").onchange = () => { document.querySelector(".agree").classList.remove("need"); $("msg").className = "msg"; };
   $("payBtn").onclick = async () => {
-    if (!OPEN || !$("agree").checked) return;
-    $("payBtn").disabled = true; $("payBtn").textContent = "لحظة، نفتح لك صفحة الدفع…"; $("msg").className = "msg";
+    if (!OPEN || BUSY) return;
+    if (!$("agree").checked){ document.querySelector(".agree").classList.add("need"); $("msg").className = "msg err"; $("msg").textContent = "علّم على الموافقة أول، وبعدها ادفع."; return; }
+    BUSY = true; render(STATE); $("msg").className = "msg";
     try {
       const r = await payCall("/checkout", { game: gid });
-      if (r.state === "owned") return render("owned");
+      if (r.state === "owned"){ BUSY = false; return render("owned"); }
+      setTimeout(() => { BUSY = false; render(STATE); }, 4000);   // لو رجع من صفحة الدفع بدون ما تتحدّث الصفحة
       location.href = r.url;
     } catch(e){
-      console.error(e); render(STATE);
+      console.error(e); BUSY = false; render(STATE);
       $("msg").className = "msg err"; $("msg").textContent = ERR[e.message] || `ما قدرت أفتح صفحة الدفع، وما انخصم منك شي. جرّب بعد شوي. (${String(e.message).slice(0, 60)})`;
     }
   };
@@ -197,7 +217,7 @@
   }
   const again = async () => { if (USER && !document.hidden && STATE !== "owned") render(await load()); };
   document.addEventListener("visibilitychange", again);
-  addEventListener("pageshow", e => { if (e.persisted) again(); });
+  addEventListener("pageshow", e => { if (e.persisted){ BUSY = false; again(); } });
   setInterval(() => { if (STATE === "wait") load().then(s => { if (s === "owned") render(s); }); }, 10000);
 
   onAuthStateChanged(auth, async u => {
@@ -205,8 +225,8 @@
     USER = u;
     $("gic").textContent = G.ic; $("gic").style.background = G.bg; $("gic").style.color = G.fg;
     $("gname").textContent = G.name; $("gsub").textContent = G.sub;
-    $("price").textContent = SHOP.priceText;
-    $("perks").innerHTML = G.perks.map(p => `<li>${p}</li>`).join("");
+    $("price").textContent = SHOP.priceText; $("band").dataset.g = gid;
+    $("perks").innerHTML = G.perks.map(p => `<li>${p.replace(/^[^\u0600-\u06ff]+/u, "")}</li>`).join("");
     $("uemail").textContent = u.email || "";
     render(await load());
     $("loading").classList.add("hidden"); $("page").classList.remove("hidden");

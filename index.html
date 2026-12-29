@@ -24,7 +24,7 @@
     --brown-dark:#3b2414;
     --red:#a3211f;
     --black:#1b1411;
-    --muted:#7a6248;
+    --muted:#6b5238;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -120,11 +120,15 @@
   }
   .shella{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
   .shella .sh{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:18px;text-decoration:none;color:#f4ecdc;box-shadow:0 6px 16px rgba(59,36,20,.18);position:relative;overflow:hidden}
-  .shella .sh.dw{background:linear-gradient(135deg,#5b3a22,#a3211f)}
-  .shella .sh.nt{background:linear-gradient(135deg,#1d1530,#3b2b66)}
+  .shella .sh{border:2px solid var(--brown);padding-top:28px}
+  .shella .sh::before{content:"";position:absolute;inset:0 0 auto 0;height:16px;background-repeat:repeat-x}
+  .shella .sh.dw{background:#7d1f1b}
+  .shella .sh.dw::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%231b1411'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23e9dcc3'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%23a3211f'/%3E%3C/svg%3E")}
+  .shella .sh.nt::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Crect width='32' height='16' fill='%230a1226'/%3E%3Cpolygon points='16,1 31,8 16,15 1,8' fill='%23f6c94f'/%3E%3Cpolygon points='16,5 23,8 16,11 9,8' fill='%2314254a'/%3E%3C/svg%3E")}
+  .shella .sh.nt{background:#14254a}
   .shella .sh .e{font-size:30px;line-height:1.1}
   .shella .sh b{font-family:'Reem Kufi',sans-serif;font-size:21px}
-  .shella .sh span:last-child{font-size:12.5px;opacity:.85;line-height:1.4}
+  .shella .sh span:last-child{font-size:12.8px;opacity:.95;letter-spacing:0;line-height:1.4}
   .section-title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;margin:6px 0 14px}
   .section-title::before{content:"";width:10px;height:10px;background:var(--red);transform:rotate(45deg)}
   .games{display:grid;gap:16px}
@@ -259,7 +263,7 @@
   @media (display-mode: standalone){.install-link{display:none}}
   .how{margin-top:-8px;justify-self:center;border:none;background:none;color:var(--brown);font-family:inherit;font-weight:800;font-size:14px;
     padding:6px 12px;border-radius:999px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--red)}
-  .gbadge{font-family:'Tajawal',sans-serif;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+  .gbadge{font-family:'Tajawal',sans-serif;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;vertical-align:middle;white-space:nowrap}
   .gbadge:empty{display:none}
   .subbtn{margin-top:-10px;justify-self:center;font-size:14px;font-weight:800;color:var(--red);text-decoration:none;padding:6px 14px;border:1.5px solid var(--red);border-radius:999px;background:#fffaf0}
   .gbadge.on{background:var(--brown);color:var(--sand)}
@@ -305,10 +309,14 @@
   .sheet .x{position:absolute;top:28px;inset-inline-end:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--gl);background:none;color:var(--gf);font-size:18px;cursor:pointer}
   @media (max-width:340px){.tile h3{font-size:18px}}
   @media (prefers-reduced-motion:reduce){#sheet,.sheet{transition:none}}
+  .tab:not(.active){color:var(--brown)}
+  .gbadge[data-until]{background:#a3211f;color:#fff}
+  .auth-back,.link{min-height:44px}
+  .logout{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2026-12-29h";
+  window.DIWAN_V = "2026-12-29i";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -318,8 +326,8 @@
     }).catch(() => {});
   })();
 </script>
-<link rel="stylesheet" href="diwan-theme.css?v=3">
-<script src="diwan-theme.js?v=26"></script>
+<link rel="stylesheet" href="diwan-theme.css?v=4">
+<script src="diwan-theme.js?v=27"></script>
 </head>
 <body>
 
@@ -435,7 +443,7 @@
       </a>
       <a class="game tile wide" href="sff/" data-room="sff">
         <div class="sadu-thin"></div>
-        <div class="tb"><div class="game-icon"><svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="2" fill="#efe2c6"/><g fill="#1b1411"><rect x="2.500" y="2.500" width="4" height="4"/><rect x="12.500" y="2.500" width="4" height="4"/><rect x="2.500" y="12.500" width="4" height="4"/><rect x="17.500" y="7.500" width="4" height="4"/></g><g fill="#b3261e"><rect x="2.500" y="17.500" width="4" height="4"/><rect x="7.500" y="12.500" width="4" height="4"/><rect x="12.500" y="7.500" width="4" height="4"/><rect x="17.500" y="2.500" width="4" height="4"/></g></svg></div><div><h3>صفّها</h3><p>جاوب، وصفّ أربع قبلهم</p><div class="bd"><span class="gbadge new">جديدة</span><span class="gbadge" data-badge="sf"></span></div></div></div>
+        <div class="tb"><div class="game-icon"><svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="2" fill="#efe2c6"/><g fill="#1b1411"><rect x="2.500" y="2.500" width="4" height="4"/><rect x="12.500" y="2.500" width="4" height="4"/><rect x="2.500" y="12.500" width="4" height="4"/><rect x="17.500" y="7.500" width="4" height="4"/></g><g fill="#b3261e"><rect x="2.500" y="17.500" width="4" height="4"/><rect x="7.500" y="12.500" width="4" height="4"/><rect x="12.500" y="7.500" width="4" height="4"/><rect x="17.500" y="2.500" width="4" height="4"/></g></svg></div><div><h3>صفّها</h3><p>جاوب، وصفّ أربع قبلهم</p><div class="bd"><span data-until="2027-01-29" class="gbadge new">جديدة</span><span class="gbadge" data-badge="sf"></span></div></div></div>
       </a>
     </div>
     <div class="section-title">الكل ضد الكل <small>كل واحد من جواله</small></div>
@@ -546,6 +554,10 @@
     card.onclick = e => e.target.closest('.go') ? enter(id) : openSheet(id, card.querySelector('.go'));
   })();
   addEventListener('pageshow', () => { document.getElementById('roomTrans').classList.remove('on'); if (openId) closeSheet(); });
+</script>
+<script>
+  // شارة «جديدة» تختفي لحالها بعد تاريخها
+  document.querySelectorAll("[data-until]").forEach(b => { if (Date.now() >= Date.parse(b.dataset.until + "T00:00:00+03:00")) b.remove(); });
 </script>
 <script src="diwan-help.js?v=9"></script>
 <script src="shop.js?v=5"></script>
