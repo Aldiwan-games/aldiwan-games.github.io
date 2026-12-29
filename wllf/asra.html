@@ -312,9 +312,10 @@ function fastestOf(i){
   for (const [pid, e] of Object.entries(resFor(i))) if (e && e.ok && (!best || e.ms < best.ms)) best = { pid, ms:e.ms };
   return best && best.pid;
 }
-function ranking(){
-  const ps = players();
-  return named().map(id => ({ id, ...ps[id], score: ps[id].score || 0 }))
+const ranking = () => rankIn(S.room || {});
+function rankIn(r){
+  const ps = r.players || {};
+  return namedIn(r).map(id => ({ id, ...ps[id], score: ps[id].score || 0 }))
     .sort((a, b) => b.score - a.score || (a.okms || 0) - (b.okms || 0));
 }
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -375,7 +376,7 @@ function renderName(msg = ''){
   setDock(`<button class="btn" id="go">${S.pendingCreate ? 'أنشئ الغرفة' : 'ادخل'}</button>`);
   const n = document.getElementById('n');
   const go = async () => {
-    const v = n.value.trim().replace(/\s+/g, ' ').slice(0, 16);
+    const v = cut(n.value.trim().replace(/\s+/g, ' '), 16);
     if (!v) return renderName('اكتب اسمك أول.');
     document.getElementById('go').disabled = true;
     localStorage.setItem('wllf_name', v);
@@ -550,64 +551,119 @@ function pickQuestions(cats, count){
 async function startGame(){
   try { await loadBank(); }
   catch(e){ toast('ما قدرت أجيب الأسئلة، تأكد من النت'); return; }
-  if (!(await claim('lobby', 'q:0'))) return;
+  if (S.claiming || S.room.status !== 'lobby') return;
   const st = S.room.settings, qs = pickQuestions(st.cats, st.count);
-  const upd = { qs, total:qs.length, dur:st.dur, status:'q', qi:0, qStart:serverTimestamp(), step:'q:0', answers:null, res:null };
-  for (const id of named()) Object.assign(upd, { [`players/${id}/score`]:0, [`players/${id}/last`]:0, [`players/${id}/okc`]:0, [`players/${id}/okms`]:0, [`players/${id}/ready`]:false, [`players/${id}/prev`]:null });
-  await update(roomRef(), upd);
+  const ok = await move('lobby', null, r => {
+    const upd = { qs, total:qs.length, dur:r.settings.dur, status:'q', qi:0, qStart:serverTimestamp(), step:'q:0', answers:null, res:null };
+    for (const id of namedIn(r)) Object.assign(upd, { [`players/${id}/score`]:0, [`players/${id}/last`]:0, [`players/${id}/okc`]:0, [`players/${id}/okms`]:0, [`players/${id}/ready`]:false, [`players/${id}/prev`]:null });
+    return upd;
+  });
+  if (!ok && (!S.room || S.room.status === 'lobby')) return toast('ما بدت اللعبة، اضغط ابدأ مرة ثانية');
   if (!FREE && window.DiwanPlayed) DiwanPlayed('wllf');
 }
 
 /* ---------- المحرك: أي جهاز يقدر ينقل المرحلة ---------- */
-async function claim(from, to){
+// كل انتقال يصير خطوة وحدة على الغرفة كاملة: يا يتم كله أو ما يصير شي. فلو انقطع نت الجوال اللي ينقل، أي جوال ثاني يكمّل
+const cut = (v, n) => String(v).slice(0, n).replace(/[\uD800-\uDBFF]$/, '');   // ما نقص الإيموجي من نصه
+const namedIn = r => Object.keys(r.players || {}).filter(id => r.players[id] && r.players[id].name);
+function putIn(room, upd){
+  for (const path in upd){
+    const k = path.split('/'), last = k.pop(); let o = room;
+    for (const x of k){ if (o[x] == null || typeof o[x] !== 'object') o[x] = {}; o = o[x]; }
+    if (upd[path] === null) delete o[last]; else o[last] = upd[path];
+  }
+  return room;
+}
+async function move(status, qi, make){
   if (S.claiming) return false;
   S.claiming = true;
-  try{ const r = await runTransaction(roomRef('step'), cur => cur === from ? to : undefined); return r.committed; }
+  const at = r => !!r && r.status === status && (status === 'lobby' || r.qi === qi);
+  try{
+    if (!S.noTx){
+      try{ return (await runTransaction(roomRef(), cur => { const u = at(cur) && make(cur); return u ? putIn(cur, u) : undefined; }, { applyLocally:false })).committed; }
+      catch(e){ const m = String((e && (e.code || e.message)) || e);
+        if (/permission/i.test(m)) S.noTx = true; else if (!/maxretry/i.test(m)) throw e; }
+    }
+    // لو الخطوة الوحدة ما مشت (القواعد أو تضارب متكرر)، نرجع للطريقة القديمة
+    const r = S.room; if (!at(r)) return false;
+    const upd = make(r), from = r.step; if (!upd) return false;
+    if (from !== upd.step){   // إذا الخطوة محجوزة من جوال انقطع، نكمّل عنه
+      if (from !== (status === 'lobby' ? 'lobby' : status + ':' + qi)) return false;
+      if (!(await runTransaction(roomRef('step'), cur => cur === from ? upd.step : undefined)).committed) return false;
+    }
+    const rest = { ...upd }; delete rest.step;   // الخطوة انحجزت، فلو تأخرت هالكتابة ما ترجّعها ورا
+    await update(roomRef(), rest); return true;
+  }
   catch(e){ console.error(e); return false; }
   finally{ S.claiming = false; }
 }
+// جوال المنظّم ينقل فورًا، والباقين احتياط بعده بشوي
+function myTurn(r){
+  const key = r.status + ':' + r.qi, odd = r.step !== key;   // odd: جوال بنسخة قديمة بدأ النقل، نعطيه وقته
+  if (S.dueKey !== key + odd){ S.dueKey = key + odd; S.dueAt = Date.now() + (odd ? 4000 : 0) + (isHost() ? 0 : 800); }
+  return Date.now() >= S.dueAt;
+}
 async function check(){
   const r = S.room; if (!r || S.claiming) return;
-  if (r.status === 'q' && r.step === 'q:' + r.qi && typeof r.qStart === 'number'){
+  // كتابة متأخرة من جوال رجع له النت ورجّعت المرحلة ورا: الخطوة (step) هي المرجع
+  if (healUpd(r)) return void await move(r.status, r.qi, healUpd);
+  let due = false;
+  if (r.status === 'q' && typeof r.qStart === 'number'){
     const ids = online(), ans = answersFor(r.qi);
-    const all = ids.length > 0 && ids.every(id => ans[id]);
-    if (all || now() > t0(r) + r.dur * 1000 + 600){ if (await claim('q:' + r.qi, 'res:' + r.qi)) await doReveal(r.qi); }
-  } else if (r.status === 'res' && r.step === 'res:' + r.qi){
+    due = (ids.length > 0 && ids.every(id => ans[id])) || now() > t0(r) + r.dur * 1000 + 600;
+  } else if (r.status === 'res'){
     const ids = online();
-    if (ids.length && ids.every(id => players()[id].ready)) await advance();
+    due = r.step !== 'res:' + r.qi || (ids.length > 0 && ids.every(id => players()[id].ready));
   }
+  if (!due){ S.dueKey = ''; return; }
+  if (!myTurn(r)) return;
+  if (r.status === 'q') await reveal(r.qi); else await advance();
 }
-async function advance(){
-  const i = S.room.qi, to = i + 1 < S.room.total ? 'q:' + (i + 1) : 'final';
-  if (!(await claim('res:' + i, to))) return;
-  if (to === 'final') await update(roomRef(), { status:'final' });
-  else {
-    const upd = { status:'q', qi:i + 1, qStart:serverTimestamp() };
-    for (const id of named()) upd[`players/${id}/ready`] = false;
-    await update(roomRef(), upd);
+const reveal = i => move('q', i, revealUpd);
+const advance = () => move('res', S.room.qi, advanceUpd);
+// النقاط تنجمع دايم من نتائج الأسئلة، فلو انعاد الحساب ما تتضاعف ولا تضيع
+function totalsUpd(r, res){
+  const upd = {}, all = Object.values(res || {}).filter(Boolean);
+  for (const id of namedIn(r)){
+    let score = 0, okc = 0, okms = 0;
+    for (const q of all){ const e = q[id]; if (e){ score += e.pts || 0; if (e.ok){ okc++; okms += e.ms || 0; } } }
+    Object.assign(upd, { [`players/${id}/score`]:score, [`players/${id}/okc`]:okc, [`players/${id}/okms`]:okms });
   }
+  return upd;
 }
-async function doReveal(i){
-  const r = S.room, q = r.qs[i], ans = answersFor(i), ps = players(), res = {};
-  const before = ranking().map(p => p.id);
-  const upd = { status:'res' };
-  for (const id of named()){
+function healUpd(r){
+  if (r.status !== 'q' && r.status !== 'res') return null;
+  const to = (status, x = {}) => ({ status, step:r.step, ...totalsUpd(r, r.res), ...x });
+  if (r.step === 'lobby' || r.step === 'final') return to(r.step);
+  const [k, v] = String(r.step).split(':'), n = +v, scored = i => !!(r.res || {})[i];
+  if (n === r.qi) return k === 'q' && r.status === 'res' ? to('q') : k === 'res' && r.status === 'q' && scored(n) ? to('res') : null;
+  if (!(n > r.qi) || (r.status === 'res' && k === 'q' && n === r.qi + 1)) return null;   // الأخيرة نقل عادي ما كمل
+  if (k === 'res' && scored(n)) return to('res', { qi:n });
+  return to('q', { qi:n, step:'q:' + n, qStart:serverTimestamp(), ['answers/' + n]:null });   // وقت السؤال ضاع، نعيده من أوله
+}
+function advanceUpd(r){
+  const i = r.qi;
+  if (i + 1 >= r.total) return { status:'final', step:'final', ...totalsUpd(r, r.res) };
+  const upd = { status:'q', step:'q:' + (i + 1), qi:i + 1, qStart:serverTimestamp() };
+  for (const id of namedIn(r)) upd[`players/${id}/ready`] = false;
+  return upd;
+}
+function revealUpd(r){
+  const i = r.qi, q = r.qs[i], ans = (r.answers || {})[i] || {}, res = {};
+  const before = rankIn(r).map(p => p.id);
+  const upd = { status:'res', step:'res:' + i };
+  for (const id of namedIn(r)){
     const a = ans[id]; let e;
     if (a){
       const ms = Math.max(0, (typeof a.at === 'number' ? a.at : now()) - t0(r));
       const ok = ms <= r.dur * 1000 + 1500 && isCorrect(a.t, q.a);
-      e = { t:String(a.t).slice(0, 60), ms, ok, pts: ok ? pointsFor(ms, r.dur) : 0 };
+      e = { t:cut(a.t, 60), ms, ok, pts: ok ? pointsFor(ms, r.dur) : 0 };
     } else e = { t:'', ms:0, ok:false, pts:0, none:true };
     res[id] = e;
-    const p = ps[id];
-    Object.assign(upd, {
-      [`players/${id}/score`]:(p.score || 0) + e.pts, [`players/${id}/last`]:e.pts,
-      [`players/${id}/okc`]:(p.okc || 0) + (e.ok ? 1 : 0), [`players/${id}/okms`]:(p.okms || 0) + (e.ok ? e.ms : 0),
-      [`players/${id}/ready`]:false, [`players/${id}/prev`]:before.indexOf(id)
-    });
+    Object.assign(upd, { [`players/${id}/last`]:e.pts, [`players/${id}/ready`]:false, [`players/${id}/prev`]:before.indexOf(id) });
   }
   upd['res/' + i] = res;
-  await update(roomRef(), upd);
+  return Object.assign(upd, totalsUpd(r, { ...(r.res || {}), [i]:res }));
 }
 
 /* ---------- السؤال ---------- */
@@ -645,7 +701,7 @@ function renderQuestion(){
       const v = a.value.trim(); if (!v){ a.focus(); return; }
       if (now() - t0(S.room) > S.room.dur * 1000) return;
       a.blur(); SFX.sent();
-      S.sent[r.qi] = v.slice(0, 60);
+      S.sent[r.qi] = cut(v, 60);
       try{ await set(roomRef(`answers/${r.qi}/${S.pid}`), { t:S.sent[r.qi], at:serverTimestamp() }); }
       catch(e){ console.error(e); delete S.sent[r.qi]; toast('ما وصلت إجابتك، أرسلها مرة ثانية.'); }
       route();
@@ -654,7 +710,7 @@ function renderQuestion(){
     a.onkeydown = e => { if (e.key === 'Enter') send(); };
   }
   const end = document.getElementById('end');
-  if (end) end.onclick = async () => { if (await claim('q:' + r.qi, 'res:' + r.qi)) await doReveal(r.qi); };
+  if (end) end.onclick = () => reveal(r.qi);
 }
 function refreshQuestion(){
   const el = document.getElementById('cnt'); if (!el) return;

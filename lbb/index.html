@@ -580,13 +580,16 @@ function act(k, x = {}){
    المنظّم: يدير اللعبة
    ============================================================ */
 const done = new Set();
-let hBusy = false, KEYH = null;
+let hBusy = false, hAgain = false, hSeen = false, KEYH = null;
 async function hostKey(){
   if (KEYH && KEYH.gid === ST().gid) return KEYH.k;
   const s = await get(ref(db, 'lbkey/' + CODE)); KEYH = { gid: ST().gid, k: s.val() }; return KEYH.k;
 }
 async function hostProcess(){
-  if (hBusy) return; const st = ST(); if (st.ph !== 'clue' && st.ph !== 'guess') return;
+  // أول ما تفتح صفحة المنظّم: الأوامر القديمة ما نعيدها، والجديدة اللي وصلت وهي تتحدّث ننفذها
+  if (!hSeen){ hSeen = true; for (const [id, a] of Object.entries(ROOM.act || {})) if (a && now() - (a.at || 0) > 20000) done.add(id + ':' + a.seq); }
+  if (hBusy || tickBusy){ hAgain = true; return; }
+  const st = ST(); if (st.ph !== 'clue' && st.ph !== 'guess') return;
   const acts = Object.entries(ROOM.act || {}).filter(([id, a]) => a && a.gid === st.gid && !done.has(id + ':' + a.seq)).sort((a, b) => a[1].seq - b[1].seq);
   if (!acts.length) return;
   hBusy = true;
@@ -597,16 +600,16 @@ async function hostProcess(){
       const S = ST();
       if (a.k === 'clue' && S.ph === 'clue' && capOf(S.t) === id && p.t === S.t){
         const w = String(a.w || '').trim().slice(0, 20), n = Math.max(1, Math.min(9, +a.n || 1)); if (!w) continue;
-        await update(ref(db, `lb/${CODE}`), { 'st/ph': 'guess', 'st/cl': { w, n }, 'st/g': 0, 'st/dl': ROOM.cfg && ROOM.cfg.tm ? now() + (ROOM.cfg.gs || 60) * 1000 : 0, mk: null });
+        await update(ref(db, `lb/${CODE}`), { 'st/ph': 'guess', 'st/cl': { w, n }, 'st/g': 0, 'st/dl': ROOM.cfg && ROOM.cfg.tm ? now() + (ROOM.cfg.gs || 60) * 1000 : 0, mk: null, act: null });
         break;
       }
       if ((a.k === 'conf' || a.k === 'end') && S.ph === 'guess' && p.t === S.t && capOf(S.t) !== id){
         if (a.k === 'end'){ if ((S.g || 0) >= 1) await passTurn(); break; }
         const i = +a.i, r = (S.rv || '').split('');
-        if (!(i >= 0 && i < 25) || r[i] !== '.') continue;
+        if (!(i >= 0 && i < 25) || r[i] !== '.' || (ROOM.mk || {})[id] !== i) continue;   // التأشيرات تنمسح مع كل كشف، فالتأكيد المتأخر ما ينحسب
         const key = await hostKey(); if (!key) continue;
         const role = key[i]; r[i] = role;
-        const upd = { 'st/rv': r.join(''), 'st/last': i, 'st/lt': S.t, mk: null };
+        const upd = { 'st/rv': r.join(''), 'st/last': i, 'st/lt': S.t, mk: null, act: null };
         const left = t => key.split('').filter((k, j) => k === String(t) && r[j] === '.').length;
         if (role === 'k'){ Object.assign(upd, { 'st/ph': 'end', 'st/win': 1 - S.t, 'st/why': 'k', 'st/key': key, 'st/dl': 0 }); }
         else if (left(0) === 0 || left(1) === 0){ const w = left(S.t) === 0 ? S.t : 1 - S.t; Object.assign(upd, { 'st/ph': 'end', 'st/win': w, 'st/why': 'a', 'st/key': key, 'st/dl': 0 }); }
@@ -619,15 +622,16 @@ async function hostProcess(){
       }
     }
   }catch(e){ console.error(e); }
-  hBusy = false;
+  hBusy = false; hostAgain();
 }
-function turnUpd(t){ return { 'st/t': t, 'st/ph': 'clue', 'st/cl': null, 'st/g': 0, 'st/dl': ROOM.cfg && ROOM.cfg.tm ? now() + CLUE_SEC * 1000 : 0, mk: null }; }
+function hostAgain(){ if (hAgain){ hAgain = false; hostProcess(); } }   // أمر وصل وحنا مشغولين
+function turnUpd(t){ return { 'st/t': t, 'st/ph': 'clue', 'st/cl': null, 'st/g': 0, 'st/dl': ROOM.cfg && ROOM.cfg.tm ? now() + CLUE_SEC * 1000 : 0, mk: null, act: null }; }
 async function passTurn(){ await update(ref(db, `lb/${CODE}`), turnUpd(1 - ST().t)); }
 let tickBusy = false;
 async function hostTick(){
-  const st = ST(); if (tickBusy || !st.dl || (st.ph !== 'clue' && st.ph !== 'guess')) return;
+  const st = ST(); if (tickBusy || hBusy || !st.dl || (st.ph !== 'clue' && st.ph !== 'guess')) return;
   if (now() < st.dl + 600) return;
-  tickBusy = true; try{ await passTurn(); toast('⏰ خلص الوقت! الدور انتقل', true); }catch(e){} tickBusy = false;
+  tickBusy = true; try{ await passTurn(); toast('⏰ خلص الوقت! الدور انتقل', true); }catch(e){} tickBusy = false; hostAgain();
 }
 
 /* ---------- بداية لعبة ---------- */
