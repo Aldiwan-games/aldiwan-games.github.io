@@ -18,5 +18,8 @@
     var f = document.getElementById('fin') || document.getElementById('rug'), c = f && f.querySelector('canvas');
     if (c && again && (Math.abs(c.offsetWidth - f.clientWidth) > 8 || (MQ.matches && Math.abs(c.offsetHeight - f.clientHeight) > 8))) again();
   }, 300); });
-  window.DiwanWide = { scr:scr, fit:fit, onEnd:function(fn){ again = fn; } };
+  // ضغطتين ورا بعض: الزر الجديد يطلع مكان القديم، فنتجاهل الضغط لحظة بعد ما تتغير الأزرار
+  var until = 0;
+  dock.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && !b.form && Date.now() < until){ e.stopPropagation(); e.preventDefault(); } }, true);
+  window.DiwanWide = { hold:function(ms){ until = Date.now() + (ms || 650); }, scr:scr, fit:fit, onEnd:function(fn){ again = fn; } };
 })();

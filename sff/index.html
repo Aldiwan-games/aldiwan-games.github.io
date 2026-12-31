@@ -70,7 +70,7 @@ button.cell:active .f{transform:scale(.92)}.cell.pick .f{box-shadow:0 0 0 3px va
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 #fin2 .tm,#wl .tm{opacity:1}
 </style>
-<link rel="stylesheet" href="../diwan-wide.css?v=1">
+<link rel="stylesheet" href="../diwan-wide.css?v=2">
 </head>
 <body data-g="sff">
 <div class="sadu"></div>
@@ -156,7 +156,7 @@ window.QR=(function(){
  return {make:make,svg:svg};
 })();
 </script>
-<script src="../diwan-wide.js?v=1"></script>
+<script src="../diwan-wide.js?v=2"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -462,7 +462,7 @@ function carpet(root, w, name, done){
   requestAnimationFrame(fr); const mv = e => { ptr = e.clientX - cv.getBoundingClientRect().left; }; cv.onpointerdown = cv.onpointermove = e => { if (e.pointerType !== 'mouse' || e.buttons) mv(e); }; cv.onpointerup = cv.onpointercancel = cv.onpointerleave = () => { ptr = null; };
 }
 </script>
-<script src="../diwan-help.js?v=10"></script>
+<script src="../diwan-help.js?v=11"></script>
 <a id="diwanBack" href="../" style="position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(29,18,12,.94);color:#F6EBD3;font:700 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #e2b04a;direction:rtl">ديوان →</a>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };

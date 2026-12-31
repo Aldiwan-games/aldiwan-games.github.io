@@ -99,7 +99,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
 .qcard .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .qcard .tag{background:var(--night);color:var(--gold);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
 .qcard .q{font-family:var(--display);font-size:25px;line-height:1.4}
-.ansbox{margin-top:10px;border-radius:12px;padding:10px;background:#e9dfc9;color:#6b5d42;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.ansbox{margin:8px 0;border-radius:12px;padding:10px;background:#e9dfc9;color:#6b5d42;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .ansbox.show{background:var(--night);color:var(--gold);font-size:22px;font-family:var(--display);font-weight:400}
 .timer{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
 .timer b{font-family:var(--display);font-weight:400;font-size:30px;min-width:48px;text-align:center}
@@ -133,7 +133,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.tile.sel{animation:none}.cf{display:none}}
 </style>
-<link rel="stylesheet" href="../diwan-wide.css?v=1">
+<link rel="stylesheet" href="../diwan-wide.css?v=2">
 </head>
 <body data-g="letters">
 <div class="diwanSadu"></div>
@@ -222,7 +222,7 @@ window.QR=(function(){
 
 </script>
 <script src="../diwan-fin.js?v=3"></script>
-<script src="../diwan-wide.js?v=1"></script>
+<script src="../diwan-wide.js?v=2"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -377,7 +377,7 @@ function teamMain(code){
       const tot = (ROOM.cfg && ROOM.cfg.tsec || 20) * 1000;
       body = `<div class="center">
         <div class="banner turn" style="--c:${TC[st.t]}">${myTurn ? '🎤 سؤالكم' : '🎤 سؤال ' + tName} · «${L[st.l]}» · ${LVE[st.d]} ${AR(PTS[st.d] * (st.x2 ? 2 : 1))}</div>
-        ${st.run ? `<div class="bigtime" id="bigtime">${AR(Math.max(0, Math.ceil((st.dl - now()) / 1000)))}</div>${timerHTML(st.dl, tot)}` : `<div style="font-size:60px">🎙️</div><h3>${st.to ? '⏰ خلص الوقت!' : 'المنظّم يقرأ السؤال…'}</h3>`}</div>`;
+        ${st.run ? `<div class="bigtime" id="bigtime">${AR(Math.max(0, Math.ceil((st.dl - now()) / 1000)))}</div>${timerHTML(st.dl, tot)}` : `<div style="font-size:60px">🎙️</div><h3>${st.to ? '⚖️ ننتظر حكم المنظّم…' : 'المنظّم يقرأ السؤال…'}</h3>`}</div>`;
       if (myTurn && !st.run && !st.to && !toArr(st.chu)[me]){
         const c = CHC[st.d], ok = (sc[me] || 0) >= c;
         dk = `<button class="btn ghost small" id="chq" ${ok ? '' : 'disabled'}>🔄 غيّروا السؤال (−${AR(c)})${ok ? '' : ' · رصيدكم ما يكفي'}</button>`;
@@ -386,11 +386,11 @@ function teamMain(code){
       const el = toArr(st.el);
       if (el.includes(me)){
         const pressed = st.pr && st.pr[me];
-        body = `<div class="center">${pressed ? '<div style="font-size:80px">✔️</div><h2>ضغطتوا الجرس!</h2><p class="muted">ننتظر مين الأسرع…</p>' : `<h3>غلطوا! اسرقوها 🔥</h3><button class="bigbell" id="bell"><span>🔔</span>اضغط!</button><p class="small muted">الغلط يخصم ${AR(BELL_MIN)} نقطة</p>`}${timerHTML(st.dl, BELL_SEC * 1000)}</div>`;
+        body = `<div class="center">${pressed ? '<div style="font-size:80px">✔️</div><h2>ضغطتوا الجرس!</h2><p class="muted">ننتظر مين الأسرع…</p>' : `<h3>${st.to ? 'ما جاوبوا! اسرقوها 🔥' : 'تشوفون جوابهم غلط؟ اعترضوا! 🔥'}</h3><button class="bigbell" id="bell"><span>🔔</span>اضغط!</button><p class="small muted">${st.to ? 'الغلط' : 'لو جوابهم صح أو غلطتوا'} ينقص عليكم ${AR(BELL_MIN)} نقطة</p>`}${timerHTML(st.dl, BELL_SEC * 1000)}</div>`;
       } else body = `<div class="center"><div style="font-size:70px">🔔</div><h3>${me === st.t ? 'الجرس الحين للفرق الثانية' : 'لازم يكون عندكم ' + AR(BELL_MIN) + ' نقطة عشان تسرقون'}</h3></div>`;
     } else if (st.ph === 'steal'){
       const w = st.bw;
-      body = `<div class="center"><div style="font-size:70px">🔔</div><h2>${w === me ? 'سبقتوا! جاوبوا الحين' : esc((teams[w] || {}).n || '') + ' سبقوا بالجرس'}</h2>${st.run ? `<div class="bigtime" id="bigtime"></div>${timerHTML(st.dl, STEAL_SEC * 1000)}` : ''}</div>`;
+      body = `<div class="center"><div style="font-size:70px">🔔</div><h2>${w === me ? (st.run ? 'سبقتوا! قولوا جوابكم' : 'ننتظر الحكم…') : esc((teams[w] || {}).n || '') + ' سبقوا بالجرس'}</h2>${st.run ? `<div class="bigtime" id="bigtime"></div>${timerHTML(st.dl, STEAL_SEC * 1000)}` : ''}</div>`;
     } else if (st.ph === 'res'){
       body = `<div class="center"><div style="font-size:64px">${esc(st.ri || '📋')}</div><h2>${esc(st.msg || '')}</h2><p class="muted">ننتظر السؤال الجاي…</p></div>${brd(false)}`;
     } else if (st.ph === 'end'){
@@ -435,7 +435,7 @@ function finPlay(teams, st, then){
 function hostMain(){
   let BANK = [], POOL = {}, FREE = false, OWN = false;
   let CODE = null, ROOM = null, ST = null, CUR = null, H = [];
-  let lastSeq = {}, presses = {}, bellTO = null, held = false;
+  let lastSeq = {}, presses = {}, bellTO = null;
 
   const qid = x => x.id != null ? 'i' + x.id : 'h' + [...x.q].reduce((h, c) => ((h << 5) + h + c.charCodeAt(0)) | 0, 5381);
   const avail = (l, d) => (POOL[l + '|' + d] || []).length > 0;
@@ -477,9 +477,6 @@ function hostMain(){
     newRoom();
   })();
   setInterval(hostTick, 250);
-  const release = () => { if (!held) return; held = false; const a = document.getElementById('ans'); if (a){ a.classList.remove('show'); a.textContent = '👁️ اضغط مطوّل هنا لعرض الجواب'; } };
-  ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, release, true));
-  document.addEventListener('visibilitychange', release);
 
   function resumeAsk(code, v){
     const tm = toArr(v.teams);
@@ -514,7 +511,7 @@ function hostMain(){
     onValue(ref(db, 'lt/' + code), s => {
       ROOM = s.val();
       if (!ROOM){ LS.del('lt_room'); return newRoom(); }
-      if (first){ first = false; ST = normST(ROOM.st || { ph:'lobby' }); const a = ROOM.act || {}; for (const u in a) lastSeq[u] = a[u].seq; }
+      if (first){ first = false; ST = normST(ROOM.st || { ph:'lobby' }); const a = ROOM.act || {}; for (const u in a) lastSeq[u] = a[u].seq; if (ST.ph === 'bell') for (const k in (ST.pr || {})) if (ST.pr[k]) presses[k] = ((ROOM.act || {})[(ROOM.claim || {})[k]] || {}).at || now(); }
       handleActs(ROOM.act || {});
       render();
     });
@@ -560,60 +557,88 @@ function hostMain(){
       if ((ST.sc[t] || 0) >= X2C[d]){ ST.sc[t] -= X2C[d]; ST.x2u[t] = 1; ST.x2 = 1; toast(`✖️٢ ${teams()[t].n} ضاعفوا (−${AR(X2C[d])})`, true); }
       else toast('رصيدهم ما يكفي للمضاعفة، لعبوا بدونها');
     }
-    ST.d = d; CUR = pickQ(ST.l, d); ST.ph = 'q'; ST.run = 0; ST.to = 0; ST.dl = 0; H = []; held = false;
+    ST.d = d; CUR = pickQ(ST.l, d); ST.ph = 'q'; ST.run = 0; ST.to = 0; ST.dl = 0; H = [];
     push(); render();
   }
   function doChange(){
     const t = ST.t, c = CHC[ST.d];
     if (ST.run || ST.to || toArr(ST.chu)[t] || (ST.sc[t] || 0) < c) return;
     const nq = pickQ(ST.l, ST.d, CUR && CUR.id); if (!nq) return toast('ما فيه سؤال ثاني لهالحرف');
-    ST.sc[t] -= c; ST.chu[t] = 1; CUR = nq; held = false;
+    ST.sc[t] -= c; ST.chu[t] = 1; CUR = nq;
     toast(`🔄 ${teams()[t].n} غيّروا السؤال (−${AR(c)})`, true); push(); render();
   }
   function startTimer(){ if (ST.ph !== 'q' || ST.run) return; ST.run = 1; ST.to = 0; ST.dl = now() + ((ROOM.cfg && ROOM.cfg.tsec) || 20) * 1000; tone(520, .12, 'sine', .15); push(); render(); }
   function hostTick(){
     paintTimer(); if (!ST) return;
     if (ST.ph === 'q' && ST.run && now() >= ST.dl){ ST.run = 0; ST.to = 1; SFX.no(); push(); render(); }
-    else if (ST.ph === 'bell' && now() >= ST.dl && !bellTO){ if (Object.keys(presses).length) resolveBell(); else { burnLetter('🔕 ما أحد ضغط الجرس، الحرف انحرق'); } }
+    else if (ST.ph === 'bell' && now() >= ST.dl && !bellTO){ if (Object.keys(presses).length) resolveBell(); else if (na()) burnLetter('🔕 ما أحد ضغط الجرس، الحرف انحرق'); else showAns(); }
     else if (ST.ph === 'steal' && ST.run && now() >= ST.dl){ ST.run = 0; ST.to = 1; SFX.no(); push(); render(); }
   }
-  function judge(ok){
-    if (ST.ph !== 'q') return; snap();
-    const t = ST.t, p = PTS[ST.d] * (ST.x2 ? 2 : 1); ST.run = 0;
-    if (ok){
-      ST.b[ST.l] = t; ST.sc[t] += p; ST.msg = `${teams()[t].n} +${AR(p)}`; ST.ri = '✅'; ST.ph = 'res'; SFX.ok(); burst('✨');
-    } else {
-      SFX.no();
-      const el = teams().map((_, i) => i).filter(i => i !== t && (ST.sc[i] || 0) >= BELL_MIN);
-      if (el.length && (ROOM.cfg || {}).bell !== false){ ST.ph = 'bell'; ST.el = el; ST.pr = {}; ST.rs++; ST.dl = now() + BELL_SEC * 1000; presses = {}; clearTimeout(bellTO); bellTO = null; }
-      else { burnLetter(`❌ ${teams()[t].n} غلطوا، والحرف انحرق`, true); return; }
-    }
-    push(); render();
+  /* الاعتراض قبل الكشف: الفريق يجاوب، ثم الجرس، ثم ينكشف الجواب مرة وحدة، ثم الحكم.
+     CUR.rv = انكشف الجواب، CUR.na = الفريق ما جاوب (محفوظة عند المنظّم بس) */
+  const rv = () => !!(CUR && CUR.rv), na = () => !!(CUR && CUR.na);
+  function answered(yes){
+    if (ST.ph !== 'q' || rv()) return; snap(); DiwanWide.hold();
+    CUR = { ...(CUR || { q:'⚠️ ما لقيت السؤال', a:'' }), na: yes ? 0 : 1 };
+    ST.run = 0; ST.to = yes ? 0 : 1;
+    const t = ST.t, el = teams().map((_, i) => i).filter(i => i !== t && (ST.sc[i] || 0) >= BELL_MIN);
+    if (el.length && (ROOM.cfg || {}).bell !== false){ ST.ph = 'bell'; ST.el = el; ST.pr = {}; ST.rs++; ST.dl = now() + BELL_SEC * 1000; presses = {}; clearTimeout(bellTO); bellTO = null; yes ? tone(880, .12, 'triangle', .18) : SFX.no(); push(); render(); }
+    else if (yes) showAns();
+    else burnLetter(`🙅 ${teams()[t].n} ما جاوبوا، والحرف انحرق`);
   }
-  function burnLetter(msg, quiet){ ST.b[ST.l] = BURN; ST.msg = msg; ST.ri = '🔥'; ST.ph = 'res'; ST.run = 0; if (!quiet) SFX.no(); push(); render(); }
+  // كشف الجواب للكل. بدون معترض نرجع لسؤال الفريق الأول
+  function showAns(){
+    DiwanWide.hold();
+    if (ST.ph === 'bell') ST.ph = 'q';
+    CUR = CUR || { q:'⚠️ ما لقيت السؤال', a:'' }; CUR.rv = 1; ST.run = 0; ST.to = 1; tone(988, .2, 'triangle', .2); push(); render();
+  }
+  function judge(ok){
+    if (ST.ph !== 'q' || !rv()) return; snap(); DiwanWide.hold();
+    const t = ST.t, p = PTS[ST.d] * (ST.x2 ? 2 : 1);
+    if (ok){ ST.b[ST.l] = t; ST.sc[t] += p; ST.msg = `${teams()[t].n} +${AR(p)}`; ST.ri = '✅'; ST.ph = 'res'; ST.run = 0; SFX.ok(); burst('✨'); push(); render(); }
+    else { SFX.no(); burnLetter(`❌ ${teams()[t].n} غلطوا، والحرف انحرق`, true); }
+  }
+  function burnLetter(msg, quiet){ DiwanWide.hold(); ST.b[ST.l] = BURN; ST.msg = msg; ST.ri = '🔥'; ST.ph = 'res'; ST.run = 0; if (!quiet) SFX.no(); push(); render(); }
   function resolveBell(){
     clearTimeout(bellTO); bellTO = null;
     if (ST.ph !== 'bell') return;
     const ids = Object.keys(presses).map(Number); if (!ids.length) return;
-    ids.sort((a, b) => presses[a] - presses[b]);
+    DiwanWide.hold(); ids.sort((a, b) => presses[a] - presses[b]);
     ST.bw = ids[0]; ST.ph = 'steal'; ST.run = 1; ST.to = 0; ST.dl = now() + STEAL_SEC * 1000; SFX.bell(); push(); render();
   }
-  function judgeSteal(ok){
-    if (ST.ph !== 'steal') return; snap();
-    const w = ST.bw, half = PTS[ST.d] / 2; ST.run = 0;
-    if (ok){ ST.b[ST.l] = w; ST.sc[w] += half; ST.msg = `🔔 ${teams()[w].n} سرقوا الحرف +${AR(half)}`; ST.ri = '🔔'; SFX.ok(); burst('🔔'); }
-    else { ST.sc[w] = Math.max(0, (ST.sc[w] || 0) - BELL_MIN); ST.b[ST.l] = BURN; ST.msg = `🙈 ${teams()[w].n} غلطوا بالسرقة −${AR(BELL_MIN)}، والحرف انحرق`; ST.ri = '🙈'; SFX.no(); }
+  // who: 'a' الأول صح | 'b' المعترض صح | '' كلهم غلط
+  function judgeSteal(who){
+    if (ST.ph !== 'steal' || !rv() || (who === 'a' && na())) return; snap(); DiwanWide.hold();
+    const t = ST.t, w = ST.bw, p = PTS[ST.d] * (ST.x2 ? 2 : 1), half = PTS[ST.d] / 2; ST.run = 0;
+    if (who === 'b'){ ST.b[ST.l] = w; ST.sc[w] += half; ST.msg = `🔔 ${teams()[w].n} سرقوا الحرف +${AR(half)}`; ST.ri = '🔔'; SFX.ok(); burst('🔔'); }
+    else {
+      ST.sc[w] = Math.max(0, (ST.sc[w] || 0) - BELL_MIN);
+      if (who === 'a'){ ST.b[ST.l] = t; ST.sc[t] += p; ST.msg = `${teams()[t].n} +${AR(p)} · ${teams()[w].n} −${AR(BELL_MIN)}`; ST.ri = '✅'; SFX.ok(); burst('✨'); }
+      else { ST.b[ST.l] = BURN; ST.msg = `🙈 ${teams()[w].n} غلطوا −${AR(BELL_MIN)}، والحرف انحرق`; ST.ri = '🙈'; SFX.no(); }
+    }
     ST.ph = 'res'; push(); render();
   }
-  function skipBell(){ if (ST.ph !== 'bell' && ST.ph !== 'steal') return; snap(); clearTimeout(bellTO); bellTO = null; burnLetter('⏭️ تخطّينا السرقة، والحرف انحرق', true); }
+  // تخطّي الجرس: لو الفريق الأول جاوب نكشف ونحكم عليه، ولو ما جاوب ينحرق الحرف
+  function skipBell(){
+    if (ST.ph !== 'bell' && ST.ph !== 'steal') return;
+    if (ST.ph === 'bell' && Object.keys(presses).length) return resolveBell();   // فيه فريق ضغط قبل
+    snap(); clearTimeout(bellTO); bellTO = null;
+    if (na()) return burnLetter('⏭️ تخطّينا السرقة، والحرف انحرق', true);
+    ST.ph = 'q'; ST.bw = -1; showAns();
+  }
   function next(){
     if (toArr(ST.b).every(v => v !== -1)){ ST.ph = 'end'; ST.msg = ''; push(); render(); return; }
     ST.ph = 'pick'; ST.t = (ST.t + 1) % ST.n; ST.l = -1; ST.d = 0; ST.x2 = 0; ST.x2a = 0; ST.el = []; ST.bw = -1; ST.pr = {}; ST.msg = ''; ST.run = 0; ST.to = 0;
     CUR = null; H = []; push(); render();
   }
   function undo(){
-    if (!H.length) return; const o = JSON.parse(H.pop()); ST = o.ST; CUR = o.CUR; clearTimeout(bellTO); bellTO = null; presses = {};
-    if (ST.ph === 'q'){ ST.run = 0; ST.to = 0; }
+    if (!H.length) return; const seen = rv() || ST.ph === 'res'; let o = JSON.parse(H.pop());
+    if (seen && o.ST.ph === 'bell' && H.length) o = JSON.parse(H.pop());   // الجواب انكشف، فما نفتح الجرس مرة ثانية
+    const rs = Math.max(ST.rs || 0, o.ST.rs || 0) + 1, back = seen && o.ST.ph === 'bell';
+    ST = o.ST; ST.rs = rs; CUR = o.CUR;   // رقم جديد عشان ضغطة جرس متأخرة ما تنحسب
+    if (back){ ST.ph = 'q'; CUR = { ...(CUR || { q:'', a:'' }), rv: 1 }; } clearTimeout(bellTO); bellTO = null; presses = {};
+    if (ST.ph === 'q' || ST.ph === 'steal'){ ST.run = 0; ST.to = ST.ph === 'steal' || rv() ? 1 : 0; }
+    else if (ST.ph === 'bell'){ ST.pr = {}; ST.dl = now() + BELL_SEC * 1000; }
     push(); render(); toast('رجّعناها ↩️', true);
   }
 
@@ -639,23 +664,24 @@ function hostMain(){
       dk = `<button class="btn ghost small" id="back">↩️ رجوع لاختيار الحرف</button>`;
     } else if (st.ph === 'q'){
       const tot = ((ROOM.cfg && ROOM.cfg.tsec) || 20) * 1000;
-      mid = `${brd}<div class="qcard"><div class="meta"><span class="tag">حرف «${L[st.l]}»</span><span class="tag">${LVE[st.d]} ${LVN[st.d]} · ${AR(PTS[st.d] * (st.x2 ? 2 : 1))}</span>${st.x2 ? '<span class="tag" style="background:var(--gold);color:var(--night)">✖️٢</span>' : ''}<span class="tag" style="background:${col};color:#fff">${tN}</span></div>
-        <div class="q" data-fit="12">${esc(CUR ? CUR.q : '⚠️ ما لقيت السؤال، اضغط «غيّر السؤال»')}</div>
-        <div class="ansbox ${held ? 'show' : ''}" id="ans">${held ? esc(CUR ? CUR.a.split('|').join(' / ') : '') : '👁️ اضغط مطوّل هنا لعرض الجواب'}</div></div>
-        ${st.run ? timerHTML(st.dl, tot) : st.to ? '<div class="banner" style="color:var(--bad)">⏰ خلص الوقت! احكم</div>' : ''}`;
-      dk = `${!st.run && !st.to ? '<button class="btn" id="go">ابدأ الوقت ⏱️</button>' : ''}<div class="row2"><button class="btn ok" id="ok">✅ صح</button><button class="btn no" id="no">❌ غلط</button></div>
-        <div class="tools"><button id="newq">🔄 سؤال ثاني (مجاني)</button>${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء</button></div>`;
+      mid = `${rv() ? '' : brd}<div class="qcard"><div class="meta"><span class="tag">حرف «${L[st.l]}»</span><span class="tag">${LVE[st.d]} ${LVN[st.d]} · ${AR(PTS[st.d] * (st.x2 ? 2 : 1))}</span>${st.x2 ? '<span class="tag" style="background:var(--gold);color:var(--night)">✖️٢</span>' : ''}<span class="tag" style="background:${col};color:#fff">${tN}</span></div>
+        ${ansHTML()}<div class="q" data-fit="12">${esc(CUR ? CUR.q : '⚠️ ما لقيت السؤال، اضغط «غيّر السؤال»')}</div></div>
+        ${st.run ? timerHTML(st.dl, tot) : st.to && !rv() ? '<div class="banner" style="color:var(--bad)">⏰ خلص الوقت! جاوبوا ولا لا؟</div>' : ''}`;
+      dk = `${rv() ? '<div class="row2"><button class="btn ok" id="ok">✅ صح</button><button class="btn no" id="no">❌ غلط</button></div>'
+        : `${!st.run && !st.to ? '<button class="btn" id="go">ابدأ الوقت ⏱️</button>' : ''}<div class="row2"><button class="btn ok" id="yans">✋ جاوبوا</button><button class="btn ghost" id="nans">🙅 ما جاوبوا</button></div>`}
+        <div class="tools">${rv() ? '' : '<button id="newq">🔄 سؤال ثاني (مجاني)</button>'}${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء</button></div>`;
     } else if (st.ph === 'bell'){
       const el = toArr(st.el), pr = st.pr || {};
-      mid = `${brd}<div class="banner gold">🔔 الجرس مفتوح! أسرع فريق يسرق</div>${timerHTML(st.dl, BELL_SEC * 1000)}
+      mid = `${brd}<div class="banner gold">${na() ? '🔔 ما جاوبوا! أسرع فريق يسرق' : '🔔 تشوفون جوابهم غلط؟ اعترضوا!'}</div>${timerHTML(st.dl, BELL_SEC * 1000)}
         <div class="card" style="text-align:center">${el.map(i => `<span class="chip" style="background:${TC[i]};color:#fff;margin:3px">${esc(tm[i].n)} ${pr[i] ? '🔔' : ''}</span>`).join('')}</div>`;
-      dk = `<button class="btn ghost small" id="skip">⏭️ تخطّي السرقة</button>`;
+      dk = `<button class="btn ghost small" id="skip">${na() ? '⏭️ تخطّي السرقة' : '⏭️ ما فيه اعتراض، اكشف الجواب'}</button>${H.length ? '<div class="tools"><button id="undo">↩️ تراجع</button></div>' : ''}`;
     } else if (st.ph === 'steal'){
       const w = st.bw;
-      mid = `${brd}<div class="banner turn" style="--c:${TC[w]}">🔔 <b>${esc(tm[w].n)}</b> سبقوا! يجاوبون الحين (نص النقاط: ${AR(PTS[st.d] / 2)})</div>
-        <div class="qcard"><div class="q" data-fit="12">${esc(CUR ? CUR.q : '')}</div><div class="ansbox ${held ? 'show' : ''}" id="ans">${held ? esc(CUR ? CUR.a.split('|').join(' / ') : '') : '👁️ اضغط مطوّل هنا لعرض الجواب'}</div></div>
-        ${st.run ? timerHTML(st.dl, STEAL_SEC * 1000) : '<div class="banner" style="color:var(--bad)">⏰ خلص الوقت! احكم</div>'}`;
-      dk = `<div class="row2"><button class="btn ok" id="sok">✅ صح</button><button class="btn no" id="sno">❌ غلط</button></div><div class="tools"><button id="skip">⏭️ تخطّي</button></div>`;
+      mid = `${rv() ? '' : brd}<div class="banner turn" style="--c:${TC[w]}">🔔 <b>${esc(tm[w].n)}</b> ${rv() ? 'مقابل <b>' + tN + '</b>، مين الصح؟' : (na() ? 'سبقوا!' : 'اعترضوا!') + ' يقولون جوابهم الحين (نص النقاط: ' + AR(PTS[st.d] / 2) + ')'}</div>
+        <div class="qcard">${ansHTML()}<div class="q" data-fit="12">${esc(CUR ? CUR.q : '')}</div></div>
+        ${st.run ? timerHTML(st.dl, STEAL_SEC * 1000) : ''}`;
+      dk = rv() ? `${na() ? '' : `<button class="btn ok" id="sa">✅ ${tN} صح</button>`}<button class="btn" id="sb">🔔 ${esc(tm[w].n)} صح</button><button class="btn no" id="sno">❌ ${na() ? 'غلط' : 'كلهم غلط'}</button>${H.length ? '<div class="tools"><button id="undo">↩️ تراجع</button></div>' : ''}`
+        : `<button class="btn" id="show">👁️ اكشف الجواب</button><div class="tools"><button id="skip">⏭️ ${na() ? 'تخطّي السرقة' : 'ألغِ الاعتراض'}</button>${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}</div>`;
     } else if (st.ph === 'res'){
       mid = `<div class="banner" style="font-size:19px">${esc(st.ri || '')} ${esc(st.msg)}</div>${brd}
         ${CUR ? `<div class="card small" style="text-align:center"><span class="muted">الجواب:</span> <b style="color:var(--gold)">${esc(CUR.a.split('|').join(' / '))}</b></div>` : ''}`;
@@ -674,6 +700,7 @@ function hostMain(){
     { const lr = document.getElementById('lrep'); if (lr && CUR) lr.onclick = () => window.DW && DW.report({ g: 'letters', q: CUR.q, a: CUR.a.split('|').join(' / '), ref: CUR.id }); }
     paintTimer();
   }
+  const ansHTML = () => rv() ? `<div class="ansbox show">${esc(CUR.a.split('|').join(' / '))}</div>` : '';
   function icons(){
     const x2u = toArr(ST.x2u), chu = toArr(ST.chu), cl = (ROOM && ROOM.claim) || {};
     return `<div class="score" style="--n:${ST.n};margin-top:-8px">${teams().map((_, i) => `<div class="small muted" style="text-align:center;font-size:11px">${cl[i] ? '📱' : '📵'} ${x2u[i] ? '' : '✖️٢'} ${chu[i] ? '' : '🔄'}</div>`).join('')}</div>`;
@@ -687,23 +714,18 @@ function hostMain(){
     $('go') && ($('go').onclick = startTimer);
     $('ok') && ($('ok').onclick = () => judge(true));
     $('no') && ($('no').onclick = () => judge(false));
-    $('sok') && ($('sok').onclick = () => judgeSteal(true));
-    $('sno') && ($('sno').onclick = () => judgeSteal(false));
+    $('yans') && ($('yans').onclick = () => answered(true));
+    $('nans') && ($('nans').onclick = () => answered(false));
+    $('show') && ($('show').onclick = () => { if (ST.ph === 'steal' && !rv()){ snap(); CUR = CUR || { q:'', a:'' }; showAns(); } });
+    $('sa') && ($('sa').onclick = () => judgeSteal('a'));
+    $('sb') && ($('sb').onclick = () => judgeSteal('b'));
+    $('sno') && ($('sno').onclick = () => judgeSteal(''));
     $('skip') && ($('skip').onclick = skipBell);
     $('next') && ($('next').onclick = next);
     $('undo') && ($('undo').onclick = undo);
-    $('newq') && ($('newq').onclick = () => { const nq = pickQ(ST.l, ST.d, CUR && CUR.id); if (!nq) return toast('ما فيه سؤال ثاني لهالحرف'); CUR = nq; held = false; saveLocal(); render(); toast('تغيّر السؤال 🔄', true); });
+    $('newq') && ($('newq').onclick = () => { const nq = pickQ(ST.l, ST.d, CUR && CUR.id); if (!nq) return toast('ما فيه سؤال ثاني لهالحرف'); CUR = nq; saveLocal(); render(); toast('تغيّر السؤال 🔄', true); });
     $('end') && ($('end').onclick = () => { if (confirm('تنهي اللعبة الحين وتطلع النتيجة؟')){ ST.ph = 'end'; push(); render(); } });
     $('again') && ($('again').onclick = () => { ST = { ph:'lobby' }; CUR = null; push(); render(); });
-    const a = $('ans');
-    if (a){
-      const show = e => { e.preventDefault(); held = true; a.classList.add('show'); a.textContent = CUR ? CUR.a.split('|').join(' / ') : ''; vib(15); };
-      const hide = () => { if (!held) return; held = false; a.classList.remove('show'); a.textContent = '👁️ اضغط مطوّل هنا لعرض الجواب'; };
-      let tmr = null;
-      a.addEventListener('pointerdown', e => { tmr = setTimeout(() => show(e), 250); });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => a.addEventListener(ev, () => { clearTimeout(tmr); hide(); }));
-      a.addEventListener('contextmenu', e => e.preventDefault());
-    }
   }
 
   function renderLobby(){
@@ -751,7 +773,7 @@ function hostMain(){
 <div class="diwanSadu bottom"></div>
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('letters')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=10"></script>
+<script src="../diwan-help.js?v=11"></script>
 <script>
 (function(){
   var player = /^#j=/.test(location.hash);

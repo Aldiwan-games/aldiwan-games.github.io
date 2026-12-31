@@ -96,6 +96,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .timer .bar i{display:block;height:100%;width:100%;background:var(--mint);border-radius:99px;transition:width .25s linear}
 .timer.warn b{color:var(--red)} .timer.warn .bar i{background:var(--red)}
 .timer.steal .bar i{background:var(--gold)}
+.pzt{display:none;grid-column:2;font-weight:700;font-size:15px;text-align:center;color:var(--gold);line-height:1.2}
+.timer.up .bar{display:none}.timer.up .pzt{display:block}
+.tools button[hidden]{display:none}.tools button.nx{flex:1 0 100%;order:-1;background:var(--gold);color:var(--night);box-shadow:none;font-weight:700;font-size:17px;padding:9px}
 .ansrow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .ansrow .btn{width:auto;padding:0 20px;font-size:19px}
 .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
@@ -131,7 +134,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .play .banner{padding:6px 10px;font-size:16px}
 .play .banner.steal{font-size:17px}
 </style>
-<link rel="stylesheet" href="../diwan-wide.css?v=1">
+<link rel="stylesheet" href="../diwan-wide.css?v=2">
 </head>
 <body data-g="rtb">
 <div class="diwanSadu"></div>
@@ -139,7 +142,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <div class="dock" id="dock" hidden><div class="in" id="dockin"></div></div>
 
 <script src="../diwan-fin.js?v=3"></script>
-<script src="../diwan-wide.js?v=1"></script>
+<script src="../diwan-wide.js?v=2"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -280,13 +283,13 @@ function newGame(teams, tsec, count){
 }
 function startQ(){
   const q = cur();
-  G.turn = G.qi % 2; G.who = G.turn; G.phase = 'play'; G.x = 0; G.x2 = 0; G.to = 0; G.dl = Date.now() + G.tsec * 1000; G.open = [-1,-1,-1,-1,-1]; G.got = [0, 0];
+  G.turn = G.qi % 2; G.who = G.turn; G.phase = 'play'; G.x = 0; G.x2 = 0; G.to = 0; G.up = 0; G.dl = Date.now() + G.tsec * 1000; G.open = [-1,-1,-1,-1,-1]; G.got = [0, 0];
   H = []; lastWrong = null;
   const seen = new Set(LS.get('rtb_seen', [])); seen.add(q.id); LS.set('rtb_seen', [...seen]);
   save(); renderPlay();
 }
 const STEAL_SEC = 15;
-function toSteal(){ G.phase = 'steal'; G.who = 1 - G.turn; G.dl = Date.now() + STEAL_SEC * 1000; setTimeout(SFX.steal, 650); }
+function toSteal(){ G.phase = 'steal'; G.up = 0; G.who = 1 - G.turn; G.dl = Date.now() + STEAL_SEC * 1000; setTimeout(SFX.steal, 650); }
 let lastBeep = -1;
 function tick(){
   const el = document.getElementById('timer');
@@ -296,19 +299,29 @@ function tick(){
   el.querySelector('i').style.width = (ms / tot * 100) + '%';
   el.classList.toggle('warn', sec <= 10);
   if (sec <= 10 && sec > 0 && sec !== lastBeep){ lastBeep = sec; tone(sec <= 3 ? 1046 : 784, .07, 'square', .08); }
-  if (ms <= 0) timeUp();
+  if (ms <= 0 && !G.up) timeUp();
 }
-function timeUp(){
-  snap(); lastWrong = null; SFX.no(); G.to = 1;
-  if (G.phase === 'steal'){ G.x2 = 1; endQ(); toast('⏰ خلص وقت السرقة'); }
-  else { toSteal(); toast('⏰ خلص الوقت! ننتقل للسرقة'); }
-  save(); renderPlay(-1, true);
+/* إذا خلص الوقت اللعبة تنتظر: المنظّم يكمل كتابة جواب قالوه قبل، أو يضغط «التالي». ما نعيد الرسم عشان ما ينمسح اللي يكتبه */
+function timeUp(){ G.up = 1; DiwanWide.hold(); SFX.no(); save(); paintUp(); }
+function paintUp(){
+  const el = document.getElementById('timer'); if (el) el.classList.toggle('up', !!G.up);
+  const gu = document.getElementById('giveup'), sw = document.getElementById('swap'); if (!gu) return;
+  gu.hidden = !G.up && !!sw; gu.className = G.up ? 'nx' : ''; gu.textContent = G.up ? 'التالي ⏭️' : '🙅 ما عندنا'; if (sw) sw.hidden = !!G.up;
+}
+// المنظّم قرر: ننتقل للسرقة، أو ينتهي السؤال وتنكشف الإجابات
+function moveOn(){
+  // كتب جواب وضغط «التالي» على طول: نحسب جوابه أول، والضغطة الثانية تنقل
+  const inp = document.getElementById('ans');
+  if (G.up && inp && inp.value.trim()){ DiwanWide.hold(); if (submit(inp.value) === 'dup') inp.value = ''; return; }
+  DiwanWide.hold(); snap(); lastWrong = null; G.to = G.up ? 1 : 0;
+  if (G.phase === 'steal'){ SFX.no(); G.x2 = 1; endQ(); G.rv = 1; save(); renderPlay(-1, !G.to); }
+  else { if (!G.to){ G.x = 3; SFX.no(); } toSteal(); save(); renderPlay(-1, !G.to); }
 }
 setInterval(tick, 250);
 const snap = () => { H.push(JSON.stringify(G)); if (H.length > 12) H.shift(); };
 function endQ(){
-  G.phase = 'end'; lastWrong = null;
-  G.open = G.open.map(v => v === -1 ? 2 : v);  // 2 = انكشف بدون نقاط
+  DiwanWide.hold(); G.phase = 'end'; lastWrong = null; G.rv = 0;   // الإجابات ما تنكشف إلا إذا ضغط المنظّم
+  G.open = G.open.map(v => v === -1 ? 2 : v);  // 2 = ما جابها أحد
   save();
 }
 function reveal(i, team){
@@ -334,7 +347,7 @@ function submit(text){
 }
 function undo(){
   if (!H.length) return;
-  G = JSON.parse(H.pop()); lastWrong = null; if (G.phase !== 'end') G.dl = Math.max(G.dl, Date.now() + 5000); save(); renderPlay(); toast('رجّعناها ↩️', true);
+  G = JSON.parse(H.pop()); lastWrong = null; if (G.phase !== 'end' && !G.up) G.dl = Math.max(G.dl, Date.now() + 5000); save(); renderPlay(); toast('رجّعناها ↩️', true);
 }
 
 /* ---------- الشاشات ---------- */
@@ -353,7 +366,7 @@ function renderHome(){
   </div>`;
   setDock(`${saved && !saved.done ? '<button class="btn" id="resume">كمّل اللعبة السابقة ▶️</button>' : ''}<button class="btn ${saved && !saved.done ? 'ghost' : ''}" id="go">لعبة جديدة 🎬</button>`);
   const r = document.getElementById('resume');
-  if (r) r.onclick = () => { G = saved; H = []; lastWrong = null; G.tsec ||= 60; if (G.phase !== 'end') G.dl = Date.now() + (G.phase === 'steal' ? STEAL_SEC : G.tsec) * 1000; save(); renderPlay(); };
+  if (r) r.onclick = () => { G = saved; H = []; lastWrong = null; G.tsec ||= 60; if (G.phase !== 'end' && !G.up) G.dl = Date.now() + (G.phase === 'steal' ? STEAL_SEC : G.tsec) * 1000; save(); renderPlay(); };
   document.getElementById('go').onclick = () => renderSetup();
 }
 
@@ -396,17 +409,17 @@ function bannerHTML(){
 }
 function renderPlay(popI = -1, wrong = false){
   DiwanWide.scr('play');
-  const q = cur(), T = G.teams, end = G.phase === 'end';
+  const q = cur(), T = G.teams, end = G.phase === 'end', hide = end && G.rv === 0 && G.open.includes(2);
   const xs = i => { const n = i === G.turn ? G.x : (G.x2 && i !== G.turn ? 1 : 0); return '❌'.repeat(n); };
   app.innerHTML = `<div class="stack play">
     <div class="score">${T.map((t, i) => `<div class="tm t${i} ${!end && G.who === i ? 'on' : ''}"><div class="nm">${esc(t.n)}</div><div class="sc">${AR(t.s)}</div><div class="x">${xs(i)}</div></div>`).join('')}</div>
     ${bannerHTML()}
     <div class="qhead"><span>سؤال ${AR(G.qi + 1)} من ${AR(G.qs.length)}</span><span class="tag">${CAT[q.c] ? CAT[q.c].e + ' ' + CAT[q.c].n : ''}</span></div>
     <div class="qtext" data-fit="11">${esc(q.q)}</div>
-    ${end ? '' : `<div class="timer ${G.phase === 'steal' ? 'steal' : ''}" id="timer"><b>${AR(Math.max(0, Math.ceil((G.dl - Date.now()) / 1000)))}</b><div class="bar"><i></i></div></div>`}
+    ${end ? '' : `<div class="timer ${G.phase === 'steal' ? 'steal' : ''}" id="timer"><b>${AR(Math.max(0, Math.ceil((G.dl - Date.now()) / 1000)))}</b><div class="bar"><i></i></div><span class="pzt">⏰ خلص الوقت</span></div>`}
     <div class="board">${q.a.map((a, i) => { const o = G.open[i];
-      const cls = o === -1 ? 'hid' : o === 2 ? 'miss' : 's' + o;
-      return `<div class="slot ${cls} ${i === popI ? 'pop' : ''}"><span class="r">${AR(i + 1)}</span><span class="a">${o === -1 ? '؟ ؟ ؟' : esc(a[0])}</span><span class="p">${AR(PTS(i))}</span></div>`; }).join('')}</div>
+      const cls = o === -1 || (o === 2 && hide) ? 'hid' : o === 2 ? 'miss' : 's' + o;
+      return `<div class="slot ${cls} ${i === popI ? 'pop' : ''}"><span class="r">${AR(i + 1)}</span><span class="a">${o === -1 || (o === 2 && hide) ? '؟ ؟ ؟' : esc(a[0])}</span><span class="p">${AR(PTS(i))}</span></div>`; }).join('')}</div>
   </div>`;
   if (wrong){
     const box = document.createElement('div'); box.className = 'bigx'; box.innerHTML = '<span>❌</span>'; document.body.appendChild(box); setTimeout(() => box.remove(), 1000);
@@ -414,22 +427,21 @@ function renderPlay(popI = -1, wrong = false){
   }
   const last = G.qi >= G.qs.length - 1;
   if (end){
-    setDock(`<button class="btn" id="next">${last ? 'النتيجة النهائية 🏆' : 'السؤال التالي ⏭️'}</button>
+    setDock(`<button class="btn" id="next">${hide ? 'اكشف الإجابات 👁️' : last ? 'النتيجة النهائية 🏆' : 'السؤال التالي ⏭️'}</button>
       <div class="tools"><button id="undo" ${H.length ? '' : 'disabled'}>↩️ تراجع</button>${lastWrong ? '<button id="force">✅ احسبها صح</button>' : ''}<button id="rep">🚩 فيه غلط؟</button><button id="quit">🏁 أنهِ اللعبة</button></div>`);
-    document.getElementById('next').onclick = () => { if (last) return finish(); G.qi++; startQ(); };
+    document.getElementById('next').onclick = () => { if (hide){ DiwanWide.hold(); G.rv = 1; save(); renderPlay(); document.querySelectorAll('.slot.miss').forEach(e => e.classList.add('pop')); tone(988, .2, 'triangle', .2); return; } if (last) return finish(); G.qi++; startQ(); };
     document.getElementById('rep').onclick = reportSheet;
     const fb = document.getElementById('force'); if (fb) fb.onclick = forceSheet;
   } else {
     const fresh = G.phase === 'play' && G.open.every(v => v === -1) && !G.x;
     setDock(`<form class="ansrow" id="f"><input id="ans" placeholder="اكتب جواب ${esc(T[G.who].n)}…" autocomplete="off" enterkeyhint="send"><button class="btn" type="submit">تحقق ✔️</button></form>
-      <div class="tools"><button id="undo" ${H.length ? '' : 'disabled'}>↩️ تراجع</button><button id="force" ${lastWrong ? '' : 'disabled'}>✅ احسبها صح</button>${fresh ? '<button id="swap">🔀 بدّل السؤال</button>' : '<button id="giveup">🙅 ما عندنا</button>'}<button id="quit">🏁 أنهِ</button></div>`);
+      <div class="tools"><button id="undo" ${H.length ? '' : 'disabled'}>↩️ تراجع</button><button id="force" ${lastWrong ? '' : 'disabled'}>✅ احسبها صح</button>${fresh ? '<button id="swap">🔀 بدّل السؤال</button>' : ''}<button id="giveup">🙅 ما عندنا</button><button id="quit">🏁 أنهِ</button></div>`);
     const inp = document.getElementById('ans');
     document.getElementById('f').onsubmit = e => { e.preventDefault(); const r = submit(inp.value); if (r === 'dup'){ inp.select(); } };
     document.getElementById('force').onclick = forceSheet;
     const sw = document.getElementById('swap'); if (sw) sw.onclick = swapQ;
-    const gu = document.getElementById('giveup'); if (gu) gu.onclick = () => { snap(); lastWrong = null; SFX.no();
-      if (G.phase === 'steal'){ G.x2 = 1; endQ(); } else { G.x = 3; toSteal(); }
-      save(); renderPlay(-1, true); };
+    document.getElementById('giveup').onclick = moveOn;
+    paintUp();
     if (matchMedia('(hover:hover)').matches) inp.focus();
   }
   document.getElementById('undo').onclick = undo;
@@ -456,7 +468,7 @@ function forceSheet(){
     const b = e.target.closest('button'); if (!b && e.target !== m) return;
     m.remove(); if (!b || b.dataset.i === 'x') return;
     const i = +b.dataset.i, typed = lastWrong;
-    G = JSON.parse(H.pop()); G.dl = Math.max(G.dl, Date.now() + 5000); // نرجع قبل الغلط
+    G = JSON.parse(H.pop()); if (!G.up) G.dl = Math.max(G.dl, Date.now() + 5000); // نرجع قبل الغلط
     snap(); reveal(i, G.who); lastWrong = null; SFX.ok();
     if (G.phase === 'steal' || G.open.every(v => v !== -1)) endQ();
     save(); renderPlay(i);
@@ -526,7 +538,7 @@ authReady.then(async () => {
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('rtb')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=10"></script>
+<script src="../diwan-help.js?v=11"></script>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 </script>
