@@ -131,13 +131,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .play .banner{padding:6px 10px;font-size:16px}
 .play .banner.steal{font-size:17px}
 </style>
+<link rel="stylesheet" href="../diwan-wide.css?v=1">
 </head>
-<body>
+<body data-g="rtb">
 <div class="diwanSadu"></div>
 <main id="app"><p class="muted">جاري التحميل…</p></main>
 <div class="dock" id="dock" hidden><div class="in" id="dockin"></div></div>
 
-<script src="../diwan-fin.js?v=1"></script>
+<script src="../diwan-fin.js?v=3"></script>
+<script src="../diwan-wide.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -337,6 +339,7 @@ function undo(){
 
 /* ---------- الشاشات ---------- */
 function renderHome(){
+  DiwanWide.scr('form');
   const saved = LS.get('rtb_game', null);
   app.innerHTML = `<div class="center">
     <div style="text-align:center"><div style="font-size:64px;line-height:1">🏆</div><h1>رتّبها</h1>
@@ -355,6 +358,7 @@ function renderHome(){
 }
 
 function renderSetup(){
+  DiwanWide.scr('form');
   const last = LS.get('rtb_teams', ['الفريق الأحمر', 'الفريق الأزرق']);
   let count = 10, tsec = LS.get('rtb_tsec', 60);
   const counts = FREE ? [[5,'٥'],[10,'١٠']] : [[5,'٥'],[10,'١٠'],[0,'كل الأسئلة ♾️']];
@@ -368,6 +372,7 @@ function renderSetup(){
     <label>وقت السؤال ⏱️ <span class="muted small">(والسرقة ${AR(STEAL_SEC)} ثانية)</span></label>
     <div class="seg" id="tsec">${[30, 60, 90].map(v => `<button data-v="${v}" class="${v === tsec ? 'on' : ''}">${AR(v)} ث</button>`).join('')}</div>
     ${FREE ? `<div class="lockbox">🎁 تلعب على <b>الأسئلة المجانية (١٠)</b>. تبي كل الأسئلة (${AR(200)}+)؟ <a href="../subscribe.html?g=rtb">افتحها هنا 🔓</a></div>` : ''}
+    <div class="lockbox tvtip">📺 بتعرضونها على التلفزيون؟ اعكس شاشة جوالك ولفّه بالعرض. إذا ما لفّت الشاشة، فك قفل الدوران.</div>
   </div>`;
   setDock(`<button class="btn" id="start">ابدأ 🏁</button><button class="btn ghost small" id="back">رجوع</button>`);
   document.getElementById('cnt').onclick = e => { const b = e.target.closest('button'); if (!b) return; count = +b.dataset.v; document.querySelectorAll('#cnt button').forEach(x => x.classList.toggle('on', x === b)); };
@@ -390,13 +395,14 @@ function bannerHTML(){
   return `<div class="banner b${G.who}">🎤 دور ${esc(T[G.who].n)}</div>`;
 }
 function renderPlay(popI = -1, wrong = false){
+  DiwanWide.scr('play');
   const q = cur(), T = G.teams, end = G.phase === 'end';
   const xs = i => { const n = i === G.turn ? G.x : (G.x2 && i !== G.turn ? 1 : 0); return '❌'.repeat(n); };
   app.innerHTML = `<div class="stack play">
     <div class="score">${T.map((t, i) => `<div class="tm t${i} ${!end && G.who === i ? 'on' : ''}"><div class="nm">${esc(t.n)}</div><div class="sc">${AR(t.s)}</div><div class="x">${xs(i)}</div></div>`).join('')}</div>
     ${bannerHTML()}
     <div class="qhead"><span>سؤال ${AR(G.qi + 1)} من ${AR(G.qs.length)}</span><span class="tag">${CAT[q.c] ? CAT[q.c].e + ' ' + CAT[q.c].n : ''}</span></div>
-    <div class="qtext">${esc(q.q)}</div>
+    <div class="qtext" data-fit="11">${esc(q.q)}</div>
     ${end ? '' : `<div class="timer ${G.phase === 'steal' ? 'steal' : ''}" id="timer"><b>${AR(Math.max(0, Math.ceil((G.dl - Date.now()) / 1000)))}</b><div class="bar"><i></i></div></div>`}
     <div class="board">${q.a.map((a, i) => { const o = G.open[i];
       const cls = o === -1 ? 'hid' : o === 2 ? 'miss' : 's' + o;
@@ -481,7 +487,10 @@ async function sendReport(x){
   try { await set(ref(db, `rtbrep/${q.id}-${USER.uid.slice(0, 8)}-${Date.now().toString(36)}`), rec); } catch(e){ console.error(e); }
 }
 function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
+let finDone = null;
+DiwanWide.onEnd(() => { if (G && G.done && document.getElementById('fin')) finish(); });
 function finish(){
+  DiwanWide.scr('end');
   G.done = true; save();
   const T = G.teams, w = T[0].s === T[1].s ? -1 : T[0].s > T[1].s ? 0 : 1;
   if (!G.id) G.id = Date.now().toString(36);
@@ -491,9 +500,10 @@ function finish(){
     <div class="fs">${T.map((t, i) => `<div class="${i === w ? 'w' + i : ''}">${esc(t.n)}<b>${AR(t.s)}</b></div>`).join('')}</div>
     ${FREE ? `<div class="lockbox">أعجبتكم؟ 😍 افتحوا كل أسئلة رتّبها (+٢٠٠ سؤال) · <a href="../subscribe.html?g=rtb">اشترك 🔓</a></div>` : ''}
   </div></div>`;
-  const ended = () => { SFX.win(); dwEnd({ game: 'rtb', id: 'rtb:' + G.id, rank: w < 0 ? [] : [T[w].n, T[1 - w].n] }); }, fe = document.getElementById('fin');
+  const ended = () => { if (finDone === G) return; finDone = G; SFX.win(); dwEnd({ game: 'rtb', id: 'rtb:' + G.id, rank: w < 0 ? [] : [T[w].n, T[1 - w].n] }); }, fe = document.getElementById('fin');
   if (window.DiwanFin) DiwanFin.mount(fe, 'rtb', { teams: T.map((t, i) => ({ n: String(t.n), s: +t.s || 0, c: ['#E5484D', '#3B9AF6'][i] })) }, { after: document.getElementById('finA'), onDone: ended, onHit: i => { if (i) tone(500 + (6 - i) * 90, .07, 'square', .07); }, label: w < 0 ? 'تعادل' : 'الفوز لـ ' + T[w].n });
   else { fe.remove(); ended(); }
+  if (finDone === G) document.getElementById('finA').classList.remove('wait');
   setDock(`<button class="btn" id="again">لعبة جديدة 🔁</button><button class="btn ghost small" id="home">الرئيسية</button>`);
   document.getElementById('again').onclick = renderSetup;
   document.getElementById('home').onclick = renderHome;
@@ -503,7 +513,7 @@ function finish(){
 function guestHome(){   // لو ما قدر الزائر يوصل للأسئلة المجانية، نطلب منه يسجّل بدل رسالة خطأ
   app.innerHTML = '<div class="center" style="text-align:center"><div style="font-size:64px">🏆</div><h2>رتّبها</h2><p class="muted">فريقين وسؤال فيه أعلى ٥، مين يكشف أكثر؟</p></div>';
   setDock('<button class="btn" id="go">لعبة جديدة 🎬</button>');
-  document.getElementById('go').onclick = () => DiwanHelp.login('rtb/', 'عشان تبدأ اللعبة مع ربعك. الحساب مجاني وياخذ دقيقة.');
+  document.getElementById('go').onclick = () => DiwanHelp.login('rtb/', 'عشان تبدأ اللعبة مع أصحابك. الحساب مجاني وياخذ دقيقة.');
 }
 authReady.then(async () => {
   if (!USER){ try{ USER = (await signInAnonymously(auth)).user; }catch(e){ app.innerHTML = '<div class="center"><h2>ما قدرت أتصل 😕</h2><p class="muted">تأكد من النت وحدّث الصفحة.</p></div>'; return; } }   // زائر: يلعب بدون حساب
@@ -516,7 +526,7 @@ authReady.then(async () => {
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('rtb')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=9"></script>
+<script src="../diwan-help.js?v=10"></script>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 </script>

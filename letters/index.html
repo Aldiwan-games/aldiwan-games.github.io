@@ -133,8 +133,9 @@ button:disabled{opacity:.38;cursor:not-allowed}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.tile.sel{animation:none}.cf{display:none}}
 </style>
+<link rel="stylesheet" href="../diwan-wide.css?v=1">
 </head>
-<body>
+<body data-g="letters">
 <div class="diwanSadu"></div>
 <main id="app"><p class="muted">جاري التحميل…</p></main>
 <div class="dock" id="dock" hidden><div class="in" id="dockin"></div></div>
@@ -220,7 +221,8 @@ window.QR=(function(){
 })();
 
 </script>
-<script src="../diwan-fin.js?v=1"></script>
+<script src="../diwan-fin.js?v=3"></script>
+<script src="../diwan-wide.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -330,7 +332,9 @@ function teamMain(code){
     }catch(e){ toast('هالفريق دخل من جوال ثاني'); }
     busy = false; render();
   }
+  window.__ltRender = render;
   function render(){
+    { const p = ROOM && ROOM.st && ROOM.st.ph; if (p !== 'end') finDone = ''; DiwanWide.scr(p === 'end' ? 'end' : p === 'bell' ? 'team' : ''); }
     if (ROOM === undefined){ app.innerHTML = '<div class="center"><p class="muted">⏳ جاري الاتصال…</p></div>'; return; }
     if (!ROOM){ setDock(''); app.innerHTML = '<div class="center"><div style="font-size:60px">🔍</div><h2>ما لقيت الغرفة</h2><p class="muted">تأكدوا من الباركود، أو اطلبوا من المنظّم يفتح اللعبة.</p></div>'; return; }
     const teams = toArr(ROOM.teams), cl = ROOM.claim || {}, st = ROOM.st || { ph:'lobby' };
@@ -391,7 +395,7 @@ function teamMain(code){
       body = `<div class="center"><div style="font-size:64px">${esc(st.ri || '📋')}</div><h2>${esc(st.msg || '')}</h2><p class="muted">ننتظر السؤال الجاي…</p></div>${brd(false)}`;
     } else if (st.ph === 'end'){
       if (finBusy(st)) return;
-      body = finHTML();
+      body = finHTML('', teams, sc);
     }
     app.innerHTML = `<div class="stack" style="flex:1">${head}${st.ph !== 'end' ? miniScore(teams, sc, st.t, st.ph) : ''}${body}</div>`;
     if (st.ph === 'end'){ finPlay(teams, st); if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('letters', document.getElementById('finA')); }
@@ -411,12 +415,16 @@ function miniScore(teams, sc, t, ph){
 }
 function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 // شاشة النتيجة: القمر والكثبان. ما تنعاد مع كل تحديث للغرفة
-let finKey = '';
+let finKey = '', finDone = '';
+DiwanWide.onEnd(() => { finKey = ''; window.__ltRender && window.__ltRender(); });
 function finBusy(st){ return finKey === (st.gid || toArr(st.sc).join('-')) && !!document.getElementById('fin'); }
-function finHTML(extra = ''){ return `<div class="final"><div id="fin"></div><div id="finA" class="stack" style="margin-top:12px">${extra}</div></div>`; }
+function finHTML(extra = '', tm = [], sc = []){
+  const rk = tm.map((t, i) => ({ n: t.n, s: +toArr(sc)[i] || 0, i })).sort((a, b) => b.s - a.s);
+  extra = `<div class="podium wideonly">${rk.map(o => `<div class="${o.s === rk[0].s ? 'w' : ''}" style="--c:${TC[o.i]}"><span>${esc(o.n)}</span><b>${AR(o.s)}</b></div>`).join('')}</div>` + extra;
+  return `<div class="final"><div id="fin"></div><div id="finA" class="stack" style="margin-top:12px">${extra}</div></div>`; }
 function finPlay(teams, st, then){
   const sc = toArr(st.sc), v = teams.map((_, i) => +sc[i] || 0), top = Math.max(...v), ws = teams.filter((_, i) => v[i] === top), fe = document.getElementById('fin'); finKey = st.gid || toArr(st.sc).join('-');
-  const ended = () => { SFX.win(); then && then(); };
+  const ended = () => { if (finDone === finKey) return; finDone = finKey; SFX.win(); then && then(); };
   if (window.DiwanFin) DiwanFin.mount(fe, 'letters', { teams: teams.map((t, i) => ({ n: String(t.n), s: v[i], c: ['#FF5A5F', '#3BA3FF', '#2ED47A', '#B26BFF'][i] })) }, { after: document.getElementById('finA'), onDone: ended, onHit: i => { if (i) tone(420 + (4 - i) * 90, .09, 'triangle', .1); }, label: ws.length > 1 ? 'تعادل' : 'الفوز لـ ' + ws[0].n });
   else { fe.outerHTML = `<h2 style="text-align:center">${ws.length > 1 ? 'تعادل!' : 'الفوز لـ ' + esc(ws[0].n)}</h2>${miniScore(teams, sc, 0, 'end')}`; ended(); }
 }
@@ -535,6 +543,7 @@ function hostMain(){
     const n = teams().length; if (n < 2) return;
     const b = L.map((_, l) => [0, 1, 2].some(d => avail(l, d)) ? -1 : FREE_B);
     ST = { ph:'pick', t:0, n, sc:Array(n).fill(0), b, x2u:Array(n).fill(0), chu:Array(n).fill(0), l:-1, d:0, x2:0, x2a:0, run:0, to:0, dl:0, rs:1, el:[], bw:-1, pr:{}, msg:'', ri:'' };
+    LS.set('lt_gid', Date.now().toString(36));
     CUR = null; H = []; LS.set('lt_teams', teams().map(t => t.n));
     push(); render();
     if (!FREE && window.DiwanPlayed) DiwanPlayed('letters');
@@ -609,9 +618,12 @@ function hostMain(){
   }
 
   /* ---------- الشاشات ---------- */
+  window.__ltRender = render;
   function render(){
     if (!ROOM) return;
-    if (!ST || ST.ph === 'lobby') return renderLobby();
+    if (!ST || ST.ph !== 'end') finDone = '';   // لعبة جديدة: نتيجتها تنحسب حتى لو طلعت نفس النقاط
+    if (!ST || ST.ph === 'lobby'){ DiwanWide.scr('form'); return renderLobby(); }
+    DiwanWide.scr({ res:'pick', steal:'q' }[ST.ph] || ST.ph);
     const tm = teams(), st = ST, sc = st.sc;
     const brd = `<div class="board ${st.ph === 'q' || st.ph === 'steal' || st.ph === 'bell' ? 'mini' : ''}">${toArr(st.b).map((v, i) => `<div class="tile ${tileCls(v, i === st.l && st.ph !== 'res')} ${st.ph === 'pick' && v === -1 ? 'tap' : ''}" data-l="${i}" style="${v >= 0 && v < 4 ? 'background:' + TC[v] : ''}">${L[i]}</div>`).join('')}</div>`;
     const tN = esc(tm[st.t].n), col = TC[st.t];
@@ -628,7 +640,7 @@ function hostMain(){
     } else if (st.ph === 'q'){
       const tot = ((ROOM.cfg && ROOM.cfg.tsec) || 20) * 1000;
       mid = `${brd}<div class="qcard"><div class="meta"><span class="tag">حرف «${L[st.l]}»</span><span class="tag">${LVE[st.d]} ${LVN[st.d]} · ${AR(PTS[st.d] * (st.x2 ? 2 : 1))}</span>${st.x2 ? '<span class="tag" style="background:var(--gold);color:var(--night)">✖️٢</span>' : ''}<span class="tag" style="background:${col};color:#fff">${tN}</span></div>
-        <div class="q">${esc(CUR ? CUR.q : '⚠️ ما لقيت السؤال، اضغط «غيّر السؤال»')}</div>
+        <div class="q" data-fit="12">${esc(CUR ? CUR.q : '⚠️ ما لقيت السؤال، اضغط «غيّر السؤال»')}</div>
         <div class="ansbox ${held ? 'show' : ''}" id="ans">${held ? esc(CUR ? CUR.a.split('|').join(' / ') : '') : '👁️ اضغط مطوّل هنا لعرض الجواب'}</div></div>
         ${st.run ? timerHTML(st.dl, tot) : st.to ? '<div class="banner" style="color:var(--bad)">⏰ خلص الوقت! احكم</div>' : ''}`;
       dk = `${!st.run && !st.to ? '<button class="btn" id="go">ابدأ الوقت ⏱️</button>' : ''}<div class="row2"><button class="btn ok" id="ok">✅ صح</button><button class="btn no" id="no">❌ غلط</button></div>
@@ -641,7 +653,7 @@ function hostMain(){
     } else if (st.ph === 'steal'){
       const w = st.bw;
       mid = `${brd}<div class="banner turn" style="--c:${TC[w]}">🔔 <b>${esc(tm[w].n)}</b> سبقوا! يجاوبون الحين (نص النقاط: ${AR(PTS[st.d] / 2)})</div>
-        <div class="qcard"><div class="q">${esc(CUR ? CUR.q : '')}</div><div class="ansbox ${held ? 'show' : ''}" id="ans">${held ? esc(CUR ? CUR.a.split('|').join(' / ') : '') : '👁️ اضغط مطوّل هنا لعرض الجواب'}</div></div>
+        <div class="qcard"><div class="q" data-fit="12">${esc(CUR ? CUR.q : '')}</div><div class="ansbox ${held ? 'show' : ''}" id="ans">${held ? esc(CUR ? CUR.a.split('|').join(' / ') : '') : '👁️ اضغط مطوّل هنا لعرض الجواب'}</div></div>
         ${st.run ? timerHTML(st.dl, STEAL_SEC * 1000) : '<div class="banner" style="color:var(--bad)">⏰ خلص الوقت! احكم</div>'}`;
       dk = `<div class="row2"><button class="btn ok" id="sok">✅ صح</button><button class="btn no" id="sno">❌ غلط</button></div><div class="tools"><button id="skip">⏭️ تخطّي</button></div>`;
     } else if (st.ph === 'res'){
@@ -651,12 +663,12 @@ function hostMain(){
       dk = `<button class="btn" id="next">${left ? 'التالي ⏭️' : 'النتيجة النهائية 🏆'}</button><div class="tools">${H.length ? '<button id="undo">↩️ تراجع</button>' : ''}<button id="end">🏁 إنهاء اللعبة</button>${CUR ? '<button id="lrep">🚩 فيه خطأ؟</button>' : ''}</div>`;
     } else if (st.ph === 'end'){
       if (finBusy(st)) return;
-      mid = finHTML(FREE && !OWN ? `<div class="lockbox">أعجبتكم؟ 😍 افتحوا كل أسئلة سباق الحروف · <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>` : '');
+      mid = finHTML(FREE && !OWN ? `<div class="lockbox">أعجبتكم؟ 😍 افتحوا كل أسئلة سباق الحروف · <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>` : '', tm, sc);
       dk = `<button class="btn" id="again">لعبة جديدة 🔁</button><a class="btn ghost small" style="text-align:center;text-decoration:none" href="../">رجوع لديوان</a>`;
     }
     app.innerHTML = `<div class="stack">${st.ph !== 'end' ? miniScore(tm, sc, st.t, st.ph) : ''}${st.ph !== 'end' ? icons() : ''}${mid}</div>`;
     if (st.ph === 'end') finPlay(tm, st, () => { const v = i => +toArr(sc)[i] || 0, idx = tm.map((_, i) => i).sort((a, b) => v(b) - v(a)), tie = idx.length > 1 && v(idx[0]) === v(idx[1]);
-      dwEnd({ game: 'letters', id: CODE + ':' + (st.gid || toArr(sc).join('-')), rank: tie ? [] : idx.map(i => tm[i].n) }); });
+      dwEnd({ game: 'letters', id: CODE + ':' + (LS.get('lt_gid', '') || toArr(sc).join('-')), rank: tie ? [] : idx.map(i => tm[i].n) }); });
     setDock(dk);
     bind();
     { const lr = document.getElementById('lrep'); if (lr && CUR) lr.onclick = () => window.DW && DW.report({ g: 'letters', q: CUR.q, a: CUR.a.split('|').join(' / '), ref: CUR.id }); }
@@ -714,6 +726,7 @@ function hostMain(){
       ${tm.length < 4 ? '<button class="btn ghost small" id="add">＋ أضف فريق</button>' : ''}
       <h3>وقت الجواب ⏱️</h3>
       <div class="seg" id="tsec">${[10, 20, 30].map(v => `<button data-v="${v}" class="${v === tsec ? 'on' : ''}">${AR(v)} ثانية</button>`).join('')}</div>
+      <div class="lockbox tvtip">📺 بتعرضونها على التلفزيون؟ اعكس شاشة جوالك ولفّه بالعرض. إذا ما لفّت الشاشة، فك قفل الدوران.</div>
       ${FREE && !OWN ? '<div class="lockbox">🎁 النسخة المجانية: العبوا كم ما تبون، بس الأسئلة تتكرر. تبي كل الأسئلة؟ <a href="../subscribe.html?g=letters">اشترك 🔓</a></div>' : ''}
     </div>`;
     setDock(`<button class="btn" id="start" ${tm.length >= 2 ? '' : 'disabled'}>ابدأ اللعبة 🏁</button>`);
@@ -738,7 +751,7 @@ function hostMain(){
 <div class="diwanSadu bottom"></div>
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('letters')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=9"></script>
+<script src="../diwan-help.js?v=10"></script>
 <script>
 (function(){
   var player = /^#j=/.test(location.hash);

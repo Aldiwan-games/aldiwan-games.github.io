@@ -105,7 +105,7 @@
     bsl: {
       name: 'البوصلة 🧭', bg: '#0f5b63', a: '#e8b04a', b: '#0c2233',
       idea: 'تطلع لك خريطة العالم بدون أسماء، وتتلوّن دولة عشوائية بالأحمر. اكتب اسمها!',
-      need: 'جوالك بس، تلعبها لحالك وتنافس ربعك على لوحة الأبطال.',
+      need: 'جوالك بس، تلعبها لحالك وتنافس أصحابك على لوحة الأبطال.',
       start: [
         'افتح البوصلة من ديوان واضغط «العب».',
         'الخريطة تقرّب على الدولة الملوّنة، وتقدر تضغط «🌍 العالم» تشوف الخريطة كاملة.',
@@ -281,7 +281,7 @@
     b.innerHTML = `<div role="dialog" aria-modal="true" style="background:#f4ecdc;color:#3b2414;border:2px solid #5b3a22;border-radius:20px;max-width:360px;width:100%;padding:22px 18px 16px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.45)">
       <div style="font-size:42px;line-height:1.2">🔑</div>
       <p style="font-size:22px;font-weight:800;margin:6px 0 4px;color:#3b2414">سجّل دخول</p>
-      <p style="font-size:15.5px;line-height:1.7;margin:0 0 16px;color:#5b3a22">${title || 'عشان تفتح غرفتك وتلعب مع ربعك. الحساب مجاني وياخذ دقيقة.'}</p>
+      <p style="font-size:15.5px;line-height:1.7;margin:0 0 16px;color:#5b3a22">${title || 'عشان تفتح غرفتك وتلعب مع أصحابك. الحساب مجاني وياخذ دقيقة.'}</p>
       <a data-go href="../#login" style="display:block;text-decoration:none;border-radius:14px;padding:13px 10px;font-weight:800;font-size:18px;background:#5b3a22;color:#f4ecdc;box-shadow:0 4px 0 #3b2414">سجّل دخول</a>
       <button type="button" data-x style="margin-top:12px;border:none;background:none;color:#5b3a22;font:700 15px 'Tajawal',system-ui,sans-serif;padding:8px 16px;cursor:pointer">رجوع</button></div>`;
     b.querySelector('[data-go]').onclick = () => { try { sessionStorage.setItem('diwan_go', path); } catch(e){} };

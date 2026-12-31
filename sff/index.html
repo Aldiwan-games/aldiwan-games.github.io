@@ -70,8 +70,9 @@ button.cell:active .f{transform:scale(.92)}.cell.pick .f{box-shadow:0 0 0 3px va
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 #fin2 .tm,#wl .tm{opacity:1}
 </style>
+<link rel="stylesheet" href="../diwan-wide.css?v=1">
 </head>
-<body>
+<body data-g="sff">
 <div class="sadu"></div>
 <main id="app"><p class="muted">جاري التحميل…</p></main>
 <div class="dock" id="dock" hidden><div class="in" id="dockin"></div></div>
@@ -155,6 +156,7 @@ window.QR=(function(){
  return {make:make,svg:svg};
 })();
 </script>
+<script src="../diwan-wide.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -274,6 +276,7 @@ function render(){
   const st = ST(), c = st.ph === 'play' || st.ph === 'end' ? st.cells : null; NEWK = -1;
   if (c && lastCells && c !== lastCells) for (let i = 0; i < 36; i++) if (lastCells[i] === '.' && c[i] !== '.'){ NEWK = i; SFX.weave(); }
   lastCells = c; if (st.t !== myClaim() && !isHost()) { PICK = -1; LOCKING = false; }
+  { const h = isHost(); DiwanWide.scr(st.ph === 'end' ? (document.getElementById('rug') ? 'end' : 'board') : st.ph === 'lobby' ? (h ? 'form' : '') : h ? (st.cur ? 'q' : 'board') : myClaim() < 0 ? '' : st.cur ? 'team' : 'board'); }
   if (st.ph === 'end') return renderEnd(st);
   if (isHost()) return st.ph === 'lobby' ? renderHostLobby() : renderHost(st);
   const mt = myClaim(); if (mt < 0) return renderClaim(st);
@@ -288,6 +291,7 @@ function renderHostLobby(){
     ${[0, 1].map(t => teamRow(t, `<span class="small muted">${claimOf(t) ? '📱 دخل جوالهم' : 'ينتظر جوالهم'}</span>${claimOf(t) ? ` <button class="small" data-kick="${t}" style="text-decoration:underline;min-height:32px">فك الجوال</button>` : ''}`)).join('')}
     <div class="card stack"><h3>وقت السؤال</h3><div class="seg" id="tm">${[[0, 'بدون'], [30, '٣٠ ثانية'], [60, '٦٠ ثانية']].map(([v, l]) => `<button data-v="${v}" class="${tsec === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     ${ROOM.sub ? '' : `<div class="lockbox">النسخة المجانية تلعبون فيها بلا حدود، بس الأسئلة تتكرر. <a href="../subscribe.html?g=sf">افتح كل الأسئلة</a></div>`}
+    <div class="lockbox tvtip">📺 بتعرضونها على التلفزيون؟ اعكس شاشة جوالك ولفّه بالعرض. إذا ما لفّت الشاشة، فك قفل الدوران.</div>
     <p class="small muted" style="text-align:center">تقدرون تبدؤون بدون جوالات الفرق، والمقدّم يختار الخانات عنهم.</p></div>`;
   setDock('<button class="btn" id="start">ابدأ اللعبة</button>');
   app.querySelectorAll('#tm [data-v]').forEach(b => b.onclick = () => update(ref(db, `sf/${CODE}/cfg`), { tsec: +b.dataset.v }));
@@ -374,10 +378,10 @@ async function openCell(k){
 function renderQuestion(st){
   const cur = st.cur, q = qList(cur.c, cur.l)[cur.qi], c = CATS.find(x => x.id === cur.c) || CATS[0], t = st.t, uh = usedH(st, t);
   if (!q){ upSt({ cur: null }); return; }
-  app.innerHTML = `<div class="stack">${scoreHTML(st)}<div class="card stack">
+  app.innerHTML = `<div class="stack">${scoreHTML(st)}<div class="card stack qcard">
       <div class="qhead"><span class="qtag">${c.i} ${esc(c.n)} <button id="qrep" class="qrep" aria-label="بلّغ عن خطأ">🚩</button></span><span class="qpts">${AR(PTS[cur.l])}</span></div>
-      <p class="small" style="text-align:center;color:${TX[t]};font-weight:700">سؤال ${esc(tname(t))}</p>${cur.dl && !cur.rv ? timerHTML(cur.dl, cur.tot) : ''}
-      <div class="qtext">${esc(q[0])}</div>${cur.hint && !cur.rv ? `<div class="hint">${toArr(cur.hint).map(i => `<div>${esc(q[1 + i])}</div>`).join('')}</div>` : ''}
+      <p class="small qteam" style="text-align:center;color:${TX[t]};font-weight:700">سؤال ${esc(tname(t))}</p>${cur.dl && !cur.rv ? timerHTML(cur.dl, cur.tot) : ''}
+      <div class="qtext" data-fit="13">${esc(q[0])}</div>${cur.hint && !cur.rv ? `<div class="hint">${toArr(cur.hint).map(i => `<div>${esc(q[1 + i])}</div>`).join('')}</div>` : ''}
       ${cur.rv ? `<div class="ans"><span class="small muted">الجواب</span><b>${esc(q[1])}</b></div>` : ''}</div>
     ${cur.rv ? '' : `<div class="helps"><button data-h="s" ${uh.includes('s') ? 'disabled' : ''}><span class="e">🔄</span>بدّل السؤال</button><button data-h="h" ${uh.includes('h') ? 'disabled' : ''}><span class="e">💡</span>تلميح</button></div>`}</div>`;
   setDock(cur.rv ? '<div class="row2"><button class="btn ok" id="yes">صح</button><button class="btn no" id="no">غلط</button></div>' : '<button class="btn" id="rv">اكشف الجواب</button>');
@@ -409,19 +413,23 @@ function renderTeam(st, t){
   on('go', async () => { const k = PICK, a = LOCKING ? 'k' : 'o'; PICK = -1; LOCKING = false; try{ await set(ref(db, `sf/${CODE}/mv/${t}`), { n: st.n, a, k }); }catch(e){ toast('ما وصل اختياركم، جربوا مرة ثانية'); } });
 }
 /* ============ النهاية: السجادة تنحاك ============ */
-let finKey = '', finT = 0;
+let finKey = '', finT = 0, finDone = '';
+DiwanWide.onEnd(() => { const st = ST(); if (st.ph === 'end' && $('rug')){ finKey = ''; renderEnd(st); } });
 const dwEnd = info => { try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} };
 function renderEnd(st){
   const key = st.gid + CODE + uid(); if (finKey === key && ($('rug') || $('wl'))) return; finKey = key; clearTimeout(finT);
   const s = [st.s0 || 0, st.s1 || 0], win = st.win ? toArr(st.win) : null, w = win ? +st.cells[win[0]] : s[0] === s[1] ? -1 : s[0] > s[1] ? 0 : 1;
   const rug = () => {
     if (finKey !== key) return;
+    DiwanWide.scr('end');
     app.innerHTML = `<div class="stack" style="text-align:center"><div id="rug" role="img" aria-label="${w < 0 ? 'تعادل' : 'الفوز لـ' + esc(tname(w))}"></div><div id="fin2" class="stack" style="opacity:0"><h2 style="color:${w < 0 ? 'var(--gold)' : TX[w]}">${w < 0 ? 'تعادل! الزوليّة بينكم' : `${esc(tname(w))} ${win ? 'صفّوها!' : 'فازوا بالنقاط!'}`}</h2>${scoreHTML(st)}</div></div>`;
-    carpet($('rug'), w, w < 0 ? 'تعادل' : tname(w).replace(/^(ال)?فريق /, ''), () => { const f = $('fin2'); if (f) f.style.opacity = 1; SFX.line(); if (isHost()) dwEnd({ game: 'sf', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] }); });
+    carpet($('rug'), w, w < 0 ? 'تعادل' : tname(w).replace(/^(ال)?فريق /, ''), () => { const f = $('fin2'); if (f) f.style.opacity = 1; if (finDone === key) return; finDone = key; SFX.line(); if (isHost()) dwEnd({ game: 'sf', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] }); });
+    if (finDone === key) $('fin2').style.opacity = 1;
     if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('sff', $('fin2'));
     setDock(isHost() ? '<button class="btn" id="again">لعبة جديدة</button>' : ''); on('again', () => { finKey = ''; update(ref(db, 'sf/' + CODE), { mv: null, st: { ph: 'lobby', gid: 'g' + Date.now().toString(36) } }).catch(() => toast('ما قدرت أبدأ من جديد')); });
   };
-  if (!win) return rug();
+  if (!win || finDone === key) return rug();
+  DiwanWide.scr('board');
   setDock(''); app.innerHTML = `<div class="stack" id="wl">${scoreHTML(st)}${boardHTML(st, false, win)}</div>`; SFX.line(); vib([60, 40, 60, 40, 160]); finT = setTimeout(rug, 3600);
 }
 function carpet(root, w, name, done){
@@ -454,7 +462,7 @@ function carpet(root, w, name, done){
   requestAnimationFrame(fr); const mv = e => { ptr = e.clientX - cv.getBoundingClientRect().left; }; cv.onpointerdown = cv.onpointermove = e => { if (e.pointerType !== 'mouse' || e.buttons) mv(e); }; cv.onpointerup = cv.onpointercancel = cv.onpointerleave = () => { ptr = null; };
 }
 </script>
-<script src="../diwan-help.js?v=9"></script>
+<script src="../diwan-help.js?v=10"></script>
 <a id="diwanBack" href="../" style="position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(29,18,12,.94);color:#F6EBD3;font:700 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #e2b04a;direction:rtl">ديوان →</a>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };

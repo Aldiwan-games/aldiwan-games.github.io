@@ -1,0 +1,123 @@
+/* ديوان: ترتيب الألعاب والجوال بالعرض (عكس الشاشة على التلفزيون). المقاسات كلها على ارتفاع الشاشة */
+.wideonly{display:none!important}
+.tvtip{font-size:15px;text-align:center}
+@media (orientation:landscape) and (min-aspect-ratio:3/2){
+  .wideonly{display:grid!important}
+  body[data-scr]{--u:1vh;--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--side:clamp(96px,15vw,300px);--gap:clamp(6px,1.8vh,20px);--top:clamp(8px,2.6vh,28px);--r:clamp(12px,3.4vh,30px);--h:calc(100vh - var(--sb) - var(--st))}
+  @supports (height:1dvh){body[data-scr]{--u:1dvh;--h:calc(100dvh - var(--sb) - var(--st))}}
+  body[data-g=sff][data-scr]{padding-left:var(--sl);padding-right:var(--sr)}
+  body[data-scr] .diwanSadu:not(.bottom),body[data-scr] .sadu{position:fixed;top:var(--st);left:0;margin:0;width:100%;z-index:3;height:var(--top);background-size:auto var(--top)}
+  body[data-scr] .diwanSadu.bottom{display:none}
+  body[data-scr] main{max-width:none;min-height:0;margin:0;padding:52px var(--gap) var(--gap) calc(var(--side) + var(--gap)*2)}
+  body.nodock[data-scr] main{padding-left:var(--gap)}
+  /* الأزرار عمود على الجنب */
+  body[data-scr] .dock{inset:auto auto calc(var(--sb) + var(--gap)) calc(var(--sl) + var(--gap));width:var(--side);padding:0;background:none}
+  body[data-scr] .dock .in{max-width:none;gap:var(--gap)}
+  body[data-scr] .dock .row2{grid-template-columns:1fr;gap:var(--gap)}
+  body[data-scr] .dock .btn{padding:clamp(7px,2.6vh,30px) 4px;font-size:clamp(15px,4.4vh,40px);line-height:1.3;border-radius:var(--r)}
+  body[data-scr] .dock .btn.small,body[data-scr] .dock .btn.sm{padding:clamp(6px,2vh,22px) 4px;font-size:clamp(13px,3.6vh,32px)}
+  body[data-scr] .dock .tools,body[data-scr] .dock .helps{display:grid;grid-template-columns:1fr;gap:clamp(5px,1.4vh,16px)}
+  body[data-scr] .dock .tools button{min-height:32px;padding:clamp(5px,1.6vh,18px) 3px;font-size:clamp(12px,3.4vh,30px);line-height:1.25;border-radius:clamp(10px,2.4vh,22px)}
+
+  /* شاشات اللعب: شاشة وحدة بدون نزول */
+  body.wfix #diwanBack,body.wfix #diwanHelpBtn{display:none!important}
+  body.wfix main{height:var(--h);padding-top:calc(var(--top) + var(--gap));overflow:hidden}
+  body.wfix main>.stack{flex:1!important;min-height:0;gap:var(--gap)}
+  body.wfix .score{gap:var(--gap)}
+  body.wfix .tm{border-radius:var(--r);transform:none}
+  body.wfix [data-fit]{font-size:calc(var(--u)*var(--qf,8));line-height:1.45;min-height:0;overflow:hidden;text-wrap:balance}
+  body.wfix .timer{gap:calc(var(--u)*2)}
+  body.wfix .timer b{font-size:calc(var(--u)*8);line-height:1.1;min-width:calc(var(--u)*11)}
+  body.wfix .timer .bar{height:calc(var(--u)*3)}
+  body.wfix .banner,body.wfix .turn{font-size:calc(var(--u)*4.6)!important;line-height:1.3;padding:calc(var(--u)*1.2) calc(var(--u)*2);border-radius:var(--r)}
+
+  /* النهاية: المشهد على جهة والنتيجة على جهة */
+  body[data-scr=end] .final{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+  body[data-scr=end] #fin{height:100%!important;min-height:0!important;margin:0}
+  body[data-scr=end] #finA{justify-content:safe center;min-height:0;overflow:auto;margin:0!important}
+  body[data-scr=end] #finA h2{font-size:calc(var(--u)*9)}
+
+  /* ===== رتّبها ===== */
+  body[data-g=rtb][data-scr=play]{--side:clamp(150px,22vw,420px)}
+  body[data-g=rtb][data-scr=play] .dock{top:calc(var(--st) + var(--top) + var(--gap));bottom:auto} /* خانة الكتابة فوق عشان الكيبورد ما يغطيها */
+  body[data-g=rtb][data-scr=play] .dock .tools{grid-template-columns:1fr 1fr}
+  body[data-g=rtb][data-scr=play] .ansrow{grid-template-columns:1fr;gap:var(--gap)}
+  body[data-g=rtb][data-scr=play] .ansrow input{font-size:max(16px,calc(var(--u)*4.4));padding:clamp(7px,2vh,24px) 10px}
+  body[data-g=rtb][data-scr=play] .ansrow .btn{width:100%}
+  body[data-g=rtb][data-scr=play] .play{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr) auto}
+  body[data-g=rtb][data-scr=play] .score{display:contents}
+  body[data-g=rtb][data-scr=play] .tm{grid-row:1;grid-column:1/span 4;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*3) calc(var(--u)*1.6);text-align:start}
+  body[data-g=rtb][data-scr=play] .tm+.tm{grid-column:9/span 4}
+  body[data-g=rtb] .play .tm .nm{font-size:calc(var(--u)*4.4);line-height:1.15;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  body[data-g=rtb] .play .tm .sc{grid-column:2;grid-row:1/span 2;font-size:calc(var(--u)*9)}
+  body[data-g=rtb] .play .tm .x{font-size:calc(var(--u)*3.6);line-height:1.3;min-height:calc(var(--u)*4.7)}
+  body[data-g=rtb] .play .banner{grid-row:1;grid-column:5/span 4;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4)!important;line-height:1.25;overflow:hidden}
+  body[data-g=rtb] .play .qhead{grid-row:2;grid-column:1/span 5;font-size:calc(var(--u)*3.8)} body[data-g=rtb] .play .tag{font-size:calc(var(--u)*3.6)}
+  body[data-g=rtb] .play .qtext{grid-row:3;grid-column:1/span 5;display:flex;flex-direction:column;justify-content:safe center}
+  body[data-g=rtb] .play .timer{grid-row:4;grid-column:1/span 5}
+  body[data-g=rtb] .play .board{grid-row:2/span 3;grid-column:6/span 7;min-height:0;grid-template-rows:repeat(5,minmax(0,1fr));gap:calc(var(--u)*1.6)}
+  body[data-g=rtb] .play .slot{min-height:0;padding:0 calc(var(--u)*2);grid-template-columns:calc(var(--u)*10) 1fr calc(var(--u)*15);border-radius:clamp(10px,3vh,26px)}
+  body[data-g=rtb] .play .slot .r{font-size:calc(var(--u)*7);line-height:1} body[data-g=rtb] .play .slot .p{font-size:calc(var(--u)*6.4);line-height:1}
+  body[data-g=rtb] .play .slot .a{font-size:calc(var(--u)*4.8);line-height:1.15;overflow:hidden}
+  body[data-g=rtb][data-scr=end] .fs div{font-size:calc(var(--u)*4.6);line-height:1.25;overflow:hidden} body[data-g=rtb][data-scr=end] .fs b{font-size:calc(var(--u)*11)}
+
+  /* ===== سباق الحروف ===== */
+  body[data-g=letters].wfix .score{order:-5;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+  body[data-g=letters].wfix .score .tm{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*2.4) calc(var(--u)*1.8)}
+  body[data-g=letters].wfix .tm .nm{font-size:calc(var(--u)*3.6);line-height:1.15;text-align:start;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2} body[data-g=letters].wfix .tm .sc{font-size:calc(var(--u)*7.4)}
+  body[data-g=letters].wfix .score+.score{order:-4;margin-top:calc(var(--gap)*-1)!important}
+  body[data-g=letters].wfix .score+.score>div{font-size:calc(var(--u)*3)!important;line-height:1.35}
+  body[data-g=letters].wfix .banner{order:-2} body[data-g=letters].wfix .timer{order:-1}
+  body[data-g=letters].wfix .board{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:calc(var(--u)*1.7)}
+  body[data-g=letters].wfix .tile{aspect-ratio:auto;font-size:calc(var(--u)*9.5);line-height:1;border-radius:clamp(9px,2.6vh,24px)}
+  body[data-g=letters][data-scr=pick] main p{display:none}
+  body[data-g=letters][data-scr=lvl] .board,body[data-g=letters][data-scr=q] .board,body[data-g=letters][data-scr=bell] .board{display:none}
+  body[data-g=letters][data-scr=lvl] .lv{flex:1;min-height:0;gap:var(--gap)}
+  body[data-g=letters][data-scr=lvl] .lv button{font-size:calc(var(--u)*7);border-radius:clamp(16px,5vh,44px)} body[data-g=letters][data-scr=lvl] .lv b{font-size:calc(var(--u)*17);line-height:1.2}
+  body[data-g=letters][data-scr=q] .qcard{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.6);padding:calc(var(--u)*2) calc(var(--u)*4);border-radius:clamp(14px,4vh,36px)}
+  body[data-g=letters][data-scr=q] .meta{margin:0;gap:calc(var(--u)*1.6)} body[data-g=letters][data-scr=q] .meta .tag{font-size:calc(var(--u)*3.8);padding:calc(var(--u)*.4) calc(var(--u)*2.6)}
+  body[data-g=letters][data-scr=q] .q{flex:1;display:flex;flex-direction:column;justify-content:safe center}
+  body[data-g=letters][data-scr=q] .ansbox{margin:0;padding:calc(var(--u)*1.6);font-size:calc(var(--u)*4)} body[data-g=letters][data-scr=q] .ansbox.show{font-size:calc(var(--u)*6);line-height:1.2}
+  body[data-g=letters][data-scr=bell] main>.stack{justify-content:center} body[data-g=letters][data-scr=bell] .score{margin-bottom:0}
+  body[data-g=letters][data-scr=bell] .banner{font-size:calc(var(--u)*9)!important;margin-top:auto} body[data-g=letters][data-scr=bell] .card{margin-bottom:auto} body[data-g=letters][data-scr=bell] .chip{font-size:calc(var(--u)*6);padding:calc(var(--u)*1) calc(var(--u)*4)}
+  body[data-g=letters][data-scr=bell] .timer b{font-size:calc(var(--u)*16)}
+  body[data-g=letters][data-scr=pick] .card{padding:calc(var(--u)*1.2);font-size:calc(var(--u)*4.4);line-height:1.3}
+  body[data-g=letters][data-scr=end] .podium{gap:var(--gap)} body[data-g=letters][data-scr=end] .podium div{font-size:calc(var(--u)*5.4);line-height:1.3;padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:var(--r)} body[data-g=letters][data-scr=end] .podium b{font-size:calc(var(--u)*9);line-height:1.1}
+  body[data-g=letters][data-scr=end] .cf{font-size:7vh!important}
+
+  /* جوال الفريق: الجرس كامل قدامهم */
+  body[data-g=letters][data-scr=team] main{padding:calc(var(--top) + var(--gap)) var(--gap) var(--gap);min-height:var(--h)}
+  body[data-g=letters][data-scr=team] .score{display:none}
+  body[data-g=letters][data-scr=team] main .stack,body[data-g=letters][data-scr=team] .center{gap:var(--gap)}
+  body[data-g=letters][data-scr=team] .bigbell{width:46vh;font-size:8vh;box-shadow:0 6px 0 #a87508,0 10px 24px #0008} body[data-g=letters][data-scr=team] .bigbell span{font-size:18vh}
+  body[data-g=letters][data-scr=team] .banner{font-size:15px;padding:3px 10px} body[data-g=letters][data-scr=team] .center>.small{display:none} body[data-g=letters][data-scr=team] .timer b{font-size:26px;line-height:1.1}
+
+  /* ===== صفّها ===== */
+  body[data-g=sff].wfix .tm{padding:calc(var(--u)*1) calc(var(--u)*2.4);padding-inline-start:calc(var(--u)*2 + 16px)}
+  body[data-g=sff].wfix .tm .nm{font-size:calc(var(--u)*4.6);line-height:1.2;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2} body[data-g=sff].wfix .tm .pt{font-size:calc(var(--u)*8);line-height:1.15} body[data-g=sff].wfix .tm .hp{font-size:calc(var(--u)*3.6);line-height:1.3}
+  body[data-g=sff][data-scr=board]{--side:clamp(84px,12vw,240px)}
+  body[data-g=sff][data-scr=board] main>.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
+  body[data-g=sff][data-scr=board] .score{grid-column:1;grid-row:1;grid-template-columns:1fr;grid-template-rows:1fr 1fr;min-height:0} body[data-g=sff][data-scr=board] .tm{display:flex;flex-direction:column;justify-content:center}
+  body[data-g=sff][data-scr=board] .turn{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--u)*6)!important;overflow:hidden}
+  body[data-g=sff][data-scr=board] .loom{grid-column:2;grid-row:1/span 2;margin:0;min-height:0;padding:calc(var(--u)*3.6) 13px;display:flex;flex-direction:column}
+  body[data-g=sff][data-scr=board] .loom::before,body[data-g=sff][data-scr=board] .loom::after{height:calc(var(--u)*3)}
+  body[data-g=sff][data-scr=board] .grid{flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr))}
+  body[data-g=sff][data-scr=board] .cell{aspect-ratio:auto;min-height:0} body[data-g=sff][data-scr=board] .cell .f{inset:2px;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.8);border-radius:clamp(7px,2vh,18px)}
+  body[data-g=sff][data-scr=board] .cell .f .e{font-size:calc(var(--u)*5)} body[data-g=sff][data-scr=board] .cell .f b{font-size:calc(var(--u)*4.8);line-height:1} body[data-g=sff][data-scr=board] .cell .f small{display:none}
+  body[data-g=sff].wfix .shout{font-size:26vh}
+  body[data-g=sff][data-scr=q] .qcard{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.8) calc(var(--u)*3);border-radius:clamp(14px,4vh,36px)}
+  body[data-g=sff][data-scr=q] .qteam{display:none}
+  body[data-g=sff][data-scr=q] .qtag{font-size:calc(var(--u)*4.2);padding:calc(var(--u)*.6) calc(var(--u)*3)} body[data-g=sff][data-scr=q] .qrep{font-size:calc(var(--u)*3.4)} body[data-g=sff][data-scr=q] .qpts{font-size:calc(var(--u)*8);line-height:1}
+  body[data-g=sff][data-scr=q] .qtext{flex:1;padding:0;display:flex;flex-direction:column;justify-content:safe center}
+  body[data-g=sff][data-scr=q] .hint{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)} body[data-g=sff][data-scr=q] .hint div{display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.8);line-height:1.3;padding:calc(var(--u)*1.4)}
+  body[data-g=sff][data-scr=q] .ans{padding:calc(var(--u)*1.2);border-radius:var(--r)} body[data-g=sff][data-scr=q] .ans .small{display:none} body[data-g=sff][data-scr=q] .ans b{font-size:calc(var(--u)*8)}
+  body[data-g=sff][data-scr=q] #app .helps{position:fixed;z-index:4;top:calc(var(--st) + var(--top) + var(--gap));left:calc(var(--sl) + var(--gap));width:var(--side);grid-template-columns:1fr;gap:clamp(5px,1.4vh,16px)}
+  body[data-g=sff].wfix .helps button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:clamp(36px,12vh,130px);padding:2px 4px;font-size:clamp(12px,3.6vh,32px);line-height:1.2} body[data-g=sff].wfix .helps .e{font-size:clamp(15px,4.6vh,42px)}
+  body[data-g=sff][data-scr=board] .dock .helps button{flex-direction:column;gap:1px;min-height:clamp(48px,16vh,170px)}
+  body[data-g=sff][data-scr=end] main>.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body[data-g=sff][data-scr=end] #rug{height:100%;max-height:none;min-height:0} body[data-g=sff][data-scr=end] #fin2{justify-content:safe center;min-height:0} body[data-g=sff][data-scr=end] .score{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} body[data-g=sff][data-scr=end] .tm .top{flex-direction:column;gap:0} body[data-g=sff][data-scr=end] #fin2 h2{font-size:calc(var(--u)*10)}
+
+  /* الانتظار */
+  body[data-scr=form] .qrbox .q,body[data-scr=form] .qrbox .qr{width:min(44vh,100%);height:auto;aspect-ratio:1}
+  body[data-scr=form] .qrbox{grid-template-columns:min(44vh,45%) 1fr;grid-auto-flow:dense}
+}

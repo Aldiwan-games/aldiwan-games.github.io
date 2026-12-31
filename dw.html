@@ -99,7 +99,7 @@
   html[data-theme="dark"] .hero .ic{background:none;box-shadow:none;border:0}
 </style>
 <link rel="stylesheet" href="diwan-theme.css?v=4">
-<script src="diwan-theme.js?v=28"></script>
+<script src="diwan-theme.js?v=29"></script>
 </head>
 <body>
 <div class="sadu"></div>
@@ -257,7 +257,7 @@ function paintList(mine, err){
     <div class="hero"><div class="ic">🏕️</div><h1>الديوانية</h1><p>سجل شلتكم: مين بطل الشهر، ومين ملك كل لعبة، وكل لعبة لعبتوها تنحسب.</p></div>
     <div class="card"><h2>ديوانياتي</h2>
       ${ids.length ? ids.map(g => `<a class="grp" href="#g=${g}"><div class="gi">${esc((mine[g].n || '؟')[0])}</div><div class="t"><b>${esc(mine[g].n || 'ديوانية')}</b><span>${mine[g].o ? '👑 أنت المؤسس' : 'عضو'}</span></div>${a && a.g === g ? '<span class="tag">⭐ المفعّلة</span>' : ''}</a>`).join('')
-        : '<div class="empty">ما عندك ديوانية للحين.<br>سوّ وحدة لشلتك، أو اطلب رابط الدعوة من ربعك.</div>'}
+        : '<div class="empty">ما عندك ديوانية للحين.<br>سوّ وحدة لشلتك، أو اطلب رابط الدعوة من أصحابك.</div>'}
     </div>
     <div class="card"><h2>ديوانية جديدة</h2>
       <input id="gn" maxlength="24" placeholder="اسم الديوانية، مثال: شلة الاستراحة">
@@ -417,7 +417,7 @@ function paintGroup(g, G){
   const lv = document.getElementById('leave'); if (lv) lv.onclick = async () => { if (!confirm('تطلع من الديوانية؟')) return; try{ await remove(ref(db, `dw/${g}/members/${USER.uid}`)); await remove(ref(db, `udw/${USER.uid}/${g}`)); if (act) Active.clear(); location.hash = ''; }catch(e){ toast('ما قدرت'); } };
 }
 </script>
-<script src="diwan-help.js?v=9"></script>
+<script src="diwan-help.js?v=10"></script>
 <script type="module" src="diwan-on.js?g=dw&v=2"></script>
 <script src="diwan-top.js?v=1"></script>
 </body>
