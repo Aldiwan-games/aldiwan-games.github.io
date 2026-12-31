@@ -95,7 +95,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .cat .fr{position:absolute;top:4px;inset-inline-start:6px;font-size:10px;color:var(--ok);font-weight:700}
 
 /* النتيجة */
-.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .score .tm{border-radius:14px;padding:6px 10px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--c);opacity:.6}
 .score .tm.on{opacity:1;box-shadow:inset 0 0 0 3px var(--c),0 0 0 3px rgba(194,83,27,.18)}
 .score .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -166,6 +166,82 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.logo .flag,.final .cup{animation:none}.cf{display:none}.flash,.flash *,.score .pt.bump,.timer.warn b{animation:none}}
 
 .diwanSadu{height:26px;width:100vw;margin:0 calc(50% - 50vw);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='34'%3E%3Crect width='40' height='34' fill='%235B2A12'/%3E%3Crect width='40' height='3' fill='%23C2531B'/%3E%3Crect y='31' width='40' height='3' fill='%23C2531B'/%3E%3Cpolygon points='0,27 10,7 20,27' fill='%23C2531B'/%3E%3Cpolygon points='20,27 30,7 40,27' fill='%23F6EBD3'/%3E%3Cpolygon points='10,21 13,17 16,21 13,25' fill='%23F6EBD3'/%3E%3Cpolygon points='24,21 27,17 30,21 27,25' fill='%23C2531B'/%3E%3Crect y='5' width='40' height='1.5' fill='%23D9A441'/%3E%3Crect y='27.5' width='40' height='1.5' fill='%23D9A441'/%3E%3C/svg%3E") repeat-x;background-size:auto 26px;position:fixed;top:0;left:0;z-index:3}
+/* ===== الجوال بالعرض (عكس الشاشة على التلفزيون) — المقاسات كلها على ارتفاع الشاشة ===== */
+.tvtip{font-size:15px;text-align:center}
+@media (orientation:landscape) and (min-aspect-ratio:3/2){
+  body[data-scr]{--u:1vh;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--side:clamp(96px,15vw,300px);--gap:clamp(6px,1.8vh,20px);--top:clamp(8px,2.6vh,28px);--h:calc(100vh - var(--sb) - env(safe-area-inset-top,0px))}
+  @supports (height:1dvh){body[data-scr]{--u:1dvh;--h:calc(100dvh - var(--sb) - env(safe-area-inset-top,0px))}}
+  body[data-scr] .diwanSadu{height:var(--top);background-size:auto var(--top)}
+  body[data-scr] main{max-width:none;min-height:0;margin:0;padding:calc(var(--top) + var(--gap)) var(--gap) var(--gap) calc(var(--side) + var(--gap)*2)}
+  body[data-scr=team] main,body[data-scr=end].nodock main{padding-left:var(--gap)}
+  /* الأزرار عمود على الجنب */
+  body[data-scr] .dock{inset:auto auto calc(var(--sb) + var(--gap)) calc(var(--sl) + var(--gap));width:var(--side);padding:0;background:none}
+  body[data-scr] .dock .in{max-width:none;gap:var(--gap)}
+  body[data-scr] .dock .row2{grid-template-columns:1fr;gap:var(--gap)}
+  body[data-scr] .dock .btn{padding:clamp(7px,2.6vh,30px) 4px;font-size:clamp(15px,4.4vh,40px);line-height:1.3;border-radius:clamp(12px,3vh,28px)}
+  body[data-scr] .dock .btn.small{padding:clamp(6px,2vh,22px) 4px;font-size:clamp(13px,3.6vh,32px)}
+  body[data-scr] #diwanBack{display:none!important}
+
+  /* اللوحة والسؤال: شاشة وحدة بدون نزول */
+  body[data-scr=board]{--side:clamp(72px,10vw,200px)}
+  body[data-scr=board] main,body[data-scr=q] main{height:var(--h);overflow:hidden}
+  body[data-scr=board] main>.stack,body[data-scr=q] main>.stack{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+  body[data-scr=board] main>.stack{grid-template-rows:auto minmax(0,1fr)}
+  body[data-scr=q] main>.stack{grid-template-rows:auto auto minmax(0,1fr)}
+  body[data-scr=board] .score,body[data-scr=q] .score,body[data-scr=q] .qcard{display:contents}
+  body[data-scr=board] .tm,body[data-scr=q] .tm{grid-row:1;grid-column:1;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--u)*.8) calc(var(--u)*3);border-radius:clamp(12px,3.4vh,30px)}
+  body[data-scr=board] .tm+.tm,body[data-scr=q] .tm+.tm{grid-column:3}
+  body[data-scr=board] .nm,body[data-scr=q] .nm{font-size:calc(var(--u)*4.6);line-height:1.15;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  body[data-scr=board] .pt,body[data-scr=q] .pt{font-size:calc(var(--u)*8);line-height:1.15}
+  body[data-scr=board] .hp,body[data-scr=q] .hp{font-size:calc(var(--u)*3.4);line-height:1.3}
+  body[data-scr=board] .turn{grid-row:1;grid-column:2;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.8);line-height:1.3;border-radius:clamp(12px,3.4vh,30px);overflow:hidden}
+  body[data-scr=board] .board{grid-row:2;grid-column:1/-1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:var(--gap)}
+  body[data-scr=board] .bc{display:flex;flex-direction:column;min-height:0;padding:calc(var(--u)*1.6);border-radius:clamp(12px,3.4vh,30px)}
+  body[data-scr=board] .bc .t{font-size:calc(var(--u)*4.4);line-height:1.35;margin-bottom:calc(var(--u)*1);gap:calc(var(--u)*1.4)}
+  body[data-scr=board] .bc .t .ic{font-size:calc(var(--u)*5)}
+  body[data-scr=board] .cells{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(var(--u)*1.5)}
+  body[data-scr=board] .cell{padding:0;font-size:calc(var(--u)*6.4);line-height:1;border-radius:clamp(8px,2.2vh,20px)}
+
+  body[data-scr=q] .timer{grid-row:1;grid-column:2;gap:calc(var(--u)*2)}
+  body[data-scr=q] .timer b{font-size:calc(var(--u)*11);line-height:1.1;min-width:calc(var(--u)*13)}
+  body[data-scr=q] .timer .bar{height:calc(var(--u)*3)}
+  body[data-scr=q] .qteam{grid-row:1;grid-column:2;align-self:center;font-size:calc(var(--u)*4.4)}
+  body[data-scr=q] .qteam.hast{display:none}
+  body[data-scr=q] .qhead{grid-row:2;grid-column:1/-1}
+  body[data-scr=q] .qtag{font-size:calc(var(--u)*4.4);padding:calc(var(--u)*.6) calc(var(--u)*3)}
+  body[data-scr=q] .qrep{font-size:calc(var(--u)*3.4)}
+  body[data-scr=q] .qpts{font-size:calc(var(--u)*8);line-height:1.1}
+  body[data-scr=q] .qbody{grid-row:3;grid-column:1/-1;min-height:0;overflow:auto;justify-content:safe center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*2) calc(var(--u)*4);background:var(--paper);border-radius:clamp(14px,4vh,36px);box-shadow:0 3px 0 var(--cream2),inset 0 0 0 2px rgba(194,83,27,.18)}
+  body[data-scr=q] .qtext{font-size:calc(var(--u)*var(--qf,9));line-height:1.5;padding:0;text-wrap:balance}
+  body[data-scr=q] .ans{padding:calc(var(--u)*1.4);border-radius:clamp(12px,3.4vh,30px)}
+  body[data-scr=q] .ans .small{display:none}
+  body[data-scr=q] .ans b{font-size:calc(var(--u)*max(6,min(12,var(--qf,9)*1.15)))}
+  body[data-scr=q] .hint{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+  body[data-scr=q] .hint div{display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*max(4.6,min(7,var(--qf,9)*.8)));line-height:1.4;padding:calc(var(--u)*1.6)}
+  /* المساعدات فوق أزرار الجنب */
+  body[data-scr=q] .qhelps{position:fixed;z-index:4;top:calc(env(safe-area-inset-top,0px) + var(--top) + var(--gap));left:calc(var(--sl) + var(--gap));width:var(--side)}
+  body[data-scr=q] .qhelps>p{display:none}
+  body[data-scr=q] .helps{grid-template-columns:1fr;gap:clamp(5px,1.4vh,16px)}
+  body[data-scr=q] .helps button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:clamp(36px,11vh,120px);padding:2px 4px;font-size:clamp(12px,3.4vh,30px);line-height:1.2}
+  body[data-scr=q] .helps button .e{font-size:clamp(15px,4.4vh,40px)}
+
+  /* الانتظار واختيار الفئات */
+  body[data-scr=lobby] main>.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  body[data-scr=lobby] main>.stack>.logo{display:none}
+  body[data-scr=lobby] .qrbox{grid-row:1/span 2;grid-template-columns:1fr;justify-items:center;text-align:center;align-self:stretch}
+  body[data-scr=lobby] .qrbox .q{order:-1;width:min(46vh,100%);height:auto;aspect-ratio:1}
+  body[data-scr=pick] .cats{grid-template-columns:repeat(6,minmax(0,1fr))}
+
+  /* النهاية */
+  body[data-scr=end] main{height:var(--h);overflow:hidden}
+  body[data-scr=end] main>.stack{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+  body[data-scr=end] #fin{height:100%!important;min-height:0;margin:0;width:100%}
+  body[data-scr=end] #finA{justify-content:safe center;min-height:0;overflow:auto}
+  body[data-scr=end] #finA h2{font-size:calc(var(--u)*12)} body[data-scr=end] #finA h3{font-size:calc(var(--u)*7)}
+  body[data-scr=end] .score{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} body[data-scr=end] .hp{display:none}
+  body[data-scr=end] .top{flex-direction:column;gap:0} body[data-scr=end] .nm{white-space:normal;text-wrap:balance;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;font-size:calc(var(--u)*4.6)} body[data-scr=end] .pt{font-size:calc(var(--u)*8)}
+  .flash .ic{font-size:34vh}.flash .tx{font-size:18vh;line-height:1.2}
+}
 </style>
 </head>
 <body>
@@ -253,7 +329,7 @@ window.QR=(function(){
  return {make:make,svg:svg};
 })();
 </script>
-<script src="../diwan-fin.js?v=1"></script>
+<script src="../diwan-fin.js?v=2"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, update, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -283,7 +359,7 @@ const toArr = v => Array.isArray(v) ? v : Object.keys(v || {}).sort((a, b) => a 
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 const SS = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
 function toast(msg, ok){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast' + (ok ? ' ok' : ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
-function setDock(html){ dock.hidden = !html; if (dockin.innerHTML !== (html || '')) dockin.innerHTML = html || ''; }
+function setDock(html){ dock.hidden = !html; document.body.classList.toggle('nodock', !html); if (dockin.innerHTML !== (html || '')) dockin.innerHTML = html || ''; }
 function burst(e){ for (let i = 0; i < 24; i++){ const d = document.createElement('span'); d.className = 'cf'; d.textContent = e; d.style.left = Math.random() * 100 + 'vw'; d.style.animationDelay = Math.random() * .6 + 's'; d.style.fontSize = 20 + Math.random() * 20 + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 3600); } }
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -433,13 +509,36 @@ function watchMoves(){
   }
   lastCells = c; lastSc = [st.s0 || 0, st.s1 || 0];
 }
+/* اسم الشاشة الحالية، عشان ترتيب العرض (الجوال بالعرض) */
+function setScr(st){
+  const h = isHost(), mt = h ? 0 : myClaim();
+  const v = !h && mt < 0 ? '' : st.ph === 'end' ? 'end' : st.ph === 'lobby' ? (h && PICKFOR == null ? 'lobby' : 'pick') : !h ? 'team' : st.cur ? 'q' : 'board';
+  if (v) document.body.dataset.scr = v; else delete document.body.dataset.scr;
+}
+/* خط السؤال بالعرض: أكبر مقاس ما ينزل عن الشاشة */
+const WIDE = matchMedia('(orientation:landscape) and (min-aspect-ratio:3/2)');
+function fitQ(){
+  const b = document.querySelector('.qbody'); if (!b || !WIDE.matches) return;
+  for (let f = 14; f >= 4.5; f -= .5){ b.style.setProperty('--qf', f); if (b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1) break; }
+}
+addEventListener('resize', () => fitQ());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitQ());
+/* النهاية تنرسم على مقاس مكانها، فلو تغيّر المكان نعيد رسمها */
+let finT = 0;
+addEventListener('resize', () => { clearTimeout(finT); finT = setTimeout(() => {
+  const f = document.getElementById('fin'), c = f && f.querySelector('canvas');
+  if (!c || !ROOM || ST().ph !== 'end') return;
+  if (Math.abs(c.offsetWidth - f.clientWidth) > 8 || (WIDE.matches && Math.abs(c.offsetHeight - f.clientHeight) > 8)){ finKey = ''; render(); }
+}, 300); });
 function render(){
   if (ROOM === undefined){ app.innerHTML = '<div class="center"><p class="muted">⏳ جاري الاتصال…</p></div>'; return; }
   if (!ROOM){
+    delete document.body.dataset.scr;
     SS.del('by_code');
     setDock(''); app.innerHTML = '<div class="center"><div style="font-size:60px">🔍</div><h2>ما لقيت الغرفة</h2><p class="muted">تأكدوا من الباركود، أو اطلبوا من المقدّم يفتح غرفة جديدة.</p></div>'; return;
   }
   const st = ST();
+  setScr(st);
   const prevSc = lastSc.slice(), hadPrev = lastCells != null; watchMoves();
   BUMP = [0, 1].map(t => hadPrev && (st['s' + t] || 0) > (prevSc[t] || 0) ? 1 : 0);
   lastPh = st.ph;
@@ -478,6 +577,7 @@ function renderHostLobby(){
     <div class="card stack"><h3>⏱️ وقت السؤال</h3>
       <div class="seg" id="tm">${[[0, 'بدون'], [30, '٣٠ ثانية'], [60, '٦٠ ثانية']].map(([v, l]) => `<button data-v="${v}" class="${(cfg.tsec || 0) === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     ${!subOK() ? `<div class="lockbox">🔓 الفئات المجانية ٦. <a href="../subscribe.html?g=by">اشترك في البيرق</a> وتفتح لك كل الفئات الـ١٨.</div>` : ''}
+    <div class="lockbox tvtip">📺 بتعرضونها على التلفزيون؟ اعكس شاشة جوالك ولفّه بالعرض. إذا ما لفّت الشاشة، فك قفل الدوران.</div>
     <p class="small muted" style="text-align:center">${ready ? '✅ جاهزين' : 'كل فريق يختار ٣ فئات من جواله، أو اختر عنهم.'}</p>
   </div>`;
   setDock(`<button class="btn" id="start" ${ready ? '' : 'disabled'}>ابدأ اللعبة 🚩</button>`);
@@ -648,20 +748,21 @@ function renderQuestion(st){
   const hint = cur.hint ? toArr(cur.hint).map(i => q[1 + i]) : null;
   const hb = (k, dis) => `<button data-h="${k}" class="${k === 'd' && cur.x2 ? 'act' : ''}" ${dis ? 'disabled' : ''}><span class="e">${HELP[k][0]}</span>${HELP[k][1]}</button>`;
   app.innerHTML = `<div class="stack">${scoreHTML(st)}
-    <div class="card stack">
+    <div class="card stack qcard">
       <div class="qhead"><span class="qtag">${c.i} ${esc(c.n)} <button id="qrep" class="qrep" aria-label="بلّغ عن خطأ">🚩</button></span><span class="qpts ${cur.x2 ? 'x2' : ''}">${AR(pts)}${cur.x2 ? ' ×٢' : ''}</span></div>
-      <p class="small muted" style="text-align:center">سؤال ${esc(tname(t))}</p>
+      <p class="small muted qteam${cur.dl && !cur.rv ? ' hast' : ''}" style="text-align:center">سؤال ${esc(tname(t))}</p>
       ${cur.dl && !cur.rv ? timerHTML(cur.dl, cur.tot || 60000) : ''}
-      <div class="qtext">${esc(qt)}</div>
+      <div class="qbody stack"><div class="qtext">${esc(qt)}</div>
       ${hint && !cur.rv ? `<div class="hint">${hint.map(h => `<div>${esc(h)}</div>`).join('')}</div>` : ''}
-      ${cur.rv ? `<div class="ans"><span class="small">الجواب</span><b>${esc(ans)}</b></div>` : ''}
+      ${cur.rv ? `<div class="ans"><span class="small">الجواب</span><b>${esc(ans)}</b></div>` : ''}</div>
     </div>
-    ${!cur.rv ? `<div><p class="small muted" style="margin-bottom:6px">🛟 مساعدات ${esc(tname(t))}</p><div class="helps" style="--c:${TC[t]}">
+    ${!cur.rv ? `<div class="qhelps"><p class="small muted" style="margin-bottom:6px">🛟 مساعدات ${esc(tname(t))}</p><div class="helps" style="--c:${TC[t]}">
       ${hb('d', uh.includes('d') && !cur.x2)}${hb('s', uh.includes('s'))}${hb('h', uh.includes('h') || !!cur.hint)}</div></div>` : ''}
   </div>`;
   setDock(cur.rv
     ? `<div class="row2"><button class="btn ok" id="yes">✅ صح</button><button class="btn no" id="no">❌ غلط</button></div>`
     : `<button class="btn" id="rv">👁️ اكشف الجواب</button><button class="btn ghost small" id="back">↩️ رجوع للوحة</button>`);
+  fitQ();
   const g = id => document.getElementById(id);
   if (g('rv')) g('rv').onclick = () => update(ref(db, `by/${CODE}/st/cur`), { rv: true });
   if (g('qrep')) g('qrep').onclick = () => window.DW && DW.report({ g: 'by', q: qt, a: ans, ref: `${cur.c}/l${cur.l + 1}/${cur.qi}`, choices: true });
@@ -728,12 +829,12 @@ function renderTeamPlay(t){
 
 function dwEnd(info){ try{ window.__dwLast = info; window.dispatchEvent(new CustomEvent('diwan-end', { detail: info })); }catch(e){} }
 /* ---------- النهاية ---------- */
-let finKey = '';
+let finKey = '', finDone = '';
 function renderEnd(){
   const st = ST(), s0 = st.s0 || 0, s1 = st.s1 || 0, w = s0 === s1 ? -1 : (s0 > s1 ? 0 : 1);
   if (finKey === st.gid && document.getElementById('fin')) return;   // المشهد شغال، ما نعيده مع كل تحديث للغرفة
   finKey = st.gid;
-  const ended = () => { SFX.win(); burst('🚩'); if (isHost()) dwEnd({ game: 'by', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] }); };
+  const ended = () => { if (finDone === CODE + st.gid) return; finDone = CODE + st.gid; SFX.win(); burst('🚩'); if (isHost()) dwEnd({ game: 'by', id: CODE + ':' + st.gid, rank: w < 0 ? [] : [tname(w), tname(1 - w)] }); };
   app.innerHTML = `<div class="stack final" style="text-align:center">
     <div id="fin"></div><div id="finA" class="stack">
     ${w < 0 ? '<h2>تعادل!</h2><p class="muted">البيرق بينكم هالمرة</p>'
@@ -743,6 +844,7 @@ function renderEnd(){
   const fe = document.getElementById('fin');
   if (window.DiwanFin) DiwanFin.mount(fe, 'byq', { teams: [0, 1].map(t => ({ n: tname(t), s: t ? s1 : s0, c: ['#C2531B', '#1F6F8B'][t] })) }, { after: document.getElementById('finA'), onDone: ended, onHit: i => { if (i) SFX.tick(); }, label: w < 0 ? 'تعادل' : 'الفوز لـ' + tname(w) });
   else { fe.remove(); ended(); }
+  if (finDone === CODE + st.gid) document.getElementById('finA').classList.remove('wait');
   if (!realUser() && window.DiwanHelp && DiwanHelp.guest) DiwanHelp.guest('byq', document.getElementById('finA'));
   setDock(isHost() ? `<button class="btn" id="again">🔁 لعبة جديدة</button>` : '');
   const ag = document.getElementById('again'); if (ag) ag.onclick = async () => {
