@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>سباق الحروف 🔤</title>
+<meta name="description" content="اختر حرفك، سهل ولا صعب؟ من فريقين إلى ٤ فرق، بدون تحميل.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ديوان">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="سباق الحروف | ديوان">
+<meta property="og:description" content="اختر حرفك، سهل ولا صعب؟ من فريقين إلى ٤ فرق، بدون تحميل.">
+<meta property="og:image" content="https://aldiwan-games.github.io/og/letters.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="icon" type="image/png" href="../favicon-64.png?v=3">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
 <link rel="manifest" href="../manifest.json">
@@ -632,7 +644,9 @@ function hostMain(){
     CUR = null; H = []; push(); render();
   }
   function undo(){
-    if (!H.length) return; const seen = rv() || ST.ph === 'res'; let o = JSON.parse(H.pop());
+    if (!H.length) return; const seen = rv() || ST.ph === 'res';
+    { const top = JSON.parse(H[H.length - 1]); if (seen && H.length === 1 && top.ST.ph === 'bell' && top.CUR && top.CUR.na) return toast('ما فيه خطوة قبلها ترجع لها'); }
+    let o = JSON.parse(H.pop());
     if (seen && o.ST.ph === 'bell' && H.length) o = JSON.parse(H.pop());   // الجواب انكشف، فما نفتح الجرس مرة ثانية
     const rs = Math.max(ST.rs || 0, o.ST.rs || 0) + 1, back = seen && o.ST.ph === 'bell';
     ST = o.ST; ST.rs = rs; CUR = o.CUR;   // رقم جديد عشان ضغطة جرس متأخرة ما تنحسب
