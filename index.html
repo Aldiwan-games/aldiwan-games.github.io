@@ -328,7 +328,7 @@
 </style>
 <script>
   // ديوان: فحص التحديث التلقائي — إذا فيه نسخة أحدث، يفتح الصفحة الجديدة
-  window.DIWAN_V = "2027-01-01a";
+  window.DIWAN_V = "2027-01-01b";
   (function(){
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (!j || !j.v || j.v === window.DIWAN_V) return;
@@ -339,7 +339,7 @@
   })();
 </script>
 <link rel="stylesheet" href="diwan-theme.css?v=4">
-<script src="diwan-theme.js?v=31"></script>
+<script src="diwan-theme.js?v=32"></script>
 </head>
 <body>
 
@@ -571,7 +571,7 @@
   // شارة «جديدة» تختفي لحالها بعد تاريخها
   document.querySelectorAll("[data-until]").forEach(b => { if (Date.now() >= Date.parse(b.dataset.until + "T00:00:00+03:00")) b.remove(); });
 </script>
-<script src="diwan-help.js?v=11"></script>
+<script src="diwan-help.js?v=12"></script>
 <script src="shop.js?v=5"></script>
 <script type="module" src="diwan-on.js?g=home&lazy=1&v=2"></script>
 <script type="module">

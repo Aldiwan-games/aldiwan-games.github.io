@@ -755,9 +755,10 @@ function hostMain(){
       <div style="text-align:center"><h1>سباق الحروف</h1><p class="muted">كل فريق يصوّر الباركود ويضغط على اسمه</p></div>
       <div class="card qrbox"><div class="qr">${qr}</div><div><p class="small muted">رمز الغرفة</p><div class="code">${CODE}</div><button class="btn ghost small" id="share" style="margin-top:6px">📤 أرسل الرابط</button></div></div>
       <h3>الفرق</h3>
+      ${tm.length >= 2 ? `<button class="btn ghost small" id="rlt">🎡 وزّعونا بالروليت</button>` : ''}
       ${tm.map((t, i) => `<div class="teamrow"><i style="background:${TC[i]}"></i>
         <div><input data-n="${i}" maxlength="16" value="${esc(t.n)}" placeholder="الفريق ${TN[i]}">
-          <div class="acts">${cl[i] ? `<button data-un="${i}">🔓 فك الجوال</button>` : ''}${tm.length > 2 ? `<button data-rm="${i}">✖ احذف</button>` : ''}</div></div>
+          <div class="acts">${cl[i] ? `<button data-un="${i}">🔓 فك الجوال</button>` : ''}${tm.length > 2 ? `<button data-rm="${i}">✖ احذف</button>` : ''}</div>${window.DiwanRoulette ? DiwanRoulette.row('lt' + CODE, i) : ''}</div>
         <span class="st ${cl[i] ? 'on' : 'off'}" id="st${i}">${cl[i] ? '📱 دخلوا' : '⏳ بدون جوال'}</span></div>`).join('')}
       ${tm.length < 4 ? '<button class="btn ghost small" id="add">＋ أضف فريق</button>' : ''}
       <h3>وقت الجواب ⏱️</h3>
@@ -773,21 +774,24 @@ function hostMain(){
     });
     app.querySelectorAll('[data-un]').forEach(b => b.onclick = () => remove(ref(db, `lt/${CODE}/claim/${b.dataset.un}`)).catch(() => {}));
     app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+      if (window.DiwanRoulette) DiwanRoulette.clear('lt' + CODE);   // تغيّر عدد الفرق، فالتوزيع القديم ما عاد ينفع
       const i = +b.dataset.rm, nt = tm.filter((_, k) => k !== i), ncl = {};
       Object.entries(cl).forEach(([k, v]) => { k = +k; if (k < i) ncl[k] = v; else if (k > i) ncl[k - 1] = v; });
       await update(ref(db, 'lt/' + CODE), { teams: nt, claim: ncl }).catch(() => {});
     });
-    $('add') && ($('add').onclick = () => update(ref(db, `lt/${CODE}/teams/${tm.length}`), { n: 'الفريق ' + TN[tm.length] }).catch(() => {}));
+    $('add') && ($('add').onclick = () => { if (window.DiwanRoulette) DiwanRoulette.clear('lt' + CODE); return update(ref(db, `lt/${CODE}/teams/${tm.length}`), { n: 'الفريق ' + TN[tm.length] }).catch(() => {}); });
     $('tsec').onclick = e => { const b = e.target.closest('button'); if (!b) return; LS.set('lt_tsec', +b.dataset.v); update(ref(db, `lt/${CODE}/cfg`), { tsec: +b.dataset.v }).catch(() => {}); };
     $('share').onclick = async () => { try{ if (navigator.share) await navigator.share({ title:'سباق الحروف', text:'ادخلوا فريقكم في سباق الحروف 🔤', url:link }); else { await navigator.clipboard.writeText(link); toast('انسخ الرابط ✓', true); } }catch(e){} };
     $('start').onclick = startGame;
+    $('rlt') && ($('rlt').onclick = () => window.DiwanRoulette ? DiwanRoulette.open({ game: 'letters', teams: tm.map((t, i) => ({ n: t.n, c: TC[i] })), onDone: G => { DiwanRoulette.save('lt' + CODE, G); render(); } }) : toast('ما تحمّلت الروليت، حدّث الصفحة'));
   }
 }
 </script>
 <div class="diwanSadu bottom"></div>
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('letters')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=11"></script>
+<script src="../diwan-help.js?v=12"></script>
+<script src="../diwan-roulette.js?v=1"></script>
 <script>
 (function(){
   var player = /^#j=/.test(location.hash);

@@ -441,6 +441,7 @@ function renderLobby(){
     <div class="logo"><h1 style="font-size:44px">اللبيب 🧠</h1></div>
     ${host ? `<div class="card qrbox"><div><p class="small muted">كود الغرفة</p><div class="code">${CODE}</div><button class="btn ghost small" id="share" style="margin-top:6px">📤 أرسل الرابط</button></div><div class="q">${window.QR ? QR.svg(link) : ''}</div></div>`
       : `<div class="banner">كود الغرفة <span class="code" style="font-size:24px;letter-spacing:3px">${CODE}</span></div>`}
+    ${host ? `<button class="btn ghost small" id="rlt">🎡 وزّعونا بالروليت</button>` : ''}
     <div class="teams2">${col(0)}${col(1)}</div>
     ${noTeam.length ? `<p class="small muted" style="text-align:center">بدون فريق: ${noTeam.map(p => esc(p.n)).join('، ')}</p>` : ''}
     ${settings}
@@ -455,7 +456,23 @@ function renderLobby(){
     app.querySelectorAll('#tm [data-v]').forEach(b => b.onclick = () => update(ref(db, `lb/${CODE}/cfg`), { tm: +b.dataset.v }));
     app.querySelectorAll('#gs [data-v]').forEach(b => b.onclick = () => update(ref(db, `lb/${CODE}/cfg`), { gs: +b.dataset.v }));
     document.getElementById('start').onclick = startGame;
+    document.getElementById('rlt').onclick = roulette;
   }
+}
+// الروليت: المنظّم يوزّع الداخلين، واللي يبي يغيّر فريقه بعدها يقدر
+function roulette(){
+  if (!window.DiwanRoulette) return toast('ما تحمّلت الروليت، حدّث الصفحة');
+  DiwanRoulette.open({ game: 'lbb', teams: [0, 1].map(t => ({ n: TN[t], c: TC[t] })),
+    list: () => Object.entries(players()).map(([id, p]) => ({ id, n: String(p.n || '') })),
+    onDone: async (G, gone) => {
+      if (ST().ph !== 'lobby') return true;
+      const upd = {}, P = players(), to = {};
+      G.forEach((g, t) => g.forEach(q => { if (P[q.id]){ to[q.id] = t; upd[`players/${q.id}/t`] = t; } }));
+      gone.forEach(id => { if (P[id]){ to[id] = -1; upd[`players/${id}/t`] = -1; } });   // اللي ما بيلعب يطلع من الفريق
+      for (const t of [0, 1]){ const c = capOf(t); if (c && c in to && to[c] !== t) upd['cap/' + t] = null; }   // القائد اللي تغيّر فريقه يترك القيادة
+      await update(ref(db, 'lb/' + CODE), upd);
+      toast('توزّعت الفرق ✅ باقي كل فريق يختار قائده', true);
+    } });
 }
 async function joinTeam(t){
   const old = myTeam();
@@ -686,7 +703,8 @@ async function backToLobby(){
   KEY = null; KEYGID = null; KEYH = null; lastRv = '';
 }
 </script>
-<script src="../diwan-help.js?v=11"></script>
+<script src="../diwan-help.js?v=12"></script>
+<script src="../diwan-roulette.js?v=1"></script>
 <a id="diwanBack" href="../" style="position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(62,10,15,.92);color:#F6EBD3;font:700 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #E2B655;direction:rtl">ديوان →</a>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };

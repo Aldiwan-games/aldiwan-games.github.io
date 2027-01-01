@@ -390,8 +390,9 @@ function renderSetup(){
   app.innerHTML = `<div class="stack">
     <h2>تجهيز اللعبة 🎬</h2>
     <label>أسماء الفريقين</label>
-    <div class="teamin"><i style="background:var(--red)"></i><input id="t0" maxlength="18" value="${esc(last[0])}"></div>
-    <div class="teamin"><i style="background:var(--blue)"></i><input id="t1" maxlength="18" value="${esc(last[1])}"></div>
+    <div class="teamin"><i style="background:var(--red)"></i><input id="t0" maxlength="18" value="${esc(last[0])}"></div><div id="rl0"></div>
+    <div class="teamin"><i style="background:var(--blue)"></i><input id="t1" maxlength="18" value="${esc(last[1])}"></div><div id="rl1"></div>
+    <button class="btn ghost small" id="rlt">🎡 وزّعونا بالروليت</button>
     <label>عدد الأسئلة</label>
     <div class="seg" id="cnt">${counts.map(([v, t]) => `<button data-v="${v}" class="${v === count ? 'on' : ''}">${t}</button>`).join('')}</div>
     <label>وقت السؤال ⏱️ <span class="muted small">(والسرقة ${AR(STEAL_SEC)} ثانية)</span></label>
@@ -403,6 +404,9 @@ function renderSetup(){
   document.getElementById('cnt').onclick = e => { const b = e.target.closest('button'); if (!b) return; count = +b.dataset.v; document.querySelectorAll('#cnt button').forEach(x => x.classList.toggle('on', x === b)); };
   document.getElementById('tsec').onclick = e => { const b = e.target.closest('button'); if (!b) return; tsec = +b.dataset.v; LS.set('rtb_tsec', tsec); document.querySelectorAll('#tsec button').forEach(x => x.classList.toggle('on', x === b)); };
   document.getElementById('back').onclick = renderHome;
+  const tn = i => document.getElementById('t' + i).value.trim() || ('الفريق ' + TCOL[i]);
+  const rows = () => { if (window.DiwanRoulette) [0, 1].forEach(i => { const e = document.getElementById('rl' + i); if (e) e.innerHTML = DiwanRoulette.row('rt', i); }); }; rows();
+  document.getElementById('rlt').onclick = () => window.DiwanRoulette ? DiwanRoulette.open({ game: 'rtb', teams: [0, 1].map(i => ({ n: tn(i), c: ['var(--red)', 'var(--blue)'][i] })), onDone: G => { DiwanRoulette.save('rt', G); rows(); } }) : toast('ما تحمّلت الروليت، حدّث الصفحة');
   document.getElementById('start').onclick = () => {
     const t = [0, 1].map(i => document.getElementById('t' + i).value.trim() || ('الفريق ' + TCOL[i]));
     LS.set('rtb_teams', t);
@@ -550,7 +554,8 @@ authReady.then(async () => {
 <!-- ===== زر الرجوع لديوان ===== -->
 <a id="diwanBack" href="../" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 13px/1 'Tajawal',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #a3211f;direction:rtl">ديوان →</a>
 <button id="diwanHelpBtn" type="button" onclick="DiwanHelp.open('rtb')" style="position:fixed;top:12px;left:calc(50% + 44px);z-index:99999;display:flex;align-items:center;justify-content:center;width:34px;height:30px;border-radius:999px;background:rgba(91,58,34,.92);color:#f4ecdc;font:700 14px/1 system-ui,sans-serif;border:1.5px solid #a3211f;cursor:pointer" aria-label="كيف تلعب">❓</button>
-<script src="../diwan-help.js?v=11"></script>
+<script src="../diwan-help.js?v=12"></script>
+<script src="../diwan-roulette.js?v=1"></script>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟ لعبتك محفوظة وتقدر تكملها بعدين.')) e.preventDefault(); };
 </script>

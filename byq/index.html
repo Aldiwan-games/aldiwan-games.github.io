@@ -571,6 +571,7 @@ function teamCard(t){
   const c = claimOf(t), p = picksOf(t);
   return `<div class="team" style="--c:${TC[t]}">
     <div class="hd"><b>${esc(tname(t))}</b><span class="st">${c ? '📱 دخل جوال الفريق' : '⏳ ينتظر جوال الفريق'}</span></div>
+    ${window.DiwanRoulette ? DiwanRoulette.row('by' + CODE, t) : ''}
     <div class="chips">${[0, 1, 2].map(i => p[i] ? `<span class="chip">${CAT[p[i]].i} ${esc(CAT[p[i]].n)}</span>` : '<span class="chip ph">فئة ؟</span>').join('')}</div>
     <div class="tbtns"><button data-pick="${t}">✍️ اختر عنهم</button><button data-rand="${t}">🎲 عشوائي</button>${c ? `<button data-kick="${t}">↩️ فك الجوال</button>` : ''}</div>
   </div>`;
@@ -584,6 +585,7 @@ function renderHostLobby(){
   app.innerHTML = `<div class="stack">
     <div class="logo"><h1 style="font-size:46px">البيرق 🚩</h1></div>
     <div class="card qrbox"><div><p class="small muted">كل فريق يصوّر الباركود بجواله</p><div class="code">${CODE}</div><button class="btn ghost small" id="share" style="margin-top:6px">📤 أرسل الرابط</button></div><div class="q">${window.QR ? QR.svg(link) : ''}</div></div>
+    <button class="btn ghost small" id="rlt">🎡 وزّعونا بالروليت</button>
     ${teamCard(0)}${teamCard(1)}
     ${!distinct ? '<p class="small" style="color:var(--bad);text-align:center">فيه فئة مختارة عند الفريقين، لازم تكون الفئات مختلفة.</p>' : ''}
     <div class="card stack"><h3>⏱️ وقت السؤال</h3>
@@ -599,6 +601,7 @@ function renderHostLobby(){
   app.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { if (confirm('تفك ارتباط جوال هذا الفريق؟')) remove(ref(db, `by/${CODE}/claim/${b.dataset.kick}`)).catch(() => {}); });
   const sh = document.getElementById('share'); if (sh) sh.onclick = async () => { try{ if (navigator.share) await navigator.share({ title: 'البيرق', text: 'ادخل غرفتنا في البيرق 🚩', url: link }); else { await navigator.clipboard.writeText(link); toast('انسخ الرابط ✅', true); } }catch(e){} };
   document.getElementById('start').onclick = startGame;
+  document.getElementById('rlt').onclick = () => window.DiwanRoulette ? DiwanRoulette.open({ game: 'byq', teams: [0, 1].map(t => ({ n: tname(t), c: TC[t] })), onDone: G => { DiwanRoulette.save('by' + CODE, G); render(); } }) : toast('ما تحمّلت الروليت، حدّث الصفحة');
 }
 
 /* ---------- اختيار الفريق (جوال الفريق) ---------- */
@@ -864,7 +867,8 @@ function renderEnd(){
   };
 }
 </script>
-<script src="../diwan-help.js?v=11"></script>
+<script src="../diwan-help.js?v=12"></script>
+<script src="../diwan-roulette.js?v=1"></script>
 <a id="diwanBack" href="../" style="position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(91,42,18,.94);color:#F6EBD3;font:700 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #C2531B;direction:rtl">ديوان →</a>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };

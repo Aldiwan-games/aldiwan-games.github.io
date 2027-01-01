@@ -300,7 +300,8 @@ function renderHostLobby(){
   const link = location.origin + location.pathname + '#j=' + CODE, tsec = (ROOM.cfg || {}).tsec || 0;
   app.innerHTML = `<div class="stack"><div class="logo"><h1 style="font-size:48px">صفّها</h1></div>
     <div class="card qrbox"><div><p class="small muted">كل فريق يصوّر الباركود بجواله</p><div class="code">${esc(CODE)}</div><button class="btn ghost sm" id="share">أرسل الرابط</button></div><div class="q">${window.QR ? QR.svg(link) : ''}</div></div>
-    ${[0, 1].map(t => teamRow(t, `<span class="small muted">${claimOf(t) ? '📱 دخل جوالهم' : 'ينتظر جوالهم'}</span>${claimOf(t) ? ` <button class="small" data-kick="${t}" style="text-decoration:underline;min-height:32px">فك الجوال</button>` : ''}`)).join('')}
+    <button class="btn ghost sm" id="rlt">🎡 وزّعونا بالروليت</button>
+    ${[0, 1].map(t => teamRow(t, `<span class="small muted">${claimOf(t) ? '📱 دخل جوالهم' : 'ينتظر جوالهم'}</span>${claimOf(t) ? ` <button class="small" data-kick="${t}" style="text-decoration:underline;min-height:32px">فك الجوال</button>` : ''}${window.DiwanRoulette ? DiwanRoulette.row('sf' + CODE, t) : ''}`)).join('')}
     <div class="card stack"><h3>وقت السؤال</h3><div class="seg" id="tm">${[[0, 'بدون'], [30, '٣٠ ثانية'], [60, '٦٠ ثانية']].map(([v, l]) => `<button data-v="${v}" class="${tsec === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     ${ROOM.sub ? '' : `<div class="lockbox">النسخة المجانية تلعبون فيها بلا حدود، بس الأسئلة تتكرر. <a href="../subscribe.html?g=sf">افتح كل الأسئلة</a></div>`}
     <div class="lockbox tvtip">📺 بتعرضونها على التلفزيون؟ اعكس شاشة جوالك ولفّه بالعرض. إذا ما لفّت الشاشة، فك قفل الدوران.</div>
@@ -310,6 +311,7 @@ function renderHostLobby(){
   app.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => remove(ref(db, `sf/${CODE}/claim/${b.dataset.kick}`)).catch(() => {}));
   on('share', async () => { try{ if (navigator.share) await navigator.share({ title: 'صفّها', text: 'ادخل غرفتنا في صفّها', url: link }); else { await navigator.clipboard.writeText(link); toast('انتسخ الرابط', true); } }catch(e){} });
   on('start', startGame);
+  on('rlt', () => window.DiwanRoulette ? DiwanRoulette.open({ game: 'sff', teams: [0, 1].map(t => ({ n: tname(t), c: TC[t] })), onDone: G => { DiwanRoulette.save('sf' + CODE, G); render(); } }) : toast('ما تحمّلت الروليت، حدّث الصفحة'));
 }
 function renderClaim(st){
   setDock(''); app.innerHTML = `<div class="center">${logoHTML()}<h3>أنتم أي فريق؟</h3>${[0, 1].map(t => `<button class="card team" data-claim="${t}" ${claimOf(t) ? 'disabled style="opacity:.4"' : ''}><span class="sw s${t}"></span><span style="text-align:start"><b>${esc(tname(t))}</b><span class="small muted">${claimOf(t) ? 'دخل قبلكم جوال' : 'اضغط وادخل'}</span></span></button>`).join('')}<p class="small muted">جوال واحد لكل فريق</p></div>`;
@@ -474,7 +476,8 @@ function carpet(root, w, name, done){
   requestAnimationFrame(fr); const mv = e => { ptr = e.clientX - cv.getBoundingClientRect().left; }; cv.onpointerdown = cv.onpointermove = e => { if (e.pointerType !== 'mouse' || e.buttons) mv(e); }; cv.onpointerup = cv.onpointercancel = cv.onpointerleave = () => { ptr = null; };
 }
 </script>
-<script src="../diwan-help.js?v=11"></script>
+<script src="../diwan-help.js?v=12"></script>
+<script src="../diwan-roulette.js?v=1"></script>
 <a id="diwanBack" href="../" style="position:fixed;top:30px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(29,18,12,.94);color:#F6EBD3;font:700 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.25);border:1.5px solid #e2b04a;direction:rtl">ديوان →</a>
 <script>
 document.getElementById('diwanBack').onclick=function(e){ if(!confirm('تبي ترجع لديوان؟')) e.preventDefault(); };
